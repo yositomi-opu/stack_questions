@@ -792,3 +792,8 @@ git diff --check
 
 - scripts/tf_csv2xml.py を追加。TFエディターのCSV読込とXML生成を再利用する。
 - TF CSVの出力がエディターの生成関数とバイト一致すること、既存出力とMCQ CSVを拒否することを確認。差分チェック成功。
+
+## 2026-12-01 MCQで選び残した正解の解説
+
+- CASText版のチェックボックス問題で、出題時の正解IDから未選択の通常正解を求め、パターン単位で重複を除いて既存のPRTフィードバックに追記する。見出しは問題の表示言語を使う。採点式、ラジオ形式、特殊選択肢の処理は従来どおり。
+- 検証: `make mcq_template_fvar_cas.mac`、`python3 scripts/mcq_csv2xml.py <検証用CSV> -o <一時XML>`、`node scripts/tests/test_preview_ui.cjs`、`git diff --check`。生成XMLを WebApp のプレビュー処理で展開し、実STACK APIで乱数の種1を比較。全正解は100%・解説4件、正解1件は25%・解説4件（追加3件）、誤答1件は0%・解説5件（追加4件）、全未選択は採点不可。変更後のブラウザー表示とMoodle実機は未確認。

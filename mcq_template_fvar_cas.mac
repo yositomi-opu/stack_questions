@@ -43,6 +43,29 @@ msgWncL:[
 msgWnc:%__mcq_lang(msgWncL, %_STACK_LANG);
 if flgC0 then msg:castext_concat(castext_concat(msg, msgC0), castext("<br>"));
 if flgWnc then msg:castext_concat(castext_concat(msg, msgWnc), castext("<br>"));
+
+if %__mcq_fbp and listp(ans1) and not flgNOID then block([missedPatterns:{}, choiceId, k],
+    for choiceId in Cans1 do
+        if choiceId >= %__mcq_max_opts and choiceId < %__mcq_cw_delimiter and not member(choiceId, ans1L) then
+            missedPatterns:adjoin(floor(choiceId/%__mcq_max_opts), missedPatterns),
+    if length(missedPatterns)>0 then (
+        msg:castext_concat(msg, %__mcq_lang([
+            ["en", castext("<strong>Missed correct choices</strong><br>")],
+            ["ja", castext("<strong>選び残した正解</strong><br>")],
+            ["fr", castext("<strong>Réponses correctes non sélectionnées</strong><br>")],
+            ["it", castext("<strong>Risposte corrette non selezionate</strong><br>")],
+            ["de", castext("<strong>Nicht ausgewählte richtige Antworten</strong><br>")],
+            ["es", castext("<strong>Respuestas correctas no seleccionadas</strong><br>")],
+            ["pt", castext("<strong>Respostas corretas não selecionadas</strong><br>")],
+            ["zh", castext("<strong>未选择的正确选项</strong><br>")],
+            ["ko", castext("<strong>선택하지 않은 정답</strong><br>")],
+            ["ru", castext("<strong>Невыбранные правильные ответы</strong><br>")],
+            ["sv", castext("<strong>Rätta alternativ som inte valdes</strong><br>")]
+        ], %_STACK_LANG)),
+        for k in listify(missedPatterns) do
+            msg:castext_concat(castext_concat(msg, %__mcq_CmsgL[k]), castext("<br>"))
+    )
+);
 cN:%__mcq_num_copts;
 wN:%__mcq_num_wopts;
 sc:if flgNOID then 0
