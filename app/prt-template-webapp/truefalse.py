@@ -176,6 +176,8 @@ def compile_tf(m):
     validate(m);q=E.fromstring(TEMPLATE.read_bytes()).find('question');sections=E.Element('sections')
     for tag in ('input','prt'):sections.append(copy.deepcopy(q.find(tag)))
     node=sections.findall('prt/node')[-1]
-    for key,var in [('truefeedback','msgT'),('falsefeedback','msgF')]:node.find(key+'/text').text='<p>{@'+var+'@}</p>'
+    language_tags=''.join("[[lang code='"+lang+"']][[/lang]]" for lang in m['languages'])
+    for key,var in [('truefeedback','msgT'),('falsefeedback','msgF')]:
+        node.find(key+'/text').text=language_tags+'\n<p>{@'+var+'@}</p>'
     sections.append(E.Comment('qbank-template:'+json.dumps(m,ensure_ascii=True).replace('--','\\u002d\\u002d')))
     return sections

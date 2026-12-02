@@ -164,7 +164,7 @@ msgF:%__lang([["en", castext("Not quite. It seems that you still do not fully un
         <sans>ans1</sans>
         <tans>-1</tans>
         <testoptions></testoptions>
-        <quiet>0</quiet>
+        <quiet>1</quiet>
         <truescoremode>+</truescoremode>
         <truescore>0</truescore>
         <truepenalty></truepenalty>
@@ -190,7 +190,7 @@ msgF:%__lang([["en", castext("Not quite. It seems that you still do not fully un
         <sans>[ans1]</sans>
         <tans>ta1</tans>
         <testoptions></testoptions>
-        <quiet>0</quiet>
+        <quiet>1</quiet>
         <truescoremode>=</truescoremode>
         <truescore>1</truescore>
         <truepenalty></truepenalty>

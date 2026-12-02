@@ -23,6 +23,22 @@ class TFTests(unittest.TestCase):
         self.model,self.variables=tf.sample()
         self.source=tf.TEMPLATE.read_bytes()
         self.fields=dict(name='Synthetic TF',questionvariables='A:42;',questiontext='',generalfeedback='',template=json.dumps(self.model,ensure_ascii=False))
+    def test_prt_quiet_and_feedback_language_tags(self):
+        for raw in (tf.TEMPLATE.read_bytes(), self.generate()):
+            nodes=E.fromstring(raw).findall('question/prt/node')
+            self.assertEqual([node.findtext('quiet') for node in nodes], ['1','1'])
+            for branch in ('truefeedback','falsefeedback'):
+                text=nodes[1].findtext(branch+'/text')
+                for language in self.model['languages']:
+                    self.assertIn("[[lang code='"+language+"']][[/lang]]", text)
+        legacy=copy.deepcopy(self.model)
+        legacy['languages']=['ja','en']
+        nodes=E.fromstring(self.generate(legacy)).findall('question/prt/node')
+        for branch in ('truefeedback','falsefeedback'):
+            text=nodes[1].findtext(branch+'/text')
+            self.assertIn("[[lang code='ja']][[/lang]]",text)
+            self.assertNotIn("[[lang code='fr']]",text)
+
     def generate(self,model=None):
         fields=dict(self.fields,template=json.dumps(model or self.model,ensure_ascii=False))
         return server.runtime.edited(self.source,fields)
