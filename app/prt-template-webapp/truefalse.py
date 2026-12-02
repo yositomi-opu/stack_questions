@@ -167,17 +167,25 @@ def generated_variables(code,m):
     return '\n'.join(lines)+'\n'
 
 
+def language_tags(m):
+    return ''.join("[[lang code='"+lang+"']][[/lang]]" for lang in [*m['languages'],'other'])
+
+
 def layout(m):
-    blocks=''.join('[[lang code="'+lang+('' if i<len(m['languages'])-1 else ',other')+'"]][[/lang]]' for i,lang in enumerate(m['languages']))
-    return '<p>'+blocks+'</p>\n<p>{@qtext@}</p>\n<p>[[input:ans1]] [[validation:ans1]]</p>'
+    return '<p>'+language_tags(m)+'</p>\n<p>{@qtext@}</p>\n<p>[[input:ans1]] [[validation:ans1]]</p>'
 
 
 def compile_tf(m):
     validate(m);q=E.fromstring(TEMPLATE.read_bytes()).find('question');sections=E.Element('sections')
     for tag in ('input','prt'):sections.append(copy.deepcopy(q.find(tag)))
     node=sections.findall('prt/node')[-1]
-    language_tags=''.join("[[lang code='"+lang+"']][[/lang]]" for lang in m['languages'])
+    tags=language_tags(m)
+    no_idea=sections.findall('prt/node')[0]
+    no_idea.find('truefeedback/text').text=''.join(
+        "[[lang code='"+lang+"']]<p>"+("Se ha elegido «No lo sé»." if lang=='es' else "The 'no idea' option is chosen.")+"</p>[[/lang]]"
+        for lang in [*m['languages'],'other']
+    )
     for key,var in [('truefeedback','msgT'),('falsefeedback','msgF')]:
-        node.find(key+'/text').text=language_tags+'\n<p>{@'+var+'@}</p>'
+        node.find(key+'/text').text=tags+'\n<p>{@'+var+'@}</p>'
     sections.append(E.Comment('qbank-template:'+json.dumps(m,ensure_ascii=True).replace('--','\\u002d\\u002d')))
     return sections

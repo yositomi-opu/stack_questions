@@ -6,7 +6,7 @@
       <text>002.TF_template_noidea</text>
     </name>
     <questiontext format="moodle_auto_format">
-      <text><![CDATA[<p>[[lang code='en']][[/lang]][[lang code='ja']][[/lang]][[lang code='fr']][[/lang]][[lang code='it']][[/lang]][[lang code='de']][[/lang]][[lang code='pt']][[/lang]][[lang code='zh']][[/lang]][[lang code='ko']][[/lang]][[lang code='ru']][[/lang]][[lang code='sv']][[/lang]][[lang code='es']][[/lang]]<br></p>
+      <text><![CDATA[<p>[[lang code='en']][[/lang]][[lang code='ja']][[/lang]][[lang code='fr']][[/lang]][[lang code='it']][[/lang]][[lang code='de']][[/lang]][[lang code='pt']][[/lang]][[lang code='zh']][[/lang]][[lang code='ko']][[/lang]][[lang code='ru']][[/lang]][[lang code='sv']][[/lang]][[lang code='es']][[/lang]][[lang code='other']][[/lang]]<br></p>
 <p>{@qtext@}</p>
 <p>[[input:ans1]] [[validation:ans1]]</p>]]></text>
     </questiontext>
@@ -171,8 +171,8 @@ msgF:%__lang([["en", castext("Not quite. It seems that you still do not fully un
         <truenextnode>-1</truenextnode>
         <trueanswernote>prt1-1-T</trueanswernote>
         <truefeedback format="html">
-          <text><![CDATA[[[lang code='en']][[/lang]][[lang code='ja']][[/lang]][[lang code='fr']][[/lang]][[lang code='it']][[/lang]][[lang code='de']][[/lang]][[lang code='pt']][[/lang]][[lang code='zh']][[/lang]][[lang code='ko']][[/lang]][[lang code='ru']][[/lang]][[lang code='sv']][[/lang]][[lang code='es']][[/lang]]
-[[lang code='es']]<p>Se ha elegido «No lo sé».</p>[[/lang]][[lang code='en,ja,fr,it,de,pt,zh,ko,ru,sv,other']]<p>The 'no idea' option is chosen.</p>[[/lang]]]]></text>
+          <text><![CDATA[[[lang code='en']][[/lang]][[lang code='ja']][[/lang]][[lang code='fr']][[/lang]][[lang code='it']][[/lang]][[lang code='de']][[/lang]][[lang code='pt']][[/lang]][[lang code='zh']][[/lang]][[lang code='ko']][[/lang]][[lang code='ru']][[/lang]][[lang code='sv']][[/lang]][[lang code='es']][[/lang]][[lang code='other']][[/lang]]
+[[lang code='es']]<p>Se ha elegido «No lo sé».</p>[[/lang]][[lang code='en']]<p>The 'no idea' option is chosen.</p>[[/lang]][[lang code='ja']]<p>The 'no idea' option is chosen.</p>[[/lang]][[lang code='fr']]<p>The 'no idea' option is chosen.</p>[[/lang]][[lang code='it']]<p>The 'no idea' option is chosen.</p>[[/lang]][[lang code='de']]<p>The 'no idea' option is chosen.</p>[[/lang]][[lang code='pt']]<p>The 'no idea' option is chosen.</p>[[/lang]][[lang code='zh']]<p>The 'no idea' option is chosen.</p>[[/lang]][[lang code='ko']]<p>The 'no idea' option is chosen.</p>[[/lang]][[lang code='ru']]<p>The 'no idea' option is chosen.</p>[[/lang]][[lang code='sv']]<p>The 'no idea' option is chosen.</p>[[/lang]][[lang code='other']]<p>The 'no idea' option is chosen.</p>[[/lang]]]]></text>
         </truefeedback>
         <falsescoremode>-</falsescoremode>
         <falsescore>0</falsescore>
@@ -197,7 +197,7 @@ msgF:%__lang([["en", castext("Not quite. It seems that you still do not fully un
         <truenextnode>-1</truenextnode>
         <trueanswernote>prt1-2-T</trueanswernote>
         <truefeedback format="html">
-          <text><![CDATA[[[lang code='en']][[/lang]][[lang code='ja']][[/lang]][[lang code='fr']][[/lang]][[lang code='it']][[/lang]][[lang code='de']][[/lang]][[lang code='pt']][[/lang]][[lang code='zh']][[/lang]][[lang code='ko']][[/lang]][[lang code='ru']][[/lang]][[lang code='sv']][[/lang]][[lang code='es']][[/lang]]
+          <text><![CDATA[[[lang code='en']][[/lang]][[lang code='ja']][[/lang]][[lang code='fr']][[/lang]][[lang code='it']][[/lang]][[lang code='de']][[/lang]][[lang code='pt']][[/lang]][[lang code='zh']][[/lang]][[lang code='ko']][[/lang]][[lang code='ru']][[/lang]][[lang code='sv']][[/lang]][[lang code='es']][[/lang]][[lang code='other']][[/lang]]
 <p>{@msgT@}</p>]]></text>
         </truefeedback>
         <falsescoremode>=</falsescoremode>
@@ -206,7 +206,7 @@ msgF:%__lang([["en", castext("Not quite. It seems that you still do not fully un
         <falsenextnode>-1</falsenextnode>
         <falseanswernote>prt1-2-F</falseanswernote>
         <falsefeedback format="html">
-          <text><![CDATA[[[lang code='en']][[/lang]][[lang code='ja']][[/lang]][[lang code='fr']][[/lang]][[lang code='it']][[/lang]][[lang code='de']][[/lang]][[lang code='pt']][[/lang]][[lang code='zh']][[/lang]][[lang code='ko']][[/lang]][[lang code='ru']][[/lang]][[lang code='sv']][[/lang]][[lang code='es']][[/lang]]
+          <text><![CDATA[[[lang code='en']][[/lang]][[lang code='ja']][[/lang]][[lang code='fr']][[/lang]][[lang code='it']][[/lang]][[lang code='de']][[/lang]][[lang code='pt']][[/lang]][[lang code='zh']][[/lang]][[lang code='ko']][[/lang]][[lang code='ru']][[/lang]][[lang code='sv']][[/lang]][[lang code='es']][[/lang]][[lang code='other']][[/lang]]
 <p>{@msgF@}</p>]]></text>
         </falsefeedback>
       </node>

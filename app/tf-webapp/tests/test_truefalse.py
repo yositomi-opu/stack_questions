@@ -39,6 +39,22 @@ class TFTests(unittest.TestCase):
             self.assertIn("[[lang code='ja']][[/lang]]",text)
             self.assertNotIn("[[lang code='fr']]",text)
 
+    def test_feedback_languages_match_question(self):
+        import re
+        def codes(text):
+            return {code for group in re.findall(r"\[\[lang code=['\"]([^'\"]+)['\"]\]\]",text) for code in group.split(',')}
+        for languages in (['en','ja'], ['ja'], self.model['languages']):
+            model=copy.deepcopy(self.model)
+            model['languages']=languages
+            q=E.fromstring(self.generate(model)).find('question')
+            expected=set(languages)|{'other'}
+            self.assertEqual(codes(q.findtext('questiontext/text')),expected)
+            for node in q.findall('prt/node'):
+                for branch in ('truefeedback','falsefeedback'):
+                    text=node.findtext(branch+'/text','')
+                    if text:self.assertEqual(codes(text),expected)
+            self.assertNotIn("code='en,ja",E.tostring(q,encoding='unicode'))
+
     def generate(self,model=None):
         fields=dict(self.fields,template=json.dumps(model or self.model,ensure_ascii=False))
         return server.runtime.edited(self.source,fields)
