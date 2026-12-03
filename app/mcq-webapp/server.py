@@ -6,6 +6,8 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import base64
+import io
+import zipfile
 import json
 import locale as locale_module
 import os
@@ -1142,7 +1144,7 @@ class McqRequestHandler(SimpleHTTPRequestHandler):
             self.send_json(HTTPStatus.OK, {"ok": True})
             threading.Thread(target=self.server.shutdown, daemon=True).start()
             return
-        if self.path not in {"/api/maxima/evaluate", "/api/stack/check", "/api/stack/test", "/api/stack/preview", "/api/stack/grade"}:
+        if self.path not in {"/api/project-export", "/api/maxima/evaluate", "/api/stack/check", "/api/stack/test", "/api/stack/preview", "/api/stack/grade"}:
             self.send_error(HTTPStatus.NOT_FOUND)
             return
         try:
@@ -1153,6 +1155,24 @@ class McqRequestHandler(SimpleHTTPRequestHandler):
             payload = json.loads(self.rfile.read(length).decode("utf-8"))
             if not isinstance(payload, dict):
                 raise ValueError("JSONオブジェクトを送信してください")
+            if self.path == "/api/project-export":
+                if not self.ai_local_request():
+                    self.send_json(HTTPStatus.FORBIDDEN, {"error": "Open this app on localhost"})
+                    return
+                files = payload.get("files")
+                if not isinstance(files, dict) or not files or set(files) - {"question.csv", "question.xml"} or any(not isinstance(value, str) for value in files.values()):
+                    raise ValueError("Invalid project files")
+                output = io.BytesIO()
+                with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
+                    for name, value in files.items():
+                        archive.writestr(name, value)
+                raw = output.getvalue()
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", "application/zip")
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+                return
             if self.path == "/api/maxima/evaluate":
                 result = evaluate_payload(payload)
             elif self.path == "/api/stack/check":

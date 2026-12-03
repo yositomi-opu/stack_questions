@@ -138,7 +138,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.valid():return self.reply({'error':'Invalid host'},403)
         try:
-            if self.path=='/api/health':return self.reply({'app':'tf-webapp' if self.server.truefalse else 'parsons-webapp' if self.server.parsons else 'stack-edit-webapp' if self.server.general else 'prt-template-webapp','pid':os.getpid()})
+            if self.path=='/api/health':return self.reply({'app':'tf-webapp' if self.server.truefalse else 'parsons-webapp' if self.server.parsons else 'stack-edit-webapp' if self.server.general else 'prt-template-webapp','pid':os.getpid(),'authoringBase':self.server.preview.base})
             if self.path=='/api/state':return self.reply(self.detail(self.session()))
             if self.path=='/api/reference':return self.reply(self.session().get('reference') or self.session()['xml'],mime='application/xml')
             if self.path in ('/api/xml','/api/project','/api/original'):
@@ -153,9 +153,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(out.getvalue(),mime='application/zip',filename='stack-project.zip')
             if self.path=='/sample.csv':return self.reply((WEB.parent/'samples/BasisDimNullSpace.csv').read_bytes(),mime='text/csv; charset=utf-8')
             name='index.html' if self.path.split('?')[0]=='/' else self.path.lstrip('/').split('?')[0]
-            assets={'index.html','authoring-settings.js','host.js','editor.js','files.js','preview.js','style.css','skills.js','skills.json','vendor/mathjax-tex-svg-3.2.2.js','vendor/mathjax-boldsymbol-3.2.2.js','vendor/mathjax-color-3.2.2.js'}
+            assets={'authoring-header.js','index.html','authoring-settings.js','host.js','editor.js','files.js','preview.js','style.css','skills.js','skills.json','vendor/mathjax-tex-svg-3.2.2.js','vendor/mathjax-boldsymbol-3.2.2.js','vendor/mathjax-color-3.2.2.js'}
             if name not in assets:return self.reply({'error':'Not found'},404)
             mime='text/html; charset=utf-8' if name.endswith('.html') else ('application/json; charset=utf-8' if name.endswith('.json') else ('text/css' if name.endswith('.css') else 'text/javascript'))
+            if name=='authoring-header.js':return self.reply((WEB.parents[1]/'mcq-webapp'/name).read_bytes(),mime=mime)
             if name=='authoring-settings.js':return self.reply((WEB.parents[1]/'mcq-webapp'/name).read_bytes(),mime=mime)
             asset = self.server.web/name if self.server.web and (self.server.web/name).is_file() else WEB/name
             self.reply(asset.read_bytes(),mime=mime)

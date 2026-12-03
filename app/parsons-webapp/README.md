@@ -1,5 +1,11 @@
 # Parsons WebApp · PRT-PARSON
 
+上部の「アプリ一覧」から、ほかの作問アプリを開けます。表示言語は右端で日本語・英語を切り替えます。
+Use Apps in the header to open another editor. The rightmost selector switches the interface between Japanese and English.
+
+「プレビュー」は並べ替えと順序条件の確認画面を開きます。
+Preview opens the step-ordering and order-validation view.
+
 STACKの「証明の手順を選び、ドラッグして並べる」Parsons問題を作成・編集するローカルWebアプリです。数学的な証明の正しさそのものを自動推定するアプリではありません。作問者が必要な手順と認める順序を指定します。
 
 ## 起動と基本操作

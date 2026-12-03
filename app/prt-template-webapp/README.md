@@ -1,5 +1,8 @@
 # PRT Template WebApp · Tree / Chain
 
+上部の「アプリ一覧」から、ほかの作問アプリを開けます。表示言語は右端で日本語・英語を切り替えます。
+Use Apps in the header to open another editor. The rightmost selector switches the interface between Japanese and English.
+
 一般STACK問題を作成・編集する独立したローカルWebアプリです。問題変数、ライブラリー指定、複数の解答欄、Validation、正解判定、Tree／Chain型の誤答フィードバックを編集します。日本語・英語に対応します。
 
 ## 起動

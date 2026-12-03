@@ -1,5 +1,8 @@
 # True/False WebApp
 
+上部の「アプリ一覧」から、ほかの作問アプリを開けます。表示言語は右端で日本語・英語を切り替えます。
+Use Apps in the header to open another editor. The rightmost selector switches the interface between Japanese and English.
+
 STACK形式の正誤問題を作成するローカルアプリです。正しい主張と正しくない主張をそれぞれ1つ以上登録し、選ばれた主張にTrue/Falseで答える問題を生成します。Moodleネイティブのtruefalse問題とは異なります。
 
 ## 起動

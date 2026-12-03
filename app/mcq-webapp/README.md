@@ -1,5 +1,11 @@
 # STACK MCQ XML Generator
 
+上部の「アプリ一覧」から、ほかの作問アプリを開けます。表示言語は右端で日本語・英語を切り替えます。
+Use Apps in the header to open another editor. The rightmost selector switches the interface between Japanese and English.
+
+「作業ZIP」は再開用の question.csv と、生成できる場合は question.xml を保存します。再開時はZIPを展開してCSVを読み込みます。
+Project ZIP contains question.csv and, when generation succeeds, question.xml. Extract the ZIP and open the CSV to resume.
+
 開発を再開する場合は、[開発引き継ぎ](../../HANDOFF.md)と[開発ルール](../../AGENTS.md)を確認してください。
 
 リポジトリルートの `make setup`・`make start`・`make restart` は、MCQ（4173）、PRT Template（4175）、STACK Edit（4176）、Parsons（4177）、TF（4178）をまとめて起動します。`make stop`・`make status` も5アプリを扱います。再起動前に各画面の作業を保存してください。

@@ -192,10 +192,16 @@ async function pickFile(format){
 }
 function closeFileMenus(except=null){for(const menu of $('menus').querySelectorAll('details'))if(menu!==except)menu.open=false;}
 function menus(){
- for(const format of ['csv','xml']){const details=node('details'),summary=node('summary',format.toUpperCase());const items=node('div');items.className='menu-items';details.append(summary,items);for(const [ja,en,fn] of [['読込','Open',()=>pickFile(format)],['表示','View',()=>save(format,false,true)],['保存','Save',()=>save(format)],['上書','Overwrite',()=>save(format,true)]]){const b=button(items,tr(ja,en),fn);b.dataset.ja=ja;b.dataset.en=en;} if(format==='csv'){const zip=button(items,tr('作業ZIPを読込','Open project ZIP'),()=>pickFile('zip'));zip.dataset.ja='作業ZIPを読込';zip.dataset.en='Open project ZIP';} $('menus').append(details);}
+ for(const format of ['csv','xml']){const details=node('details'),summary=node('summary',format.toUpperCase());const items=node('div');items.className='menu-items';details.append(summary,items);for(const [ja,en,fn] of [['読込','Open',()=>pickFile(format)],['表示','View',()=>save(format,false,true)],['保存','Save',()=>save(format)],['上書','Overwrite',()=>save(format,true)]]){const b=button(items,tr(ja,en),fn);b.dataset.ja=ja;b.dataset.en=en;} $('menus').append(details);}
  $('menus').append($('previewButton'));
- const b=button($('menus'),tr('作業ZIP','Project ZIP'),async()=>{nameRequired();const data=fields(),signature=JSON.stringify(data);download(await(await request('/api/project-export',{revision:state.revision,fields:data})).blob(),'tf-project.zip');if(JSON.stringify(fields())===signature)saved();});b.dataset.ja='作業ZIP';b.dataset.en='Project ZIP';
- const original=button($('menus'),tr('原本','Original'),async()=>download(await(await request('/api/original')).blob(),'TF-original.xml'));original.dataset.ja='原本';original.dataset.en='Original';
+ const project=node('details'), summary=node('summary',tr('作業ZIP','Project ZIP')), projectItems=node('div');
+ summary.dataset.ja='作業ZIP';summary.dataset.en='Project ZIP';
+ projectItems.id='projectItems';projectItems.className='menu-items';
+ project.append(summary,projectItems);$('menus').append(project);
+ const openZip=button(projectItems,tr('読込','Open'),()=>pickFile('zip'));
+ openZip.dataset.ja='読込';openZip.dataset.en='Open';
+ const b=button(projectItems,tr('保存','Save'),async()=>{nameRequired();const data=fields(),signature=JSON.stringify(data);download(await(await request('/api/project-export',{revision:state.revision,fields:data})).blob(),'tf-project.zip');if(JSON.stringify(fields())===signature)saved();});b.dataset.ja='保存';b.dataset.en='Save';
+ const original=button($('projectItems'),tr('原本','Original'),async()=>download(await(await request('/api/original')).blob(),'TF-original.xml'));original.dataset.ja='原本';original.dataset.en='Original';
  for(const menu of $('menus').querySelectorAll('details')){
   menu.addEventListener('click',event=>{if(event.target.closest('button'))menu.open=false;});
   menu.addEventListener('toggle',()=>{if(menu.open)closeFileMenus(menu);});

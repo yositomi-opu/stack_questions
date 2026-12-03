@@ -12,7 +12,7 @@ function current(){model.question[textLang]=$('question').value;model.feedback.t
 function fields(){current();return {name:$('name').value.trim(),questionvariables:$('variables').value,questiontext:state.editFields.questiontext||'',generalfeedback:$('generalfeedback').value,template:JSON.stringify(model)};}
 function nameRequired(){if(!$('name').value.trim()){$('name').focus();throw Error(tr('問題名を入力してください。','Enter a question title.'));}}
 function button(parent,label,fn){const b=node('button',label);b.type='button';b.onclick=()=>{try{const result=fn();if(result?.catch)result.catch(e=>status(e.message));}catch(e){status(e.message);}};parent.append(b);return b;}
-function labels(){document.documentElement.lang=ui;$('uiLanguage').value=ui;document.querySelectorAll('[data-ja]').forEach(n=>n.textContent=n.dataset[ui]);$('saveClose').textContent=state?.callbackOrigin?tr('保存して終了（問題バンクへ戻る）','Save and close (return to bank)'):tr('編集を適用','Apply edits');$('name').placeholder=tr('問題のタイトル','Question title');}
+function labels(){$('newQuestion').disabled=!!state?.callbackOrigin;document.documentElement.lang=ui;$('uiLanguage').value=ui;document.querySelectorAll('[data-ja]').forEach(n=>n.textContent=n.dataset[ui]);$('saveClose').textContent=state?.callbackOrigin?tr('保存して終了（問題バンクへ戻る）','Save and close (return to bank)'):tr('編集を適用','Apply edits');$('name').placeholder=tr('問題のタイトル','Question title');}
 function controls(){
  $('textLanguage').replaceChildren(...model.languages.map(x=>new Option(x,x)));$('textLanguage').value=textLang;
  $('baseLanguage').replaceChildren(...model.languages.map(x=>new Option(x,x)));$('baseLanguage').value=model.baseLanguage;
@@ -39,9 +39,30 @@ function download(blob,name){const a=node('a');a.href=URL.createObjectURL(blob);
 function translationSource(code){return Object.fromEntries([['question',model.question],['feedbackTrue',model.feedback.true],['feedbackFalse',model.feedback.false],...model.steps.map(s=>['step:'+s.id,s.messages])].map(([id,m])=>[id,{true:m[code]||'',false:''}]));}
 async function applyTranslations(translations,source){const staged={};for(const [code,result] of Object.entries(translations)){if(!model.languages.includes(code)||code===model.baseLanguage)throw Error('Unknown translation language');if(JSON.stringify(Object.keys(source).sort())!==JSON.stringify(Object.keys(result).sort()))throw Error('Translation keys differ');staged[code]={};const keys=Object.keys(source);for(let i=0;i<keys.length;i+=50){const batch=keys.slice(i,i+50),messages=Object.fromEntries(batch.map(k=>[k,source[k]])),subset=Object.fromEntries(batch.map(k=>[k,result[k]]));Object.assign(staged[code],(await(await request('/api/translation-validate',{messages,result:subset})).json()).result);}}for(const [code,result] of Object.entries(staged)){model.question[code]=result.question.true;model.feedback.true[code]=result.feedbackTrue.true;model.feedback.false[code]=result.feedbackFalse.true;for(const step of model.steps)step.messages[code]=result['step:'+step.id].true;}mark();render();}
 function menus(){
- for(const format of ['csv','xml']){const details=node('details'),summary=node('summary',format.toUpperCase());details.append(summary);for(const [ja,en,fn] of [['読込','Open',()=>{if(state.callbackOrigin)throw Error('Open in a standalone editor');$('sourceFile').click();}],['表示','View',()=>save(format,false,true)],['保存','Save',()=>save(format)],['上書','Overwrite',()=>save(format,true)],['ファイルに退避','Save local copy',()=>save(format,false,false,true)]]){const b=button(details,tr(ja,en),fn);b.dataset.ja=ja;b.dataset.en=en;if(en==='Overwrite'&&!window.showSaveFilePicker)b.disabled=true;} $('menus').append(details);}
- button($('menus'),tr('作業ZIPを保存','Save project ZIP'),async()=>{nameRequired();download(await(await request('/api/project-export',{revision:state.revision,fields:fields()})).blob(),'parsons-project.zip');dirty=false;});
+ for(const format of ['csv','xml']){const details=node('details'),summary=node('summary',format.toUpperCase());const items=node('div');items.className='menu-items';details.append(summary,items);for(const [ja,en,fn] of [['読込','Open',()=>{if(state.callbackOrigin)throw Error('Open in a standalone editor');$('sourceFile').accept='.'+format;$('sourceFile').click();}],['表示','View',()=>save(format,false,true)],['保存','Save',()=>save(format)],['上書','Overwrite',()=>save(format,true)],['ファイルに退避','Save local copy',()=>save(format,false,false,true)]]){const b=button(items,tr(ja,en),fn);b.dataset.ja=ja;b.dataset.en=en;if(en==='Overwrite'&&!window.showSaveFilePicker)b.disabled=true;} $('menus').append(details);}
+ $('menus').append($('previewButton'));
+ const project=node('details'),summary=node('summary',tr('作業ZIP','Project ZIP'));
+ summary.dataset.ja='作業ZIP';summary.dataset.en='Project ZIP';const projectItems=node('div');projectItems.className='menu-items';project.append(summary,projectItems);$('menus').append(project);
+ const open=button(projectItems,tr('読込','Open'),()=>{if(state.callbackOrigin)throw Error('Open in a standalone editor');$('sourceFile').accept='.zip';$('sourceFile').click();});
+ open.dataset.ja='読込';open.dataset.en='Open';
+ const saveZip=button(projectItems,tr('保存','Save'),async()=>{nameRequired();download(await(await request('/api/project-export',{revision:state.revision,fields:fields()})).blob(),'parsons-project.zip');dirty=false;});saveZip.dataset.ja='保存';saveZip.dataset.en='Save';
 }
+$('newQuestion').onclick=async()=>{
+ try{
+  if(state.callbackOrigin)throw Error('Open in a standalone editor');
+  if(dirty&&!confirm(tr('現在の編集を置き換えますか？','Replace current edits?')))return;
+  sid=(await(await request('/api/session',{})).json()).session;
+  const url=new URL(location.href);url.searchParams.set('session',sid);history.replaceState(null,'',url);
+  handles={};await load(await(await request('/api/state')).json());
+ }catch(error){status(error.message);}
+};
+$('previewButton').onclick=()=>{
+ const panel=$('orderingPreview'), marker=node('span'), dialog=node('dialog');
+ panel.before(marker);panel.open=true;dialog.append(panel);
+ const close=button(dialog,tr('閉じる','Close'),()=>dialog.close());
+ dialog.addEventListener('close',()=>{marker.replaceWith(panel);dialog.remove();},{once:true});
+ document.body.append(dialog);dialog.showModal();close.focus();
+};
 $('saveClose').onclick=()=>apply().catch(e=>status(e.message));
 $('uiLanguage').onchange=()=>{ui=$('uiLanguage').value;labels();};$('textLanguage').onchange=()=>{current();textLang=$('textLanguage').value;render();};$('baseLanguage').onchange=()=>{current();model.baseLanguage=$('baseLanguage').value;mark();};
 for(const id of ['name','variables','question','answer','constraints','generalfeedback','feedbackTrue','feedbackFalse'])$(id).addEventListener('input',mark);

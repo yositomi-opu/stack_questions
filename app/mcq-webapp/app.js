@@ -226,6 +226,7 @@ function bindEvents() {
   document.querySelector("#selectAllLanguagesButton").addEventListener("click", selectAllLanguages);
   el.baseLanguage.addEventListener("change", changeBaseLanguage);
   el.prepareTranslationButton.addEventListener("click", prepareTranslationRequest);
+  document.querySelector("#projectZipButton").addEventListener("click", downloadProjectZip);
   el.copyTranslationButton.addEventListener("click", copyTranslationRequest);
   document.querySelector("#translationFileButton").addEventListener("click", () => el.translationFileInput.click());
   el.translationFileInput.addEventListener("change", readTranslationFile);
@@ -4507,6 +4508,25 @@ function downloadSampleCsv() {
     );
   }
   downloadText("mcq_sample.csv", csvText(records), "text/csv;charset=utf-8");
+}
+
+async function downloadProjectZip() {
+  const title = titleForSave();
+  if (!title) return;
+  try {
+    compactCandidatesForSave();
+    const files = { 'question.csv': csvText(currentCsvRecords(title)) };
+    try { files['question.xml'] = generateXml(); } catch { /* A draft can resume from CSV. */ }
+    const response = await fetch(webappUrl('/api/project-export'), {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({files})
+    });
+    if (!response.ok) throw new Error((await response.json()).error);
+    const url = URL.createObjectURL(await response.blob());
+    const link = document.createElement('a');
+    link.href = url; link.download = title + '-project.zip'; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (error) { setStatus(error.message, true); }
 }
 
 async function downloadCurrentCsv(overwrite = false) {

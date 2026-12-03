@@ -1,27 +1,34 @@
 "use strict";
 const settings = new URL(location.href);
-for (const input of document.querySelectorAll("[data-port]")) {
-  const key = input.dataset.port;
-  const supplied = settings.searchParams.get(key);
+const portInputs = [...document.querySelectorAll("[data-port]")];
+for (const input of portInputs) {
+  const supplied = settings.searchParams.get(input.dataset.port);
   if (supplied && /^\d+$/.test(supplied) && Number(supplied) >= 1024 && Number(supplied) <= 65535) {
     input.value = supplied;
-  } else if (key === "mcq" && location.port) {
+  } else if (input.dataset.port === "mcq" && location.port) {
     input.value = location.port;
   }
-  const link = document.querySelector(`[data-app="${key}"]`);
-  const update = () => {
+}
+function updateAppLinks() {
+  for (const input of portInputs) {
+    if (input.checkValidity()) settings.searchParams.set(input.dataset.port, input.value);
+  }
+  for (const input of portInputs) {
+    const link = document.querySelector(`[data-app="${input.dataset.port}"]`);
     if (!input.checkValidity()) {
       link.removeAttribute("href");
       link.setAttribute("aria-disabled", "true");
-      return;
+      continue;
     }
     const destination = new URL("/", location.href);
     destination.port = input.value;
+    for (const peer of portInputs) {
+      if (peer.checkValidity()) destination.searchParams.set(peer.dataset.port, peer.value);
+    }
     link.href = destination.href;
     link.removeAttribute("aria-disabled");
-    settings.searchParams.set(key, input.value);
-    history.replaceState(null, "", settings.href);
-  };
-  input.addEventListener("input", update);
-  update();
+  }
+  history.replaceState(null, "", settings.href);
 }
+for (const input of portInputs) input.addEventListener("input", updateAppLinks);
+updateAppLinks();
