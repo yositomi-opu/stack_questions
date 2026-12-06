@@ -827,7 +827,7 @@ function renderRows() {
       cell(truthSelect(row, index)),
       cell(typedTextareaInput(row, index, "choice")),
       cell(feedbackTextarea(row, index)),
-      normalizeTruth(row.truth) === "C" && patternRowsFor(row).find(r => normalizeTruth(r.truth) === "C") === row
+      (patternRowsFor(row).find(r => normalizeTruth(r.truth) === "C") || patternRowsFor(row)[0]) === row
         ? cell(removeButton(index)) : document.createElement("td")
     );
     el.rowsBody.append(tr);
