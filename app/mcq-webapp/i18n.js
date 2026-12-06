@@ -505,13 +505,13 @@
       else translateAttributes(walker.currentNode);
     }
     document.documentElement.lang = language;
-    const select = document.querySelector("#uiLanguageSelect");
-    if (select) select.value = language;
   }
 
   function setLanguage(next) {
     language = next === "en" ? "en" : "ja";
     try { localStorage.setItem(STORAGE_KEY, language); } catch (_error) { /* Keep the session usable. */ }
+    const select = document.querySelector("#uiLanguageSelect");
+    if (select) select.value = language;
     translateTree();
     window.dispatchEvent(new CustomEvent("mcq-language-change", { detail: { language } }));
   }
@@ -519,8 +519,16 @@
   window.mcqI18n = { get language() { return language; }, translate, setLanguage, translateTree };
 
   document.addEventListener("DOMContentLoaded", () => {
+    const select = document.querySelector("#uiLanguageSelect");
+    if (select) {
+      select.value = language;
+      for (const name of ["input", "change"]) {
+        select.addEventListener(name, (event) => {
+          if (event.target.value !== language) setLanguage(event.target.value);
+        });
+      }
+    }
     translateTree();
-    document.querySelector("#uiLanguageSelect")?.addEventListener("change", (event) => setLanguage(event.target.value));
     new MutationObserver((mutations) => {
       mutations.forEach((mutation) => mutation.addedNodes.forEach((node) => translateTree(node)));
     }).observe(document.body, { childList: true, subtree: true });
