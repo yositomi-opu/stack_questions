@@ -2861,9 +2861,9 @@ function prepareTranslationRequest() {
     uiText("target_languagesの全言語を翻訳し、1つのJSONファイルにまとめてください。返答の最上位キーはtranslationsだけにし、その中に各言語のquestion_textとrowsを入れてください。ptはポルトガル語です。"),
     uiText("原文・schema・設定は返答に再掲しないでください。rowsには元のidと翻訳したchoice・feedbackだけを含め、最後の括弧まで閉じた完全なJSONを返してください。説明文は不要です。"),
     uiText("translations は次の言語キーと形式で返してください:"),
-    JSON.stringify(Object.fromEntries(payload.target_languages.map((lang) => [lang, {
+    JSON.stringify({translations: Object.fromEntries(payload.target_languages.map((lang) => [lang, {
       question_text: "...", rows: [{id: payload.rows[0]?.id || "option1C_0", choice: "...", feedback: "..."}],
-    }]))),
+    }]))}),
     "",
     JSON.stringify(payload, null, 2),
   ].join("\n");
@@ -2897,6 +2897,18 @@ function translationSourceSignature() {
 
 function translationProtectedParts(text) {
   return (String(text).match(/\{@[\s\S]*?@\}|\[\[[\s\S]*?\]\]|__[A-Z][A-Z0-9_]*__|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]|<[^>]+>|\\[A-Za-z]+/g) || []).sort();
+}
+
+function normalizeTranslationResult(result) {
+  if (result && typeof result === "object" && !Array.isArray(result)
+      && !Object.hasOwn(result, "translations")
+      && Object.keys(result).length
+      && Object.entries(result).every(([lang, value]) =>
+        LANGS.includes(lang) && value && typeof value === "object"
+        && Array.isArray(value.rows) && Object.hasOwn(value, "question_text"))) {
+    return {translations: result};
+  }
+  return result;
 }
 
 function validateTranslationFile(result) {
@@ -2953,7 +2965,7 @@ async function readTranslationFile(event) {
     const text = await file.text();
     if (translationSourceSignature() !== signature) throw new Error(uiText("読込中に原文が変更されました。もう一度読み込んでください。"));
     let result;
-    try { result = JSON.parse(text.replace(/^\uFEFF/, "")); }
+    try { result = normalizeTranslationResult(JSON.parse(text.replace(/^\uFEFF/, ""))); }
     catch { throw new Error(uiText("JSONファイルが未完成または不正です。AIに完全なJSONファイルを作り直してもらってください。")); }
     validateTranslationFile(result); // Validate every language before modifying any editor value.
     const previous = state.fileTranslationProgress;

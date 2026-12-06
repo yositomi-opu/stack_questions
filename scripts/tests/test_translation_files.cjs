@@ -31,6 +31,7 @@ assert.match(html,/id="translationFileInput"[^>]*type="file"/);
 context.prepareTranslationRequest();
 assert.match(el.translationJson.value,/ダウンロード可能なUTF-8のJSONファイル/);
 assert.match(el.translationJson.value,/Filename: mcq-translations-pt.json/);
+assert.match(el.translationJson.value,/\{"translations":\{"pt":/);
 assert.ok(!el.translationJson.value.includes('返答はJSONコードブロックで囲み'));
 
 // Controlled source with protected CASText/LaTeX and stable candidate IDs.
@@ -68,6 +69,12 @@ const snapshot=()=>JSON.stringify({rows:state.rows,q:Object.fromEntries(Object.e
  assert.equal(state.rows[0].feedback_pt,'Combined Portuguese');
  assert.equal(state.translationsStale,false);
  assert.match(context.status.message,/2言語/);
+ // Also accept the language map shown by older translation prompts.
+ const bare=result('pt').translations;
+ bare.pt.rows[0].feedback='Bare language map';
+ await context.readTranslationFile(event(JSON.stringify(bare)));
+ assert.notEqual(context.status.kind,'error',context.status.message);
+ assert.equal(state.rows[0].feedback_pt,'Bare language map');
  const baseline=snapshot();
  for(const mutation of [
   r=>r.translations.pt.rows.pop(),
