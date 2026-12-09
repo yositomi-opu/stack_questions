@@ -137,6 +137,20 @@ class Handler(BaseHTTPRequestHandler):
             model=validate_tf(json.loads(s['fields']['template']),complete=False)
             s['fields']['template']=json.dumps(model,ensure_ascii=False)
         return dict(id='q:1',version=0,revision=s['revision'],editFields=s['fields'],name=s['fields'].get('name','New STACK'),callbackOrigin=s.get('callbackOrigin'),token=s.get('token'),editorMode='general' if self.server.general else 'template',report=s.get('report',[]))
+    def is_fixed_prt(self, fields):
+        return (
+            not (self.server.general or self.server.parsons or self.server.truefalse)
+            and json.loads(fields.get('template', '{}')).get('version') == 2
+        )
+
+    def export_xml(self, raw, fields):
+        if self.is_fixed_prt(fields) and fields.get('name', '').strip():
+            title = fields['name'].strip().removeprefix('011.').strip()
+            if not title:
+                raise ValueError('問題名を入力してください。 / Enter a question title.')
+            fields = dict(fields, name='011.' + title)
+        return edited(raw, fields)
+
     def do_GET(self):
         if not self.valid():return self.reply({'error':'Invalid host'},403)
         try:
@@ -147,8 +161,8 @@ class Handler(BaseHTTPRequestHandler):
                 s=self.session()
                 if self.path=='/api/original':return self.reply(s['original'],mime='application/xml',filename='original.xml')
                 if s.get('previewError'):raise ValueError(s['previewError'])
+                if self.path=='/api/xml':return self.reply(self.export_xml(s['xml'],s['fields']),mime='application/xml',filename='stack-question.xml')
                 raw=edited(s['xml'],s['fields'])
-                if self.path=='/api/xml':return self.reply(raw,mime='application/xml',filename='stack-question.xml')
                 out=io.BytesIO()
                 with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
                     z.writestr('source.xml',s['original']);z.writestr('current.xml',raw);z.writestr('project.json',json.dumps({'schema':1,'source_sha256':hashlib.sha256(s['original']).hexdigest(),'current_sha256':hashlib.sha256(raw).hexdigest()}))
@@ -257,6 +271,8 @@ class Handler(BaseHTTPRequestHandler):
                             meta=json.loads(z.read('project.json'));original=z.read('source.xml');current=z.read('current.xml')
                             if meta.get('schema')!=1 or meta.get('source_sha256')!=hashlib.sha256(original).hexdigest() or meta.get('current_sha256')!=hashlib.sha256(current).hexdigest():raise ValueError('Invalid project hashes')
                     fields=imported_fields or (tf_fields(current) if self.server.truefalse else xml_fields(current));parse(original)
+                    if not imported_fields and self.is_fixed_prt(fields):
+                        fields['name']=fields['name'].removeprefix('011.').lstrip()
                     if self.server.truefalse:
                         from truefalse import validate as validate_tf
                         validate_tf(json.loads(fields.get('template','null')),complete=False)
@@ -293,7 +309,7 @@ class Handler(BaseHTTPRequestHandler):
                     if not fields.get('name','').strip():raise ValueError('問題名を入力してください。 / Enter a question title.')
                     if d.get('format')=='csv':return self.reply(csv_codec.dumps(s['original'],fields),mime='text/csv; charset=utf-8',filename='prt-question.csv')
                     if d.get('format')!='xml':raise ValueError('Unknown export format')
-                    definition=edited(s['xml'],fields)
+                    definition=self.export_xml(s['xml'],fields)
                     return self.reply(definition,mime='application/xml',filename='prt-question.xml')
                 if self.path in ('/api/action','/api/create-stack'):
                     fields=d['fields'];edited(s['xml'],fields)

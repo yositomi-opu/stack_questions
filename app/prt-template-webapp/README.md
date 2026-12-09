@@ -89,7 +89,7 @@ Evaluate question variables using the running MCQ WebApp and its Maxima runtime.
 
 問題名は空欄から入力し、右側でTree/Chainを選択します。タイトル・ファイルメニュー・プレビュー・適用はスクロール中も上部に残ります。CSV/XMLメニューを開くと読込・表示・保存・上書を選べます。日本語／英語の画面切替は右端です。
 
-各ノードには短いスキルID欄と「参照」があります。↑↓で移動、+↑/+↓でその位置にノードを挿入します。順序や数を変更した場合、チェック関数が返すリストとの対応は問題作成者が調整してください。本文とメッセージには基本言語の内容が表示されます。「多言語対応」で基本言語を切り替えると同じ欄で翻訳を編集できます。出力対象の言語も同じ場所で選択します。
+各ノードには短いスキルID欄と「参照」があります。↑↓で移動、+↑/+↓でその位置にノードを挿入します。順序や数を変更した場合、チェック関数が返すリストとの対応は問題作成者が調整してください。本文とメッセージには基本言語の内容が表示されます。フォーム最下部の「多言語対応」で基本言語を切り替えると同じ欄で翻訳を編集できます。出力対象の言語も同じ場所で選択します。
 
 スキル分類はこのプロジェクト独自の試案で、公式な知識IDではありません。IDは英大文字2文字と数字6桁（LA:線形代数、CL:微積分、ST:統計、OD:常微分方程式）です。初期分類の分野構成は[金沢工業大学・数学ナビゲーション](https://w3e.kanazawa-it.ac.jp/math/kousiki/henkan-tex.cgi?pcview=0&target=/math/kousiki/index.html)を参考にしています。本文の転載や公式IDの流用はしていません。「参照」のダイアログから検索・選択・登録できます。追加はブラウザー内保存です。分類JSONを保存／読込して別の環境と共有できます。同一IDの異なる定義は上書きせず拒否します。共有IDの削除機能はありません。問題内の既存スキルIDは自動変更しません。
 
@@ -99,7 +99,7 @@ Evaluate question variables using the running MCQ WebApp and its Maxima runtime.
 
 Enter a question title and choose Tree/Chain beside it. The title, menus, preview and apply actions stay at the top while scrolling; UI language is at the far right. CSV/XML menus provide Open, View, Save as and Overwrite. Japanese and English UI labels are provided.
 
-Nodes offer inline skill IDs, ↑/↓ movement and +↑/+↓ insertion. Keep the check-function result list aligned after changing node order/count. Question prose and node messages show the base language. Switch the base language under Languages to edit a translation in the same fields, and select export languages there.
+Nodes offer inline skill IDs, ↑/↓ movement and +↑/+↓ insertion. Keep the check-function result list aligned after changing node order/count. Question prose and node messages show the base language. Switch the base language under Languages at the bottom of the form to edit a translation in the same fields, and select export languages there.
 
 The skill catalog is a project-defined draft, not an official knowledge-ID system. IDs use two uppercase letters plus six digits: LA (linear algebra), CL (calculus), ST (statistics), OD (ODE). Its topic organization references [KIT Mathematics Navigation](https://w3e.kanazawa-it.ac.jp/math/kousiki/henkan-tex.cgi?pcview=0&target=/math/kousiki/index.html); descriptions and official IDs are not copied. Browse, select and register skills in the dialog. Additions are browser-local; export/import catalog JSON to share them across environments. Conflicting definitions of an existing ID are rejected. Shared IDs cannot be deleted here, and existing question IDs are preserved.
 
@@ -110,7 +110,7 @@ Project ZIP bundles the original XML and current edited XML for resuming with Op
 
 初期サンプルは `samples/011.PRT_template-ch.xml` と、それを編集可能なCSVへ変換した `samples/BasisDimNullSpace.csv` です。提供されたXMLを原本としてそのまま保持しています。CSVの問題名は `BasisDimNullSpace` です。行列生成・検査関数はテキストのまま保持し、ブラウザーでは実行しません。このサンプルのチェック関数は固定フラグを返す雛形です。原本のフィードバック変数側の配点リストは8項目ありますが、アプリ出力は7ノードの配点設定から生成します。現行のCSVは修正版で、基底の6解答変数はすべてvarmatrix型です。埋め込まれた原本XMLは変更せず保持しています。
 
-保存時には問題名が必要です。CSVは `問題名.csv`、XMLはChainなら `011.問題名-ch.xml`、Treeなら `011.問題名-tr.xml` を候補名にします。ファイル名に使えない文字は `_` に置き換えます。上書は選択済みファイルを更新します。問題名の左の `*` は未保存の変更を示します。ファイル保存で消え、入力欄の位置は動きません。「編集を適用」だけではディスクへの保存にはならないため、変更マークは保持します。保存成功の通知は約3.5秒で消えます。
+保存時には問題名が必要です。CSVは `問題名.csv`、XMLはChainなら `011.問題名-ch.xml`、Treeなら `011.問題名-tr.xml` を候補名にします。Moodleで表示されるXML内の問題名には `011.` を付けます。ファイル名に使えない文字は `_` に置き換えます。上書は選択済みファイルを更新します。問題名の左の `*` は未保存の変更を示します。ファイル保存で消え、入力欄の位置は動きません。「編集を適用」だけではディスクへの保存にはならないため、変更マークは保持します。保存成功の通知は約3.5秒で消えます。
 
 `%_Num_Nodes` はValidationと正解判定を除く本質的なチェック数として、出力時に自動生成します。セッションURLは作業中の参照先を表し、再起動後に編集内容を復元するものではありません。再起動前にCSVまたは作業ZIPで保存してください。
 
@@ -118,7 +118,7 @@ Project ZIP bundles the original XML and current edited XML for resuming with Op
 
 The starter is `samples/011.PRT_template-ch.xml`, with an editable CSV at `samples/BasisDimNullSpace.csv`. The supplied XML bytes are retained as the original; the CSV title is `BasisDimNullSpace`. Matrix-generation and validation source remain text and are never executed in the browser. The sample check function returns fixed flags as a scaffold. Its original feedback-variable weights have eight entries; app exports generate weights from the seven checkpoint settings. The current revised CSV uses varmatrix for all six basis inputs; its embedded original XML remains unchanged.
 
-Saving requires a title. Suggested names are `title.csv`, `011.title-ch.xml` for Chain and `011.title-tr.xml` for Tree. Unsupported filename characters become `_`; Overwrite updates the selected file. A fixed-width `*` beside the title indicates unsaved changes and clears after a file save. Applying edits to the server does not clear this disk-save indicator. Save notifications disappear after about 3.5 seconds.
+Saving requires a title. Suggested names are `title.csv`, `011.title-ch.xml` for Chain and `011.title-tr.xml` for Tree. The question name inside the XML is `011.title` for display in Moodle. Unsupported filename characters become `_`; Overwrite updates the selected file. A fixed-width `*` beside the title indicates unsaved changes and clears after a file save. Applying edits to the server does not clear this disk-save indicator. Save notifications disappear after about 3.5 seconds.
 
 The app generates `%_Num_Nodes` from checkpoint count, excluding Validation and correctness. Session URLs refer to in-memory work, not durable recovery. Save CSV or project ZIP before restarting the server.
 

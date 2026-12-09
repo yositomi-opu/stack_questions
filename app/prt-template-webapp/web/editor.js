@@ -199,7 +199,9 @@
  }
  function renderQuestion(){const box=$('questionPanel');box.replaceChildren();box.hidden=!model||model.layout!=='compact';if(box.hidden)return;heading(box,tr('問題文（CASText）','Question text (CASText)'),'問題変数を {@matA@} のようなCASTextとして使えます。引用符やcastext()は付けません。選択言語の本文からqtextの定義を問題変数の末尾へ生成します。','Use question variables as CASText, e.g. {@matA@}. Do not add quotes or castext(). A qtext definition is generated at the end of question variables for selected languages.');messageEditor(box,model.settings.questionMessages,'qtext',()=>model.settings.questionEnabled=true);}
  function renderInputs(parent){const headingRow=heading(parent,tr('解答変数','Answer variables'),'[[ans1]] と書くだけで、XML出力時に [[input:ans1]][[validation:ans1]] へ展開します。問題文・解答欄の配置欄で [[ans1]] を入力し、その直後にカーソルを置いてTabキーを押すと補完できます。ansDなども使えます。不要な欄を許す場合はallowemptyを選択します。','Write [[ans1]] to generate [[input:ans1]][[validation:ans1]] on XML export, or place the cursor immediately after [[ans1]] in the layout editor and press the Tab key to complete it. Names such as ansD also work. Select allowempty for optional fields.');
-  const scroll=el('div',null,parent);scroll.className='input-scroll';model.inputs.forEach((row,i)=>{const line=el('div',null,scroll);line.className='input-row';field(line,tr('変数名','Variable'),row.name,v=>{row.name=v;syncFeedback();});const l=el('label',tr('タイプ','Type'),line);const select=el('select',null,l);for(const [type,ja,en] of [['matrix','行列','Matrix'],['varmatrix','可変行列','Variable matrix'],['algebraic','数式','Algebraic'],['numerical','数値','Numerical']]){const o=el('option',tr(ja,en),select);o.value=type;}if(!['matrix','varmatrix','algebraic','numerical'].includes(row.type)){const o=el('option',row.type,select);o.value=row.type;}select.value=row.type;select.onchange=()=>row.type=select.value;field(line,tr('正解例',"Teacher's answer"),row.tans,v=>row.tans=v);const size=field(line,tr('サイズ','Size'),row.boxsize||'4',v=>row.boxsize=v);size.type='number';size.min='1';size.max='100';for(const option of ['allowempty','hideanswer']){const label=el('label',null,line);label.className='check-label';const cb=el('input',null,label);cb.type='checkbox';cb.dataset.option=option;cb.checked=(row.options||'').split(/\s*,\s*/).includes(option);el('span',option,label);cb.onchange=()=>{const opts=(row.options||'').split(/\s*,\s*/).filter(Boolean).filter(x=>x!==option);if(cb.checked)opts.push(option);row.options=opts.join(',');};}const remove=button(line,'×',()=>{model.inputs.splice(i,1);renderTemplate();});remove.disabled=model.inputs.length===1;remove.setAttribute('aria-label',tr('解答変数を削除','Remove answer variable'));});
+  const scroll=el('div',null,parent);scroll.className='input-scroll';model.inputs.forEach((row,i)=>{const line=el('div',null,scroll);line.className='input-row';field(line,tr('変数名','Variable'),row.name,v=>{row.name=v;syncFeedback();});const l=el('label',tr('タイプ','Type'),line);const select=el('select',null,l);for(const [type,ja,en] of [['matrix','行列','Matrix'],['varmatrix','可変行列','Variable matrix'],['algebraic','数式','Algebraic'],['numerical','数値','Numerical']]){const o=el('option',tr(ja,en),select);o.value=type;}if(!['matrix','varmatrix','algebraic','numerical'].includes(row.type)){const o=el('option',row.type,select);o.value=row.type;}select.value=row.type;select.onchange=()=>row.type=select.value;field(line,tr('正解例',"Teacher's answer"),row.tans,v=>row.tans=v);const size=field(line,tr('サイズ','Size'),row.boxsize||'4',v=>row.boxsize=v);size.type='number';size.min='1';size.max='100';
+   const options=el('div',null,line);options.className='input-options';
+   for(const option of ['allowempty','hideanswer']){const label=el('label',null,options);label.className='check-label';const cb=el('input',null,label);cb.type='checkbox';cb.dataset.option=option;cb.checked=(row.options||'').split(/\s*,\s*/).includes(option);el('span',option,label);cb.onchange=()=>{const opts=(row.options||'').split(/\s*,\s*/).filter(Boolean).filter(x=>x!==option);if(cb.checked)opts.push(option);row.options=opts.join(',');};}const remove=button(line,'×',()=>{model.inputs.splice(i,1);renderTemplate();});remove.disabled=model.inputs.length===1;remove.setAttribute('aria-label',tr('解答変数を削除','Remove answer variable'));});
   button(headingRow,tr('＋ 解答変数','＋ Answer variable'),()=>{let n=1;while(model.inputs.some(x=>x.name==='ans'+n))n++;model.inputs.push({name:'ans'+n,type:'algebraic',tans:'ta'+n,boxsize:'4',options:'allowempty'});renderTemplate();});
  }
  function renderMode(){const modeBox=$('modePanel');modeBox.replaceChildren();modeBox.hidden=!model||model.layout!=='compact';if(modeBox.hidden)return;
@@ -215,31 +217,38 @@ const modeLine=el('div',null,modeBox);modeLine.className='inline-options';el('st
    'ansL contains the answer variables in the order shown above. ansL[1] is the first answer. Enter the function body after :=.');
   for(const [key,name] of Object.entries(functionNames)){
    const validation=key==='validationCode';
+   const detail=el('p',validation
+    ? tr('正解かどうかを判定する前に、採点に必要な形式や条件を確認します。例えば、解答が x の多項式か、複数の可変行列のサイズが互いに一致するか、必要な行数・列数を満たすかを調べます。採点に進めるなら true、ここで停止するなら false を返します。',
+         'Check the format and prerequisites before judging correctness. For example, check whether an answer is a polynomial in x, whether several variable-size matrices have matching dimensions, or whether they have the required number of rows and columns. Return true to continue grading or false to stop.')
+    : tr('全体の正解判定と各ノードの判定を [正解判定, ノード1, ノード2, …] の真偽値リストで返します。例えば、行列のサイズが互いに一致しても正しいサイズと異なる場合に専用のフィードバックを出すなら、Validation ではサイズの一致までを確認し、正しいサイズかどうかはここで判定して該当ノードの真・偽メッセージを設定します。',
+         'Return a list of booleans in node order: [overall correctness, node 1, node 2, …]. For example, to give targeted feedback when matrices have matching but incorrect dimensions, check that their sizes match in Validation, then check the expected dimensions here and set the corresponding node’s True and False messages.'),feedback);
+   detail.className='function-description';detail.id=key+'Help';
    const line=el('div',null,feedback);line.className='section-heading function-field';
-   const prefix=name+'(ansL):=';
-   const input=field(line,prefix,functionBodies[name]||'',value=>functionBodies[name]=value,'textarea');
-   input.id=key;input.rows=4;
-   const hint=help(line,validation
-    ? '解答の形式が有効なら true、不正なら false を返します。例えば、行列のサイズや必須欄の空欄を検査します。'
-    : '[正解判定, チェック1, チェック2, …] を真偽値のリストとして返します。チェックの順序は下のノードと揃えてください。',
-   validation
-    ? 'Return true for valid answer formats and false for invalid formats. You can check matrix dimensions or whether required answers are empty.'
-    : 'Return a list of booleans: [correct, check 1, check 2, …]. Match the order of the checkpoints below.');
-   input.setAttribute('aria-describedby',hint.querySelector('[role="tooltip"]').id);
+   const input=field(line,name+'(ansL):=',functionBodies[name]||'',value=>functionBodies[name]=value,'textarea');
+   input.id=key;input.rows=4;input.setAttribute('aria-describedby',detail.id);
   }
   const generated=el('details',null,feedback);
   el('summary',tr('フィードバック変数（自動生成）','Feedback variables (generated)'),generated);
   const fv=el('textarea',null,generated);fv.rows=6;fv.id='feedbackVariables';fv.readOnly=true;
   fv.setAttribute('aria-label',tr('フィードバック変数（自動生成）','Feedback variables (generated)'));
   syncFeedback();
-  const fixed=el('details',null,panel);fixed.className='panel';
-  el('summary',tr('Validation・正解時のフィードバック','Validation and correct-answer feedback'),fixed);
-  const validationFeedback=field(fixed,tr('Validation のフィードバック','Validation feedback'),model.validation.feedback||'',value=>model.validation.feedback=value,'textarea');
-  const hint=help(fixed,
+  const validation=el('section',null,panel);validation.className='panel';
+  const validationHeading=heading(validation,tr('Validation のフィードバック','Validation feedback'));
+  validationHeading.firstElementChild.id='validationFeedbackLabel';
+  const hint=help(validationHeading,
    '%_validate が false を返したときに表示する文章です。必要な解答形式と直し方を書きます。例「各基底ベクトルを列ベクトルとして入力してください。」HTML・CASText が使えます。',
    'This message appears when %_validate returns false. Explain the expected format and how to correct it, for example, “Enter each basis vector as a column vector.” HTML and CASText are supported.');
+  const validationFeedback=el('textarea',null,validation);validationFeedback.rows=3;validationFeedback.spellcheck=false;
+  validationFeedback.value=model.validation.feedback||'';
+  validationFeedback.oninput=()=>model.validation.feedback=validationFeedback.value;
+  validationFeedback.setAttribute('aria-labelledby','validationFeedbackLabel');
   validationFeedback.setAttribute('aria-describedby',hint.querySelector('[role="tooltip"]').id);
-  field(fixed,tr('正解時のフィードバック','Correct-answer feedback'),model.correct.feedback||'',value=>model.correct.feedback=value,'textarea');
+  const correct=el('details',null,panel);correct.className='panel';
+  el('summary',tr('正解時のフィードバック','Correct-answer feedback'),correct).id='correctFeedbackLabel';
+  const correctFeedback=el('textarea',null,correct);correctFeedback.rows=3;correctFeedback.spellcheck=false;
+  correctFeedback.value=model.correct.feedback||'';
+  correctFeedback.oninput=()=>model.correct.feedback=correctFeedback.value;
+  correctFeedback.setAttribute('aria-labelledby','correctFeedbackLabel');
   model.checks.forEach((r,i)=>{const box=el('section',null,panel);box.className='panel checkpoint';const top=el('div',null,box);top.className='node-heading';el('strong','Node '+(i+1),top);
    const skill=field(top,tr('スキルID','Skill ID'),r.skills||'',v=>r.skills=v);skill.className='skill-id';skill.setAttribute('aria-label',tr('スキルID','Skill ID')+' Node '+(i+1));
    const choose=button(top,tr('参照','Browse'),async()=>{try{await window.PRT_SKILLS.open({value:r.skills||'',onSelect:value=>{r.skills=value;skill.value=value;}});}catch(error){message(error.message);}});choose.className='skill-browse';
