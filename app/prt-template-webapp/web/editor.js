@@ -4,7 +4,9 @@
  const LANGS=['ja','en','fr','it','de','pt','zh','ko','ru','sv','es'];
  const LIBS=['genmatrix_lib','trans_mat','rref_lib','polynomial_disp','texput_W','linalg_misc','ky_linear_algebra'];
  const BASE='https://yositomi-opu.github.io/stack_questions/';
+ const functionNames={validationCode:'%_validate',checkCode:'%_chkfunc'};
  let model,original=null,revision='',creating=false,ready=false,translating=false;
+ let functionBodies={},evaluation=null,evaluating=false,loadId=0;
  const el=(tag,text,parent)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(parent)parent.append(e);return e;};
  const button=(parent,text,fn)=>{const b=el('button',text,parent);b.type='button';b.onclick=fn;return b;};
  function help(parent,ja,en){const box=el('span',null,parent);box.className='help-anchor';const b=button(box,'?',()=>{});b.className='help-button';b.setAttribute('aria-label',tr('ヘルプ','Help'));const tip=el('span',tr(ja,en),box);tip.className='help-tooltip';tip.setAttribute('role','tooltip');b.setAttribute('aria-describedby',tip.id='help-'+(++help.id));const place=()=>{const r=b.getBoundingClientRect(),w=Math.min(440,innerWidth-32);tip.style.width=w+'px';tip.style.left=Math.max(16,Math.min(r.left,innerWidth-w-16))+'px';tip.style.top=Math.max(12,Math.min(r.bottom+7,innerHeight-tip.offsetHeight-12))+'px';};box.onmouseenter=place;b.onfocus=place;return box;}help.id=0;
@@ -12,11 +14,29 @@
  function field(parent,label,value,oninput,tag='input'){const l=el('label',null,parent);l.className='field';el('span',label,l);const e=el(tag,null,l);e.value=value??'';if(tag==='textarea'){e.rows=3;e.spellcheck=false;}e.oninput=()=>oninput(e.value);return e;}
  const test=(sans,tans,feedback='')=>({answertest:'AlgEquiv',sans,tans,testoptions:'',feedback});
  const check=n=>({id:'check'+n,skills:'',description:'',...test('chkL['+(n+1)+']','true'),weight:'0.25',trueMessages:{ja:'',en:''},falseMessages:{ja:'',en:''}});
- const validationSample='%_validate(ansL):=block([v,ret:true],\n  for v in [ansL[1],ansL[2]] do\n    if not is(v=EMPTYANSWER) then (\n      if not matrixp(v) then ret:false\n      else if not is(matrix_size(v)=[%_cl,1]) then ret:false),\n  return(ret and not is(ansL[3]=EMPTYANSWER)));';
- const checkSample='%_chkfunc(ansL):=block([vL,r],\n  vL:sublist([ansL[1],ansL[2]],lambda([v],not is(v=EMPTYANSWER))),\n  r:if length(vL)=0 then 1 else check_basis_colspace(ta1,vL),\n  [is(r=0 and ansL[3]=taD),is(bit_and(r,4)=0),\n   is(bit_and(r,2)=0),is(bit_and(r,1)=0),is(ansL[3]=taD)]);';
- const defaultFeedback=inputs=>'ansL:['+inputs.map(x=>x.name).join(', ')+'];\nchkV:%_validate(ansL);\nif chkV then chkL:%_chkfunc(ansL) else chkL:makelist(false,%_Num_Nodes+1);\nsc:0;\nif chkV then for k:1 thru %_Num_Nodes do if chkL[k+1] then sc:sc+scL[k];\n';
-
- function fields(){return {name:$('stackName').value,questionvariables:$('stackVariables').value,questiontext:$('stackText').value,generalfeedback:$('stackFeedback').value,...(model?{template:JSON.stringify(model)}:{})};}
+ function questionVariables(){
+  const source=$('stackVariables').value;
+  if(model?.layout!=='compact')return source;
+  const definitions=Object.values(functionNames).map(name=>functionDefinition(name)).filter(Boolean);
+  return [source,...definitions].filter(Boolean).join('\n\n');
+ }
+ function functionDefinition(name){
+  const body=functionBodies[name]?.trim();
+  return body?name+'(ansL):='+body.replace(/[;$]$/,'')+';':'';
+ }
+ function syncFeedback(){
+  const program=model.settings.feedbackVariables;
+  const binding='ansL:['+model.inputs.map(input=>input.name).join(', ')+'];';
+  model.settings.feedbackVariables=program.replace(/^([ \t]*)ansL\s*:\s*\[[^\]]*\]\s*;/m,(_,space)=>space+binding);
+  const display=$('feedbackVariables');
+  if(display)display.value=model.settings.feedbackVariables;
+ }
+ function fields(){
+  const template=model?.layout==='compact'?{...model,...Object.fromEntries(
+   Object.entries(functionNames).map(([key,name])=>[key,functionDefinition(name)||model[key]])
+  )}:model;
+  return {name:$('stackName').value,questionvariables:questionVariables(),questiontext:$('stackText').value,generalfeedback:$('stackFeedback').value,...(template?{template:JSON.stringify(template)}:{})};
+ }
  function isOpen(){return ready&&!$('stackEditor').hidden;}
  function changed(){return original&&JSON.stringify(fields())!==JSON.stringify(original);}
  function markSaved(){original=fields();updateDirty();}
@@ -24,12 +44,63 @@
  function requireName(){if($('stackName').value.trim())return true;$('stackName').focus();$('stackName').setCustomValidity(tr('問題名を入力してください。','Enter a question title.'));$('stackName').reportValidity();return false;}
  function labels(){document.title=window.generalEditor?'STACK Edit WebApp':tr('STACK問題作成（定型PRT）','STACK Question Editor (PRT Templates)');$('stackEditorTitle').textContent=document.title;$('stackNameLabel').textContent=tr('問題名','Question name');$('stackVariablesLabel').textContent=tr('問題変数','Question variables');$('stackTextLabel').textContent=model?.layout==='compact'?tr('問題文・解答欄の配置（HTML / CASText）','Question and input layout (HTML / CASText)'):tr('問題文（HTML / CASText）','Question text (HTML / CASText)');$('stackFeedbackLabel').textContent=tr('全般的フィードバック','General feedback');$('previewButton').textContent=tr('プレビュー','Preview');$('saveStack').textContent=state?.callbackOrigin?tr('保存して終了（問題バンクへ戻る）','Save and close (return to bank)'):tr('編集を適用','Apply edits');$('stackName').placeholder=tr('問題のタイトル','Question title');$('projectMenuLabel').textContent=tr('作業ZIP','Project ZIP');$('openProject').textContent=tr('読込','Open');$('saveProject').textContent=tr('保存','Save');$('saveProject').title=tr('原本XMLと現在の編集をまとめて保存します。再読込すると作業を再開できます。','Save original XML and current edits together; reopen the ZIP to resume.');$('originalDownload').textContent=tr('原本','Original');$('originalDownload').title=tr('読込時のXMLを変更せずに保存します。現在の編集は含みません。','Save the unchanged imported XML, without current edits.');$('newStack').textContent=tr('新規','New');if(window.PRT_FILES_LABELS)window.PRT_FILES_LABELS();window.refreshAuthoringHeader?.();}
  async function load(d){ready=false;let f=d.editFields;
-  if(!window.generalEditor&&f.template){try{f=(await(await request('/api/prepare',{fields:f,revision:d.revision})).json()).fields;}catch(e){message(e.message);}}
+  const id=++loadId;let functions={};
+  if(!window.generalEditor&&f.template){
+   try{const prepared=await(await request('/api/prepare',{fields:f,revision:d.revision})).json();f=prepared.fields;functions=prepared.functions;}
+   catch(e){message(e.message);}
+  }
+  if(id!==loadId)return;
+  functionBodies=functions||{};evaluation=null;evaluating=false;
   model=!window.generalEditor&&f.template?JSON.parse(f.template):null;creating=false;revision=d.revision;
   $('stackName').value=f.name||'';$('stackVariables').value=f.questionvariables||'';$('stackText').value=f.questiontext||'';$('stackFeedback').value=f.generalfeedback||'';
   $('stackEditor').hidden=false;ready=true;render();original=fields();updateDirty();$('stackStatus').textContent='';
  }
- function insertDefinition(code,name){if($('stackVariables').value.includes(name+'(')&&!confirm(tr('既存の定義を残してサンプルを末尾へ追加しますか？','Append the sample while retaining the existing definition?')))return;$('stackVariables').value+='\n\n'+code;$('stackVariables').focus();$('stackVariables').selectionStart=$('stackVariables').selectionEnd=$('stackVariables').value.length;}
+ function evaluationSource(){
+  return JSON.stringify([questionVariables(),model?.settings?.libraryIncludes]);
+ }
+ function updateEvaluationStatus(){
+  if(!$('evaluationStatus'))return;
+  const stale=evaluation&&evaluation.source!==evaluationSource();
+  $('evaluationStatus').textContent=evaluating?tr('Maximaで評価中…','Evaluating with Maxima…'):
+   stale?tr('変更あり・再評価してください','Changed. Evaluate again.'):
+   evaluation?(evaluation.result.ok?tr('評価完了','Evaluation complete'):tr('評価エラー','Evaluation error')):'';
+ }
+ function renderEvaluation(){
+  const box=$('definitionButtons');
+  box.replaceChildren();
+  if(model?.layout!=='compact'){
+   if($('evaluationResults'))$('evaluationResults').hidden=true;
+   updateEvaluationStatus();return;
+  }
+  const evaluate=button(box,tr('問題変数を評価','Evaluate question variables'),async()=>{
+   const id=loadId,source=evaluationSource();
+   evaluating=true;renderEvaluation();
+   let result;
+   try{result=await(await request('/api/variables/evaluate',{fields:fields(),revision})).json();}
+   catch(error){result={ok:false,error:error.message};}
+   if(id!==loadId)return;
+   evaluation={source,result};evaluating=false;renderEvaluation();$('evaluationResults').open=true;
+  });
+  evaluate.id='evaluateVariables';evaluate.disabled=evaluating;
+  updateEvaluationStatus();
+  const summary=$('evaluationResults').querySelector('summary');summary.textContent=tr('評価結果','Evaluation results');
+  const details=$('evaluationResults');
+  details.hidden=!evaluation;
+  if(!evaluation){details.open=false;return;}
+  const result=evaluation.result;
+  const output=$('evaluationOutput');output.replaceChildren();
+  if(result.error)el('p',result.error,output);
+  if(result.variables?.length){
+   const table=el('table',null,output),header=table.createTHead().insertRow(),body=table.createTBody();
+   for(const label of [tr('変数','Variable'),tr('種類','Type'),tr('長さ','Length'),tr('値','Value')])el('th',label,header);
+   for(const item of result.variables){
+    const row=body.insertRow();
+    for(const value of [item.name,item.type,item.length,item.ok===false?item.error:item.value])el('td',String(value??''),row);
+   }
+  }
+  if(result.diagnostics)el('pre',result.diagnostics,output);
+  if(result.ok&&!result.variables?.length)el('p',tr('表示する変数がありません。','No variables to display.'),output);
+ }
  function renderLibraries(){const box=$('libraryPanel');box.replaceChildren();box.hidden=!model||model.layout!=='compact';if(box.hidden)return;const settings=model.settings;
   heading(box,tr('ライブラリー','Libraries'),'選択したライブラリーはXML出力時に読み込みます。multilang_libraryは必須です。一括版と分割版は重複しません。','Includes are generated on XML export. multilang_library is required. The bundle and split modules are mutually exclusive.');
   const url=field(box,tr('ライブラリーURLベース','Library URL base'),settings.libraryBase||BASE,v=>{settings.libraryBase=v;try{const url=new URL(v);if(!['http:','https:'].includes(url.protocol))return;for(const key of Object.keys(settings.libraryIncludes))settings.libraryIncludes[key]=new URL(key+'.mac',v).href;}catch{}});url.type='url';url.className='library-url';
@@ -38,9 +109,9 @@
  }
  function translationSource(){const code=model.settings.baseLanguage;return {__question__:{true:model.settings.questionMessages[code]||'',false:''},...Object.fromEntries(model.checks.map(r=>[r.id,{true:r.trueMessages[code]||'',false:r.falseMessages[code]||''}]))};}
  function renderLanguages(){const box=$('languagePanel');box.replaceChildren();box.hidden=!model||model.layout!=='compact';if(box.hidden)return;const s=model.settings;
-  heading(box,tr('多言語対応','Languages'),'標準言語で問題文とメッセージを入力し、選択した言語へ展開します。数式・CASText・変数名は保持します。翻訳した内容はCSVにも保存されます。','Write question text and messages in the base language, then translate to selected languages. Math, CASText and variable case are preserved, including in CSV.');
-  const line=el('div',null,box);line.className='inline-options';const label=el('label',tr('標準言語','Base language'),line);const select=el('select',null,label);select.id='baseLanguage';for(const code of LANGS){const o=el('option',code,select);o.value=code;}select.value=s.baseLanguage;select.onchange=()=>{s.baseLanguage=select.value;if(!s.languages.includes(select.value))s.languages.unshift(select.value);render();};
-  const all=button(line,'ALL',()=>{s.languages=LANGS.every(x=>s.languages.includes(x))?[s.baseLanguage]:[...LANGS];render();});all.title=tr('全選択／標準言語以外を解除','Select all / keep only the base language');
+  heading(box,tr('多言語対応','Languages'),'基本言語で問題文とメッセージを入力し、選択した言語へ展開します。数式・CASText・変数名は保持します。翻訳した内容はCSVにも保存されます。','Write question text and messages in the base language, then translate to selected languages. Math, CASText and variable case are preserved, including in CSV.');
+  const line=el('div',null,box);line.className='inline-options';const label=el('label',tr('基本言語','Base language'),line);const select=el('select',null,label);select.id='baseLanguage';for(const code of [...new Set([...LANGS,...s.languages])]){const o=el('option',code,select);o.value=code;}select.value=s.baseLanguage;select.onchange=()=>{s.baseLanguage=select.value;if(!s.languages.includes(select.value))s.languages.unshift(select.value);render();};
+  const all=button(line,'ALL',()=>{s.languages=LANGS.every(x=>s.languages.includes(x))?[s.baseLanguage]:[...LANGS];render();});all.title=tr('全選択／基本言語以外を解除','Select all / keep only the base language');
   for(const code of [...new Set([...LANGS,...s.languages])]){const l=el('label',null,line);const cb=el('input',null,l);cb.type='checkbox';cb.dataset.language=code;cb.checked=s.languages.includes(code);cb.disabled=code===s.baseLanguage;el('span',code,l);cb.onchange=()=>{s.languages=cb.checked?[...s.languages,code]:s.languages.filter(x=>x!==code);render();};}
   const tools=el('div',null,box);tools.className='translation-tools';let prepared=null;
   const jsonDetails=el('details',null,box);jsonDetails.className='translations';el('summary',tr('手動翻訳JSON','Manual translation JSON'),jsonDetails);const area=el('textarea',null,jsonDetails);area.rows=6;area.id='translationJson';const status=el('p','',box);status.id='translationStatus';
@@ -116,22 +187,19 @@
   const ai=button(tools,tr('AIで展開（MCQ共通設定）','Translate with AI (MCQ settings)'),async()=>{if(translating)return;translating=true;ai.disabled=true;const signature=JSON.stringify(translationSource());const targets=s.languages.filter(c=>c!==s.baseLanguage);try{if(!targets.length)throw Error(tr('展開先の言語を選択してください。','Select a target language.'));const sourceLanguage=s.baseLanguage;for(const target of targets){status.textContent=tr('翻訳中: ','Translating: ')+target;const data=await(await request('/api/translation',{messages:JSON.parse(signature),sourceLanguage,target})).json();if(s.baseLanguage!==sourceLanguage||!s.languages.includes(target))throw Error('Language selection changed');await apply({[target]:data.result},signature);}}catch(e){$('translationStatus').textContent=e.message;}finally{translating=false;ai.disabled=false;}});
   help(tools,'AI設定はMCQ WebAppと共用します。このボタンを押したときだけ、問題文とフィードバックを設定済みサービスへ送信します。','AI settings are shared with MCQ WebApp. Only this button sends question prose and feedback to the configured provider.');
  }
- const translationViews={};
- function messageEditors(parent,messages,label,onchange){
-  const current=lang;parent.classList.add('message-group');
-  const main=field(parent,label+' ('+current+')',messages[current]||'',v=>{messages[current]=v;if(onchange)onchange();},'textarea');main.rows=1;main.dataset.messageLanguage=current;main.parentElement.classList.add('message-field');
-  const extras=[...new Set([...model.settings.languages,...Object.keys(messages),...LANGS])].filter(code=>code!==current);
-  if(extras.length){
-   const line=el('div',null,parent);line.className='translation-row';const l=el('label',tr('翻訳','Translation'),line);const select=el('select',null,l);select.className='message-language';select.setAttribute('aria-label',tr('翻訳の言語','Translation language')+' '+label);
-   for(const code of extras){const option=el('option',code,select);option.value=code;}
-   select.value=extras.includes(translationViews[label])?translationViews[label]:extras[0];
-   const translated=el('textarea',null,line);translated.rows=1;translated.setAttribute('aria-label',label+' '+tr('翻訳','translation'));
-   const refresh=()=>{translationViews[label]=select.value;translated.value=messages[select.value]||'';translated.dataset.messageLanguage=select.value;};select.onchange=refresh;translated.oninput=()=>{messages[select.value]=translated.value;if(onchange)onchange();};refresh();
-  }
+ function messageEditor(parent,messages,label,onchange){
+  const current=model.settings.baseLanguage;
+  parent.classList.add('message-group');
+  const input=field(parent,label,messages[current]||'',value=>{
+   messages[current]=value;
+   onchange?.();
+  },'textarea');
+  input.rows=2;
+  input.dataset.messageLanguage=current;
  }
- function renderQuestion(){const box=$('questionPanel');box.replaceChildren();box.hidden=!model||model.layout!=='compact';if(box.hidden)return;heading(box,tr('問題文（CASText）','Question text (CASText)'),'問題変数を {@matA@} のようなCASTextとして使えます。引用符やcastext()は付けません。選択言語の本文からqtextの定義を問題変数の末尾へ生成します。','Use question variables as CASText, e.g. {@matA@}. Do not add quotes or castext(). A qtext definition is generated at the end of question variables for selected languages.');messageEditors(box,model.settings.questionMessages,'CASText',()=>model.settings.questionEnabled=true);}
+ function renderQuestion(){const box=$('questionPanel');box.replaceChildren();box.hidden=!model||model.layout!=='compact';if(box.hidden)return;heading(box,tr('問題文（CASText）','Question text (CASText)'),'問題変数を {@matA@} のようなCASTextとして使えます。引用符やcastext()は付けません。選択言語の本文からqtextの定義を問題変数の末尾へ生成します。','Use question variables as CASText, e.g. {@matA@}. Do not add quotes or castext(). A qtext definition is generated at the end of question variables for selected languages.');messageEditor(box,model.settings.questionMessages,'qtext',()=>model.settings.questionEnabled=true);}
  function renderInputs(parent){const headingRow=heading(parent,tr('解答変数','Answer variables'),'[[ans1]] と書くだけで、XML出力時に [[input:ans1]][[validation:ans1]] へ展開します。問題文・解答欄の配置欄で [[ans1]] を入力し、その直後にカーソルを置いてTabキーを押すと補完できます。ansDなども使えます。不要な欄を許す場合はallowemptyを選択します。','Write [[ans1]] to generate [[input:ans1]][[validation:ans1]] on XML export, or place the cursor immediately after [[ans1]] in the layout editor and press the Tab key to complete it. Names such as ansD also work. Select allowempty for optional fields.');
-  const scroll=el('div',null,parent);scroll.className='input-scroll';model.inputs.forEach((row,i)=>{const line=el('div',null,scroll);line.className='input-row';field(line,tr('変数名','Variable'),row.name,v=>row.name=v);const l=el('label',tr('タイプ','Type'),line);const select=el('select',null,l);for(const [type,ja,en] of [['matrix','行列','Matrix'],['varmatrix','可変行列','Variable matrix'],['algebraic','数式','Algebraic'],['numerical','数値','Numerical']]){const o=el('option',tr(ja,en),select);o.value=type;}if(!['matrix','varmatrix','algebraic','numerical'].includes(row.type)){const o=el('option',row.type,select);o.value=row.type;}select.value=row.type;select.onchange=()=>row.type=select.value;field(line,tr('正解例',"Teacher's answer"),row.tans,v=>row.tans=v);const size=field(line,tr('サイズ','Size'),row.boxsize||'4',v=>row.boxsize=v);size.type='number';size.min='1';size.max='100';for(const option of ['allowempty','hideanswer']){const label=el('label',null,line);label.className='check-label';const cb=el('input',null,label);cb.type='checkbox';cb.dataset.option=option;cb.checked=(row.options||'').split(/\s*,\s*/).includes(option);el('span',option,label);cb.onchange=()=>{const opts=(row.options||'').split(/\s*,\s*/).filter(Boolean).filter(x=>x!==option);if(cb.checked)opts.push(option);row.options=opts.join(',');};}const remove=button(line,'×',()=>{model.inputs.splice(i,1);renderTemplate();});remove.disabled=model.inputs.length===1;remove.setAttribute('aria-label',tr('解答変数を削除','Remove answer variable'));});
+  const scroll=el('div',null,parent);scroll.className='input-scroll';model.inputs.forEach((row,i)=>{const line=el('div',null,scroll);line.className='input-row';field(line,tr('変数名','Variable'),row.name,v=>{row.name=v;syncFeedback();});const l=el('label',tr('タイプ','Type'),line);const select=el('select',null,l);for(const [type,ja,en] of [['matrix','行列','Matrix'],['varmatrix','可変行列','Variable matrix'],['algebraic','数式','Algebraic'],['numerical','数値','Numerical']]){const o=el('option',tr(ja,en),select);o.value=type;}if(!['matrix','varmatrix','algebraic','numerical'].includes(row.type)){const o=el('option',row.type,select);o.value=row.type;}select.value=row.type;select.onchange=()=>row.type=select.value;field(line,tr('正解例',"Teacher's answer"),row.tans,v=>row.tans=v);const size=field(line,tr('サイズ','Size'),row.boxsize||'4',v=>row.boxsize=v);size.type='number';size.min='1';size.max='100';for(const option of ['allowempty','hideanswer']){const label=el('label',null,line);label.className='check-label';const cb=el('input',null,label);cb.type='checkbox';cb.dataset.option=option;cb.checked=(row.options||'').split(/\s*,\s*/).includes(option);el('span',option,label);cb.onchange=()=>{const opts=(row.options||'').split(/\s*,\s*/).filter(Boolean).filter(x=>x!==option);if(cb.checked)opts.push(option);row.options=opts.join(',');};}const remove=button(line,'×',()=>{model.inputs.splice(i,1);renderTemplate();});remove.disabled=model.inputs.length===1;remove.setAttribute('aria-label',tr('解答変数を削除','Remove answer variable'));});
   button(headingRow,tr('＋ 解答変数','＋ Answer variable'),()=>{let n=1;while(model.inputs.some(x=>x.name==='ans'+n))n++;model.inputs.push({name:'ans'+n,type:'algebraic',tans:'ta'+n,boxsize:'4',options:'allowempty'});renderTemplate();});
  }
  function renderMode(){const modeBox=$('modePanel');modeBox.replaceChildren();modeBox.hidden=!model||model.layout!=='compact';if(modeBox.hidden)return;
@@ -141,11 +209,37 @@ const modeLine=el('div',null,modeBox);modeLine.className='inline-options';el('st
  function renderTemplate(){renderMode();const panel=$('templatePanel');panel.replaceChildren();panel.hidden=!model;if(!model)return;
   if(model.layout!=='compact'){el('p',tr('この版には旧式または個別の判定設定があります。既存設定を保持して本文を編集できます。','This version has legacy or custom tests. Edit basic fields while preserving those settings.'),panel);return;}
   const inputs=el('section',null,panel);inputs.className='panel';renderInputs(inputs);
-  const feedback=el('section',null,panel);feedback.className='panel';const row=heading(feedback,tr('フィードバック変数','Feedback variables'),'%_Num_Nodesにはアプリが本質的なチェックノード数を自動設定します（Validation・正解判定を除く）。通常はansLへ渡す解答変数を調整します。Validation・チェック関数は問題変数で定義します。ノードの追加・削除・順序変更後はチェック関数の戻り値も合わせてください。','The app automatically sets %_Num_Nodes to the number of checkpoint nodes, excluding Validation and correctness. Usually adjust the answer variables passed in ansL. Define Validation/check functions in question variables. Align function results after changing node count or order.');
-  const actions=el('div',null,row);button(actions,tr('解答変数を定義','Define answer variables'),()=>{const code=defaultFeedback(model.inputs);const old=model.settings.feedbackVariables;if(/^\s*ansL\s*:/.test(old))model.settings.feedbackVariables=old.replace(/^\s*ansL\s*:[\s\S]*?;/,code.split('\n')[0]);else model.settings.feedbackVariables=code.split('\n')[0]+'\n'+old;renderTemplate();});
-  button(actions,tr('Validation関数定義','Define Validation'),()=>insertDefinition(validationSample,'%_validate'));button(actions,tr('チェック関数定義','Define check function'),()=>insertDefinition(checkSample,'%_chkfunc'));
-  const fv=el('textarea',null,feedback);fv.rows=6;fv.id='feedbackVariables';fv.value=model.settings.feedbackVariables;fv.oninput=()=>model.settings.feedbackVariables=fv.value;
-  const fixed=el('details',null,panel);fixed.className='panel';el('summary',tr('Validation（解答内容の書式検査）・正解時のフィードバック','Validation (answer format) / correct feedback'),fixed);for(const [key,label] of [['validation','Validation'],['correct',tr('正解時','Correct')]])field(fixed,label+' · CASText',model[key].feedback||'',v=>model[key].feedback=v,'textarea');
+  const feedback=el('section',null,panel);feedback.className='panel';
+  heading(feedback,tr('判定関数','Answer-checking functions'),
+   'ansL には、上の解答変数を表示順に並べたリストが入ります。ansL[1] が最初の解答です。各欄には := に続く関数本体を入力します。',
+   'ansL contains the answer variables in the order shown above. ansL[1] is the first answer. Enter the function body after :=.');
+  for(const [key,name] of Object.entries(functionNames)){
+   const validation=key==='validationCode';
+   const line=el('div',null,feedback);line.className='section-heading function-field';
+   const prefix=name+'(ansL):=';
+   const input=field(line,prefix,functionBodies[name]||'',value=>functionBodies[name]=value,'textarea');
+   input.id=key;input.rows=4;
+   const hint=help(line,validation
+    ? '解答の形式が有効なら true、不正なら false を返します。例えば、行列のサイズや必須欄の空欄を検査します。'
+    : '[正解判定, チェック1, チェック2, …] を真偽値のリストとして返します。チェックの順序は下のノードと揃えてください。',
+   validation
+    ? 'Return true for valid answer formats and false for invalid formats. You can check matrix dimensions or whether required answers are empty.'
+    : 'Return a list of booleans: [correct, check 1, check 2, …]. Match the order of the checkpoints below.');
+   input.setAttribute('aria-describedby',hint.querySelector('[role="tooltip"]').id);
+  }
+  const generated=el('details',null,feedback);
+  el('summary',tr('フィードバック変数（自動生成）','Feedback variables (generated)'),generated);
+  const fv=el('textarea',null,generated);fv.rows=6;fv.id='feedbackVariables';fv.readOnly=true;
+  fv.setAttribute('aria-label',tr('フィードバック変数（自動生成）','Feedback variables (generated)'));
+  syncFeedback();
+  const fixed=el('details',null,panel);fixed.className='panel';
+  el('summary',tr('Validation・正解時のフィードバック','Validation and correct-answer feedback'),fixed);
+  const validationFeedback=field(fixed,tr('Validation のフィードバック','Validation feedback'),model.validation.feedback||'',value=>model.validation.feedback=value,'textarea');
+  const hint=help(fixed,
+   '%_validate が false を返したときに表示する文章です。必要な解答形式と直し方を書きます。例「各基底ベクトルを列ベクトルとして入力してください。」HTML・CASText が使えます。',
+   'This message appears when %_validate returns false. Explain the expected format and how to correct it, for example, “Enter each basis vector as a column vector.” HTML and CASText are supported.');
+  validationFeedback.setAttribute('aria-describedby',hint.querySelector('[role="tooltip"]').id);
+  field(fixed,tr('正解時のフィードバック','Correct-answer feedback'),model.correct.feedback||'',value=>model.correct.feedback=value,'textarea');
   model.checks.forEach((r,i)=>{const box=el('section',null,panel);box.className='panel checkpoint';const top=el('div',null,box);top.className='node-heading';el('strong','Node '+(i+1),top);
    const skill=field(top,tr('スキルID','Skill ID'),r.skills||'',v=>r.skills=v);skill.className='skill-id';skill.setAttribute('aria-label',tr('スキルID','Skill ID')+' Node '+(i+1));
    const choose=button(top,tr('参照','Browse'),async()=>{try{await window.PRT_SKILLS.open({value:r.skills||'',onSelect:value=>{r.skills=value;skill.value=value;}});}catch(error){message(error.message);}});choose.className='skill-browse';
@@ -154,12 +248,13 @@ const modeLine=el('div',null,modeBox);modeLine.className='inline-options';el('st
    for(const [offset,label] of [[-1,'↑'],[1,'↓']]){const b=button(controls,label,()=>{[model.checks[i],model.checks[i+offset]]=[model.checks[i+offset],model.checks[i]];renumber();renderTemplate();});b.title=b.ariaLabel=offset<0?tr('ノードを上へ移動','Move node up'):tr('ノードを下へ移動','Move node down');b.disabled=i+offset<0||i+offset>=model.checks.length;}
    for(const [offset,label] of [[0,'+↑'],[1,'+↓']]){const b=button(controls,label,()=>addCheckpoint(i+offset));b.title=b.ariaLabel=offset===0?tr('この上にノードを追加','Insert node above'):tr('この下にノードを追加','Insert node below');}
    const remove=button(controls,'×',()=>{model.checks.splice(i,1);renumber();renderTemplate();});remove.title=remove.ariaLabel=tr('ノードを削除','Remove node');remove.disabled=model.checks.length===1;
-   const messages=el('div',null,box);messages.className='node-messages';const t=el('div',null,messages),f=el('div',null,messages);messageEditors(t,r.trueMessages,'Msg'+(i+1)+'T');messageEditors(f,r.falseMessages,'Msg'+(i+1)+'F');
+   const messages=el('div',null,box);messages.className='node-messages';const t=el('div',null,messages),f=el('div',null,messages);messageEditor(t,r.trueMessages,tr('メッセージ（真）','Message (True)'));messageEditor(f,r.falseMessages,tr('メッセージ（偽）','Message (False)'));
   });button(panel,tr('＋ ノードを追加','＋ Add node'),()=>addCheckpoint(model.checks.length));
 
  }
  function renumber(){model.checks.forEach((r,i)=>{r.sans='chkL['+(i+2)+']';});}
- function render(){labels();renderLibraries();renderLanguages();renderQuestion();renderTemplate();$('layoutHelp').replaceChildren();help($('layoutHelp'),'[[ans1]] と書くだけで入力欄とvalidationをXML出力時に生成します。入力直後にTabキーを押すと [[input:ans1]][[validation:ans1]] に補完できます。{@qtext@}は上の問題文です。','Write [[ans1]] to generate input and validation tags on export. Place the cursor immediately after [[ans1]] and press the Tab key to complete [[input:ans1]][[validation:ans1]]. {@qtext@} references the question text above.');$('definitionButtons').replaceChildren();if(model?.layout==='compact'){help($('definitionButtons'),'関数はここで定義します。Validationのサンプルは空欄を許し、行列のサイズを確認します。問題に合わせて行数・列数・解答変数を調整してください。','Define functions here. The Validation sample allows empty matrix fields and checks sizes. Adapt dimensions and answer variables to your problem.');}}
+ function render(){labels();renderLibraries();renderLanguages();renderQuestion();renderTemplate();$('layoutHelp').replaceChildren();help($('layoutHelp'),'[[ans1]] と書くだけで入力欄とvalidationをXML出力時に生成します。入力直後にTabキーを押すと [[input:ans1]][[validation:ans1]] に補完できます。{@qtext@}は上の問題文です。','Write [[ans1]] to generate input and validation tags on export. Place the cursor immediately after [[ans1]] and press the Tab key to complete [[input:ans1]][[validation:ans1]]. {@qtext@} references the question text above.');renderEvaluation();}
+
  const create=el('button',null,document.querySelector('header nav'));create.type='button';create.id='newStack';document.querySelector('header nav').insertBefore(create,$('fileMenus'));create.disabled=true;create.textContent=tr('新規サンプル','New sample');create.onclick=async()=>{if(changed()&&!confirm(tr('現在の編集を置き換えますか？','Replace current edits?')))return;try{const response=await fetch('/sample.csv');if(!response.ok)throw Error('Sample load failed');state=await(await request('/api/open',await response.arrayBuffer(),true)).json();window.stackDetail=state;await load(state);if(window.PRT_FILES)window.PRT_FILES.clearHandles();message('');}catch(e){$('stackStatus').textContent=e.message;}};
 
  $('editStack').onclick=()=>load(window.stackDetail);
@@ -168,6 +263,6 @@ const modeLine=el('div',null,modeBox);modeLine.className='inline-options';el('st
  $('language').addEventListener('change',()=>{if(ready)render();});window.addEventListener('beforeunload',e=>{if(changed()){e.preventDefault();e.returnValue='';}});
  window.PRT_EDITOR={fields,isOpen,markSaved,load,requireName,updateDirty};
  $('stackName').addEventListener('input',()=> $('stackName').setCustomValidity(''));
- $('stackForm').addEventListener('input',()=>queueMicrotask(updateDirty));$('stackForm').addEventListener('change',()=>queueMicrotask(updateDirty));$('stackForm').addEventListener('click',()=>queueMicrotask(updateDirty));
+ $('stackForm').addEventListener('input',()=>queueMicrotask(()=>{updateDirty();updateEvaluationStatus();}));$('stackForm').addEventListener('change',()=>queueMicrotask(()=>{updateDirty();updateEvaluationStatus();}));$('stackForm').addEventListener('click',()=>queueMicrotask(()=>{updateDirty();updateEvaluationStatus();}));
  window.MCQ_PRACTICE={languages:()=>model?.settings?.languages||['ja','en'],language:()=>model?.settings?.baseLanguage||lang,snapshot:()=>({fields:fields(),revision,lang:model?.settings?.baseLanguage||lang}),request:async(route,payload)=>(await request('/api/stack/'+route,payload)).json()};
 })();

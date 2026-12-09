@@ -69,27 +69,27 @@ Enter CASText prose without quotes or castext(). Generated messages use MCQ's ca
 
 編集はMCQと同様にページ内で行います。ライブラリーはチェックボックスで選択し、XML生成時に読み込みます。`multilang_library`は必須で、一括版`ky_linear_algebra`と分割ライブラリーは相互に選択を解除します。選択操作で問題変数の本文は書き換えません。
 
-標準言語の問題文は専用のCASText欄に入力します。選択した展開言語への手動翻訳・AI翻訳はMCQ共通の保護処理を使い、問題文とノードのTrue/Falseメッセージをまとめて扱います。生成する`qtext`とメッセージの定義は問題変数の末尾に置きます。本文中の変数名・TeX・HTML・STACKプレースホルダーは保持します。未翻訳の言語を選択したままのXML出力は理由を表示して拒否します。翻訳途中の状態もCSVへ保存・再読込できます。
+基本言語の問題文は `qtext` 欄に入力します。選択した展開言語への手動翻訳・AI翻訳はMCQ共通の保護処理を使い、問題文とノードのTrue/Falseメッセージをまとめて扱います。生成する`qtext`とメッセージの定義は問題変数の末尾に置きます。本文中の変数名・TeX・HTML・STACKプレースホルダーは保持します。未翻訳の言語を選択したままのXML出力は理由を表示して拒否します。翻訳途中の状態もCSVへ保存・再読込できます。
 
 「問題文・解答欄の配置」には`<p>{@qtext@}</p>`や`[[ans1]]`を書きます。XML生成時に選択言語の空の`[[lang]]`ブロックを`<p>…<br></p>`で囲んで先頭へ追加し、短い解答タグをinput/validationタグへ展開します。入力設定は変数名・4種のタイプ・正解例・サイズ・allowempty/hideanswerを1行で編集します。狭い画面では入力行の内部を横スクロールできます。
 
-`%_validate`と`%_chkfunc`は問題変数で定義します。フィードバック変数欄の定義ボタンで関数サンプルを問題変数へ挿入できます。通常は`ansL`の解答変数の対応だけを調整します。件数や各ノードの判定式は生成するため表示しません。説明は「?」のホバー・キーボードフォーカスで確認できます。個別の判定テストを持つ旧問題は自動変換せず、既存設定を保持する基本編集となります。
+「問題変数を評価」は、起動中のMCQ WebAppと同じMaxima環境で問題変数を評価します。「判定関数」には `%_validate(ansL):=` と `%_chkfunc(ansL):=` に続く本体を入力します。解答変数を表示順に並べた `ansL` と定型の採点処理は自動生成します。説明は「?」のホバー・キーボードフォーカスで確認できます。個別の判定テストを持つ旧問題は自動変換せず、既存設定を保持する基本編集となります。
 
 ## Page editor
 
 Author questions directly on the page, as in MCQ. Library checkboxes are applied at XML generation; `multilang_library` is mandatory and the linear-algebra bundle replaces its individual modules. Choosing libraries does not edit the source textarea.
 
-Use a dedicated base-language CASText field for question prose, language checkboxes for targets, and shared MCQ translation protection for both question prose and node feedback. Generated `qtext` and message definitions are appended to question variables. Missing translations block XML export with a reason; incomplete translation work can still be saved and reopened as CSV.
+Use the base-language `qtext` field for CASText question prose, language checkboxes for targets, and shared MCQ translation protection for both question prose and node feedback. Generated `qtext` and message definitions are appended to question variables. Missing translations block XML export with a reason; incomplete translation work can still be saved and reopened as CSV.
 
 Write layout source such as `<p>{@qtext@}</p>` and `[[ans1]]`. Export adds the selected empty language blocks inside `<p>…<br></p>` and expands short inputs into input/validation tags. Each input occupies one row with name, one of four types, teacher's answer, size, allowempty and hideanswer. Narrow screens scroll these rows horizontally.
 
-Define `%_validate` and `%_chkfunc` in question variables; definition buttons beside feedback variables insert editable examples there. Normally only the `ansL` binding needs adaptation in feedback variables. Internal node counts and comparisons are generated and hidden. Hover or focus “?” for help. Legacy custom tests are preserved without automatic conversion. `tests/browser_compact.cjs` exercises the page UI with Playwright and a disposable session; set `PRT_TEST_URL` to choose a test server.
+Evaluate question variables using the running MCQ WebApp and its Maxima runtime. Enter the function bodies after `%_validate(ansL):=` and `%_chkfunc(ansL):=`. The editor generates `ansL` in answer-field order and the fixed scoring program. Hover or focus “?” for help. Legacy custom tests are preserved without automatic conversion. `tests/browser_compact.cjs` exercises the page UI with Playwright and a disposable session; set `PRT_TEST_URL` to choose a test server.
 
 ## コンパクトな編集とスキル分類
 
 問題名は空欄から入力し、右側でTree/Chainを選択します。タイトル・ファイルメニュー・プレビュー・適用はスクロール中も上部に残ります。CSV/XMLメニューを開くと読込・表示・保存・上書を選べます。日本語／英語の画面切替は右端です。
 
-各ノードには短いスキルID欄と「参照」があります。↑↓で移動、+↑/+↓でその位置にノードを挿入します。順序や数を変更した場合、チェック関数が返すリストとの対応は問題作成者が調整してください。メッセージは画面言語を常時表示し、下の言語選択で別の翻訳を編集します。未表示の翻訳も保存されます。出力対象の言語は画面末尾で選択します。
+各ノードには短いスキルID欄と「参照」があります。↑↓で移動、+↑/+↓でその位置にノードを挿入します。順序や数を変更した場合、チェック関数が返すリストとの対応は問題作成者が調整してください。本文とメッセージには基本言語の内容が表示されます。「多言語対応」で基本言語を切り替えると同じ欄で翻訳を編集できます。出力対象の言語も同じ場所で選択します。
 
 スキル分類はこのプロジェクト独自の試案で、公式な知識IDではありません。IDは英大文字2文字と数字6桁（LA:線形代数、CL:微積分、ST:統計、OD:常微分方程式）です。初期分類の分野構成は[金沢工業大学・数学ナビゲーション](https://w3e.kanazawa-it.ac.jp/math/kousiki/henkan-tex.cgi?pcview=0&target=/math/kousiki/index.html)を参考にしています。本文の転載や公式IDの流用はしていません。「参照」のダイアログから検索・選択・登録できます。追加はブラウザー内保存です。分類JSONを保存／読込して別の環境と共有できます。同一IDの異なる定義は上書きせず拒否します。共有IDの削除機能はありません。問題内の既存スキルIDは自動変更しません。
 
@@ -99,7 +99,7 @@ Define `%_validate` and `%_chkfunc` in question variables; definition buttons be
 
 Enter a question title and choose Tree/Chain beside it. The title, menus, preview and apply actions stay at the top while scrolling; UI language is at the far right. CSV/XML menus provide Open, View, Save as and Overwrite. Japanese and English UI labels are provided.
 
-Nodes offer inline skill IDs, ↑/↓ movement and +↑/+↓ insertion. Keep the check-function result list aligned after changing node order/count. Messages show the UI language with one selectable translation below; other stored translations remain intact. Select export languages at the bottom.
+Nodes offer inline skill IDs, ↑/↓ movement and +↑/+↓ insertion. Keep the check-function result list aligned after changing node order/count. Question prose and node messages show the base language. Switch the base language under Languages to edit a translation in the same fields, and select export languages there.
 
 The skill catalog is a project-defined draft, not an official knowledge-ID system. IDs use two uppercase letters plus six digits: LA (linear algebra), CL (calculus), ST (statistics), OD (ODE). Its topic organization references [KIT Mathematics Navigation](https://w3e.kanazawa-it.ac.jp/math/kousiki/henkan-tex.cgi?pcview=0&target=/math/kousiki/index.html); descriptions and official IDs are not copied. Browse, select and register skills in the dialog. Additions are browser-local; export/import catalog JSON to share them across environments. Conflicting definitions of an existing ID are rejected. Shared IDs cannot be deleted here, and existing question IDs are preserved.
 

@@ -168,8 +168,8 @@ checks,1,answertest,AlgEquiv
 checks,1,sans,chkL[2]
 checks,1,tans,true
 checks,1,testoptions,
-checks,1,trueMessages,"{""ja"": ""chkL[2] true のメッセージ"", ""en"": ""Message for chkL[2] true""}"
-checks,1,falseMessages,"{""ja"": ""chkL[2] false のメッセージ"", ""en"": ""Message for chkL[2] false""}"
+checks,1,trueMessages,"{""ja"": """", ""en"": """"}"
+checks,1,falseMessages,"{""ja"": """", ""en"": """"}"
 checks,2,id,check2
 checks,2,skills,
 checks,2,description,Check point 2
@@ -178,8 +178,8 @@ checks,2,answertest,AlgEquiv
 checks,2,sans,chkL[3]
 checks,2,tans,true
 checks,2,testoptions,
-checks,2,trueMessages,"{""ja"": ""chkL[3] true のメッセージ"", ""en"": ""Message for chkL[3] true""}"
-checks,2,falseMessages,"{""ja"": ""chkL[3] false のメッセージ"", ""en"": ""Message for chkL[3] false""}"
+checks,2,trueMessages,"{""ja"": """", ""en"": """"}"
+checks,2,falseMessages,"{""ja"": """", ""en"": """"}"
 checks,3,id,check3
 checks,3,skills,
 checks,3,description,Check point 3
@@ -188,8 +188,8 @@ checks,3,answertest,AlgEquiv
 checks,3,sans,chkL[4]
 checks,3,tans,true
 checks,3,testoptions,
-checks,3,trueMessages,"{""ja"": ""chkL[4] true のメッセージ"", ""en"": ""Message for chkL[4] true""}"
-checks,3,falseMessages,"{""ja"": ""chkL[4] false のメッセージ"", ""en"": ""Message for chkL[4] false""}"
+checks,3,trueMessages,"{""ja"": """", ""en"": """"}"
+checks,3,falseMessages,"{""ja"": """", ""en"": """"}"
 checks,4,id,check4
 checks,4,skills,
 checks,4,description,Check point 4
@@ -198,8 +198,8 @@ checks,4,answertest,AlgEquiv
 checks,4,sans,chkL[5]
 checks,4,tans,true
 checks,4,testoptions,
-checks,4,trueMessages,"{""ja"": ""chkL[5] true のメッセージ"", ""en"": ""Message for chkL[5] true""}"
-checks,4,falseMessages,"{""ja"": ""chkL[5] false のメッセージ"", ""en"": ""Message for chkL[5] false""}"
+checks,4,trueMessages,"{""ja"": """", ""en"": """"}"
+checks,4,falseMessages,"{""ja"": """", ""en"": """"}"
 checks,5,id,check5
 checks,5,skills,
 checks,5,description,Check point 5
@@ -208,8 +208,8 @@ checks,5,answertest,AlgEquiv
 checks,5,sans,chkL[6]
 checks,5,tans,true
 checks,5,testoptions,
-checks,5,trueMessages,"{""ja"": ""chkL[6] true のメッセージ"", ""en"": ""Message for chkL[6] true""}"
-checks,5,falseMessages,"{""ja"": ""chkL[6] false のメッセージ"", ""en"": ""Message for chkL[6] false""}"
+checks,5,trueMessages,"{""ja"": """", ""en"": """"}"
+checks,5,falseMessages,"{""ja"": """", ""en"": """"}"
 checks,6,id,check6
 checks,6,skills,
 checks,6,description,Check point 6
@@ -218,8 +218,8 @@ checks,6,answertest,AlgEquiv
 checks,6,sans,chkL[7]
 checks,6,tans,true
 checks,6,testoptions,
-checks,6,trueMessages,"{""ja"": ""chkL[7] true のメッセージ"", ""en"": ""Message for chkL[7] true""}"
-checks,6,falseMessages,"{""ja"": ""chkL[7] false のメッセージ"", ""en"": ""Message for chkL[7] false""}"
+checks,6,trueMessages,"{""ja"": """", ""en"": """"}"
+checks,6,falseMessages,"{""ja"": """", ""en"": """"}"
 checks,7,id,check7
 checks,7,skills,
 checks,7,description,Check point 7
@@ -228,5 +228,5 @@ checks,7,answertest,AlgEquiv
 checks,7,sans,chkL[8]
 checks,7,tans,true
 checks,7,testoptions,
-checks,7,trueMessages,"{""ja"": ""chkL[8] true のメッセージ"", ""en"": ""Message for chkL[8] true""}"
-checks,7,falseMessages,"{""ja"": ""chkL[8] false のメッセージ"", ""en"": ""Message for chkL[8] false""}"
+checks,7,trueMessages,"{""ja"": """", ""en"": """"}"
+checks,7,falseMessages,"{""ja"": """", ""en"": """"}"

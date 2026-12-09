@@ -35,8 +35,17 @@ class CompactTests(unittest.TestCase):
         result=layout_text(text,m);self.assertEqual(layout_text(result,m),result);self.assertEqual(result.count('<br></p>'),1)
         body='[[lang code="ja"]]内容[[/lang]] [[ansD]]';self.assertIn('内容',layout_text(body,m))
         with self.assertRaisesRegex(ValueError,'Unknown answer'):layout_text('[[ans9]]',m)
-    def test_answer_binding_and_extra_feedback_program_are_preserved(self):
-        f=self.fields();m=json.loads(f['template']);m['settings']['feedbackVariables']='custom:ansD;\n'+m['settings']['feedbackVariables'];f['template']=json.dumps(m)
-        q=server.parse(server.edited(server.default_xml(),f))[1];self.assertTrue(q.findtext('prt/feedbackvariables/text').startswith('custom:ansD;'))
+    def test_answer_binding_is_regenerated_and_extra_feedback_code_preserved(self):
+        f=self.fields();m=json.loads(f['template'])
+        m['settings']['feedbackVariables']='custom:ansD;\n'+m['settings']['feedbackVariables']
+        m['inputs'][0]['name']='ansRenamed'
+        m['inputs'].append(dict(m['inputs'][0],name='ansExtra'))
+        f['template']=json.dumps(m);f['questiontext']='[[ansRenamed]] [[ansExtra]]'
+        q=server.parse(server.edited(server.default_xml(),f))[1]
+        feedback=q.findtext('prt/feedbackvariables/text')
+        self.assertTrue(feedback.startswith('custom:ansD;\nansL:[ansRenamed, ansExtra];'))
+        self.assertEqual(feedback.count('ansL:['),1)
+        self.assertIn('chkV:%_validate(ansL);',feedback)
+        self.assertIn('if chkV then chkL:%_chkfunc(ansL)',feedback)
 
 if __name__=='__main__':unittest.main()

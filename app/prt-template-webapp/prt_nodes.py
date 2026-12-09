@@ -205,8 +205,7 @@ def compile_nodes(m):
     p=E.SubElement(root,'prt')
     for k,v in dict(name='prt1',value='1',autosimplify='1',feedbackstyle='1').items():put(p,k,v)
     n=len(m['checks'])
-    fv='ansL:['+', '.join(x['name'] for x in m['inputs'])+'];\nchkV:%_validate(ansL);\nif chkV then chkL:%_chkfunc(ansL) else chkL:makelist(false,%_Num_Nodes+1);\nsc:0;\nif chkV then for k:1 thru %_Num_Nodes do if chkL[k+1] then sc:sc+scL[k];\n'
-    rich(p,'feedbackvariables',m['settings']['feedbackVariables'] if m.get('layout')=='compact' else fv)
+    rich(p,'feedbackvariables',feedback_program(m))
     for i,row in enumerate([m['validation'],m['correct']]+m['checks']):
         if m.get('layout')=='compact':
             row=dict(row,answertest='AlgEquiv',sans='chkV' if i==0 else f'chkL[{i}]',tans='false' if i==0 else 'true',testoptions='')
@@ -247,6 +246,47 @@ def include_call(statement):
 
 def default_feedback(inputs):
     return 'ansL:['+', '.join(x['name'] for x in inputs)+'];\nchkV:%_validate(ansL);\nif chkV then chkL:%_chkfunc(ansL) else chkL:makelist(false,%_Num_Nodes+1);\nsc:0;\nif chkV then for k:1 thru %_Num_Nodes do if chkL[k+1] then sc:sc+scL[k];\n'
+
+def feedback_program(model):
+    generated = default_feedback(model['inputs'])
+    if model.get('layout') != 'compact':
+        return generated
+    # Keep legacy additions in place while regenerating the binding from the inputs.
+    old = model['settings'].get('feedbackVariables', '')
+    binding = generated.splitlines()[0]
+    if not old.strip():
+        return generated
+    found = False
+    parts = []
+    for statement in statements(old):
+        if defined(statement) == 'ansL':
+            if not found:
+                prefix = re.match(r'(?:\s|/\*[\s\S]*?\*/)*', statement).group()
+                parts.append(prefix + binding)
+                found = True
+        else:
+            parts.append(statement)
+    return ('' if found else binding + '\n') + ''.join(parts)
+
+
+def editor_function_fields(code):
+    """Extract canonical definitions for editing while keeping other source intact."""
+    bodies = {}
+    kept = []
+    for statement in statements(code):
+        match = re.fullmatch(
+            r'((?:\s|/\*[\s\S]*?\*/)*)'
+            r'(%_validate|%_chkfunc)\s*\(\s*ansL\s*\)\s*:=([\s\S]*?)[;$]?\s*',
+            statement,
+        )
+        if match:
+            prefix, name, body = match.groups()
+            bodies[name] = body.strip()
+            kept.append(prefix)
+        else:
+            kept.append(statement)
+    return ''.join(kept).rstrip(), bodies
+
 
 def fixed_pattern(m):
     expected=[('chkV','false'),('chkL[1]','true')]+[(f'chkL[{i+2}]','true') for i in range(len(m['checks']))]
@@ -315,18 +355,23 @@ def validate_settings(m):
     includes=settings.get('libraryIncludes')
     if not isinstance(includes,dict) or any(not isinstance(url,str) or include_call('stack_include('+quote(url)+');')!=(key,url) for key,url in includes.items()):raise ValueError('Invalid include selection')
 
-def compact_variables(code,m):
-    settings=m['settings'];validate_settings(m)
+def compact_source(code,settings):
     base=base_variables(code,keep_functions=True)
-    functions={defined(s) for s in statements(base)}
-    for name in ('%_validate','%_chkfunc'):
-        if name not in functions:raise ValueError('Define '+name+' in question variables / 問題変数で'+name+'を定義してください。')
     includes=dict(settings['libraryIncludes']);includes.setdefault('multilang_library',DEFAULT_INCLUDE+'multilang_library.mac')
     if 'ky_linear_algebra' in includes:
         for key in LINEAR_IDS:includes.pop(key,None)
     # Explicit source includes retain their original positions; add only missing ones.
     manual={inc[0] for statement in statements(base) if (inc:=include_call(statement))}
     prefix='\n'.join('stack_include('+quote(url)+');' for key,url in includes.items() if key not in manual)
+    return prefix,base
+
+
+def compact_variables(code,m):
+    settings=m['settings'];validate_settings(m)
+    prefix,base=compact_source(code,settings)
+    functions={defined(s) for s in statements(base)}
+    for name in ('%_validate','%_chkfunc'):
+        if name not in functions:raise ValueError('Define '+name+' / '+name+'を定義してください。')
     helpers='' if any(defined(s)=='%__mcq_lang' for s in statements(base)) else HELPERS
     lines=[BEGIN,helpers,f'%_Num_Nodes:{len(m["checks"])};', 'scL:['+', '.join(x['weight'] for x in m['checks'])+'];']
     def selected(messages):

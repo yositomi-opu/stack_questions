@@ -7,6 +7,7 @@ import hashlib
 import io
 import json
 import os
+import re
 from pathlib import Path
 import threading
 import time
@@ -19,7 +20,8 @@ import xml.etree.ElementTree as E
 import zipfile
 from authoring import apply_template, read_template
 from preview import Preview, NoRedirect
-from prt_nodes import import_pattern, base_variables, compact_fields
+from prt_nodes import (import_pattern, base_variables, compact_fields, compact_source,
+                       defined, statements, clean_prefix, editor_function_fields, feedback_program, validate_settings)
 import csv_codec
 import importlib.util
 _settings_spec=importlib.util.spec_from_file_location('tf_authoring_settings',Path(__file__).resolve().parents[1]/'mcq-webapp/authoring_settings.py')
@@ -182,10 +184,9 @@ class Handler(BaseHTTPRequestHandler):
                 if d.get('revision')!=session['revision']:raise ValueError('Editor view is outdated')
                 fields=d['fields'];validate_fields(fields)
                 from truefalse import flag_definitions, validate as validate_tf
-                from prt_nodes import statements,defined,quote
+                from prt_nodes import quote
                 model=validate_tf(json.loads(fields['template']),complete=False)
                 code=fields.get('questionvariables','')
-                import re
                 names=list(dict.fromkeys(defined(s) for s in statements(code) if defined(s) and re.fullmatch(r'[%A-Za-z_][%A-Za-z0-9_]*',defined(s))))
                 flags = ['%_tf', '%_noidea']
                 if any(name in flags for name in names):
@@ -194,6 +195,24 @@ class Handler(BaseHTTPRequestHandler):
                 # Use native Maxima randomness so evaluation also works without STACK's rand.
                 variables = '\n'.join([*includes, *flag_definitions(model, random_expression='random(2)+1'), code])
                 return self.reply(authoring_settings.evaluate_via_mcq(self.server.preview.base,variables,flags+names))
+            if self.path=='/api/variables/evaluate' and not (self.server.general or self.server.parsons or self.server.truefalse):
+                d=json.loads(raw)
+                with self.server.lock:
+                    session=self.session()
+                    if d.get('revision')!=session['revision']:raise ValueError('Editor view is outdated')
+                fields=d['fields'];validate_fields(fields)
+                model=json.loads(fields.get('template','{}'))
+                code=fields.get('questionvariables','')
+                if model.get('layout')=='compact':
+                    validate_settings(model)
+                    prefix,code=compact_source(code,model['settings'])
+                    if prefix:code=prefix+'\n'+code
+                names=list(dict.fromkeys(
+                    name for statement in statements(code)
+                    if (name:=defined(statement)) and re.fullmatch(r'[%A-Za-z_][%A-Za-z0-9_]*',name)
+                    and not re.match(r'\s*\(', clean_prefix(statement)[len(name):])
+                ))
+                return self.reply(authoring_settings.evaluate_via_mcq(self.server.preview.base,code,names))
             with self.server.lock:
                 if self.path=='/api/session':
                     d=json.loads(raw);callback=d.get('callback')
@@ -260,7 +279,15 @@ class Handler(BaseHTTPRequestHandler):
                     with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
                         z.writestr('source.xml',s['original']);z.writestr('current.xml',definition);z.writestr('project.json',json.dumps({'schema':1,'source_sha256':hashlib.sha256(s['original']).hexdigest(),'current_sha256':hashlib.sha256(definition).hexdigest()}))
                     return self.reply(out.getvalue(),mime='application/zip',filename='stack-project.zip')
-                if self.path=='/api/prepare':return self.reply({'fields':compact_fields(d['fields'])})
+                if self.path=='/api/prepare':
+                    fields=compact_fields(d['fields'])
+                    model=json.loads(fields.get('template','{}'))
+                    functions={}
+                    if model.get('layout')=='compact':
+                        fields['questionvariables'],functions=editor_function_fields(fields.get('questionvariables',''))
+                        model['settings']['feedbackVariables']=feedback_program(model)
+                        fields['template']=json.dumps(model,ensure_ascii=False)
+                    return self.reply({'fields':fields,'functions':functions})
                 if self.path=='/api/export':
                     fields=d.get('fields',s['fields']);validate_fields(fields)
                     if not fields.get('name','').strip():raise ValueError('問題名を入力してください。 / Enter a question title.')
