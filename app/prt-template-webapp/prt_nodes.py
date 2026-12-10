@@ -176,6 +176,7 @@ def validate(m):
         names.add(name)
         if not inp.get('type') or not inp.get('tans'):raise ValueError('Input type/model answer required')
         if any(not isinstance(v,str) for v in inp.values()):raise ValueError('Invalid input settings')
+    varmatrix_heights(m['inputs'])
     ids=set();total=Decimal(0)
     for row in m['checks']:
         if not isinstance(row.get('id'),str) or not row['id'] or row['id'] in ids:raise ValueError('Duplicate checkpoint ID')
@@ -223,6 +224,7 @@ def compile_nodes(m):
         x=E.SubElement(root,'input')
         defaults=dict(boxsize='4',strictsyntax='1',insertstars='1',syntaxhint='',syntaxattribute='0',forbidwords='',allowwords='',forbidfloat='1',requirelowestterms='0',checkanswertype='0',mustverify='0',showvalidation='0',options='allowempty')
         for k,v in (defaults|inp).items():
+            if k == VARMATRIX_HEIGHT:continue
             if not re.fullmatch(r'[A-Za-z][\w]*',k):raise ValueError('Invalid input setting')
             put(x,k,v)
     p=E.SubElement(root,'prt')
@@ -458,7 +460,7 @@ def compact_variables(code,m):
     lines.append('%_fmsgL:['+', '.join(f'[%_fmsg{i}T,%_fmsg{i}F]' for i in range(1,len(m['checks'])+1))+'];');lines.append(END)
     return (prefix+'\n' if prefix else '')+base+'\n'+(extra+'\n' if extra else '')+'\n'.join(lines)+'\n'
 
-VARMATRIX_INPUT_SCRIPT = """<script>
+LEGACY_VARMATRIX_INPUT_SCRIPT = """<script>
 (function () {
   var script = document.currentScript;
   var question = script.closest('.que') || script.parentElement;
@@ -470,16 +472,55 @@ VARMATRIX_INPUT_SCRIPT = """<script>
 </script>"""
 
 
+DEFAULT_VARMATRIX_HEIGHT = '120'
+VARMATRIX_HEIGHT = 'varmatrixHeight'
+VARMATRIX_SCRIPT_BEGIN = '<!-- PRT_TEMPLATE_VARMATRIX_HEIGHT_BEGIN -->'
+VARMATRIX_SCRIPT_END = '<!-- PRT_TEMPLATE_VARMATRIX_HEIGHT_END -->'
+VARMATRIX_SCRIPT_PATTERN = re.compile(
+    r'\n?' + re.escape(VARMATRIX_SCRIPT_BEGIN) + r'[\s\S]*?' + re.escape(VARMATRIX_SCRIPT_END)
+)
+
+
+def varmatrix_heights(inputs):
+    heights = {}
+    for inp in inputs:
+        if inp.get('type') != 'varmatrix':
+            continue
+        value = inp.get(VARMATRIX_HEIGHT, DEFAULT_VARMATRIX_HEIGHT)
+        if not isinstance(value, str) or not re.fullmatch(r'[1-9][0-9]{0,3}', value):
+            raise ValueError(f'{inp["name"]}: Enter a whole-number height from 1 to 9999 px / 高さは1～9999 pxの整数で入力してください。')
+        heights[inp['name']] = int(value)
+    return heights
+
+
 def strip_varmatrix_input_script(text):
-    return text.replace('\n' + VARMATRIX_INPUT_SCRIPT, '').replace(VARMATRIX_INPUT_SCRIPT, '')
+    text = VARMATRIX_SCRIPT_PATTERN.sub('', text)
+    return text.replace('\n' + LEGACY_VARMATRIX_INPUT_SCRIPT, '').replace(LEGACY_VARMATRIX_INPUT_SCRIPT, '')
 
 
 def layout_input_size(text, inputs):
     text = strip_varmatrix_input_script(text)
-    if any(inp.get('type') == 'varmatrix' for inp in inputs):
-        return text + '\n' + VARMATRIX_INPUT_SCRIPT
-    return text
-
+    heights = varmatrix_heights(inputs)
+    if not heights:
+        return text
+    # Longest first so an answer name ending in another name uses its own height.
+    ordered = sorted(heights.items(), key=lambda item: len(item[0]), reverse=True)
+    script = """<script>
+(function () {
+  var script = document.currentScript;
+  var question = script.closest('.que') || script.parentElement;
+  var heights = HEIGHTS;
+  question.querySelectorAll('textarea.varmatrixinput, textarea#mytextarea').forEach(function (input) {
+    var setting = heights.find(function (entry) {
+      return input.name === entry[0] || input.name.endsWith('_' + entry[0]);
+    });
+    input.style.minHeight = (setting ? setting[1] : DEFAULT_HEIGHT) + 'px';
+    input.style.fontFamily = '"MigMix 1M", monospace';
+  });
+}());
+</script>"""
+    script = script.replace('HEIGHTS', json.dumps(ordered)).replace('DEFAULT_HEIGHT', DEFAULT_VARMATRIX_HEIGHT)
+    return '\n'.join([text, VARMATRIX_SCRIPT_BEGIN, script, VARMATRIX_SCRIPT_END])
 
 def layout_text(text,m):
     settings=m['settings'];names={x['name'] for x in m['inputs']}

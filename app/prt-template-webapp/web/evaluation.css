@@ -6,3 +6,7 @@
 .variable-evaluation-output th,.variable-evaluation-output td{text-align:left;padding:6px;border-bottom:1px solid #d7dce2}
 .variable-evaluation-output td:last-child{white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,monospace}
 .variable-evaluation-output pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.variable-evaluation-dialog{box-sizing:border-box;width:min(1000px,calc(100% - 24px));max-height:85vh;padding:16px;border:1px solid #d7dce2;border-radius:8px}
+.variable-evaluation-dialog::backdrop{background:#20212466}
+.variable-evaluation-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}
+.variable-evaluation-dialog h2{margin:0}

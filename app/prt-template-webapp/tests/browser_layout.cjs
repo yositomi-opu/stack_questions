@@ -6,6 +6,23 @@ assert.equal(await page.locator('#stackForm > :last-child').getAttribute('id'),'
 const variableTitle=await page.locator('#stackVariablesLabel').boundingBox();
 const evaluateButton=await page.locator('#evaluateVariables').boundingBox();
 assert(evaluateButton.x>=variableTitle.x+variableTitle.width && evaluateButton.x-variableTitle.x-variableTitle.width<24);
+const pageHeight=await page.evaluate(()=>document.documentElement.scrollHeight);
+await page.route('**/api/variables/evaluate',route=>route.fulfill({json:{
+ ok:true,variables:Array.from({length:40},(_,i)=>({name:'sample'+i,value:'1'})),
+}}));
+await page.locator('#evaluateVariables').click();
+const evaluation=page.getByRole('dialog',{name:'評価結果'});
+await evaluation.getByText('sample39',{exact:true}).waitFor();
+assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight),pageHeight);
+await page.keyboard.press('Escape');
+assert(!(await evaluation.isVisible()));
+await page.locator('#stackVariables').press('End');
+await page.locator('#stackVariables').press('Space');
+await page.getByRole('button',{name:'評価結果',exact:true}).click();
+assert(await evaluation.getByText('入力が変更されています。表示中の結果は前回の評価です。').isVisible());
+await evaluation.getByRole('button',{name:'閉じる',exact:true}).click();
+await page.unroute('**/api/variables/evaluate');
+
 
 assert((await page.locator('.input-row').first().getByRole('textbox',{name:'正解例',exact:true}).boundingBox()).width<=132);
 const validation=page.getByRole('textbox',{name:'Validation のフィードバック',exact:true});

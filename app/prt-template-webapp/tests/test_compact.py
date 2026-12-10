@@ -86,15 +86,21 @@ class CompactTests(unittest.TestCase):
 
     def test_variable_matrix_layout_adds_sizing_script_once(self):
         f=self.fields();m=json.loads(f['template'])
-        m['inputs'][0]['type']='varmatrix';f['template']=json.dumps(m)
-        q=server.parse(server.edited(server.default_xml(),f))[1]
+        m['inputs'][0].update(type='varmatrix',varmatrixHeight='150');f['template']=json.dumps(m)
+        source=server.parse(server.default_xml())[0]
+        source.find('question/questiontext').set('format','moodle_auto_format')
+        raw=server.edited(E.tostring(source),f)
+        q=server.parse(raw)[1]
+        self.assertEqual(q.find('questiontext').get('format'),'html')
         html=q.findtext('questiontext/text')
-        self.assertTrue(html.endswith('</script>'))
+        self.assertTrue(html.endswith('<!-- PRT_TEMPLATE_VARMATRIX_HEIGHT_END -->'))
         self.assertIn('textarea.varmatrixinput',html)
-        self.assertIn("minHeight = '120px'",html)
+        self.assertIn('[["ansD", 150]]',html)
+        self.assertIsNone(q.find('input/varmatrixHeight'))
         self.assertEqual(layout_text(html,m),html)
         reopened=compact_fields(server.xml_fields(server.edited(server.default_xml(),f)))
         self.assertNotIn('<script>',reopened['questiontext'])
+        self.assertEqual(json.loads(reopened['template'])['inputs'][0]['varmatrixHeight'],'150')
         m['inputs'][0]['type']='matrix'
         self.assertNotIn('<script>',layout_text(html,m))
 

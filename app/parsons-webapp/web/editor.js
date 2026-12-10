@@ -33,8 +33,8 @@ function renderTrial(){
  for(const [i,id] of trial.entries()){const li=node('li',model.steps.find(s=>s.id===id)?.messages[textLang]||id);li.draggable=true;li.ondragstart=e=>e.dataTransfer.setData('text/plain',String(i));li.ondragover=e=>e.preventDefault();li.ondrop=e=>{e.preventDefault();const j=Number(e.dataTransfer.getData('text/plain'));if(Number.isInteger(j)&&j>=0&&j<trial.length){const [item]=trial.splice(j,1);trial.splice(i,0,item);renderTrial();}};for(const [label,delta] of [['↑',-1],['↓',1]])button(li,label,()=>{const j=i+delta;if(j>=0&&j<trial.length){[trial[i],trial[j]]=[trial[j],trial[i]];renderTrial();}});button(li,'×',()=>{trial.splice(i,1);renderTrial();});$('tryOrder').append(li);}
 }
 const variableEvaluation=createVariableEvaluation({
- button:$('evaluateVariables'),status:$('evaluationStatus'),details:$('evaluationResults'),
- output:$('evaluationOutput'),source:()=>$('variables').value,tr,
+ button:$('evaluateVariables'),status:$('evaluationStatus'),
+ source:()=>$('variables').value,tr,
  request:async()=>(await request('/api/variables/evaluate',{revision:state.revision,fields:fields()})).json(),
 });
 $('variables').addEventListener('input',variableEvaluation.update);

@@ -157,6 +157,16 @@
     doc.getElementById("preview-question").innerHTML = html;
     // Suppress unsupported active elements and prevent links from replacing the preview.
     doc.getElementById("preview-question").querySelectorAll("script,iframe,object,embed,base,meta,link,style").forEach(node => node.remove());
+    const template = snapshot?.fields?.template;
+    if (template) {
+      const inputs = JSON.parse(template).inputs || [];
+      const heights = inputs.filter(input => input.type === "varmatrix" && /^[1-9][0-9]{0,3}$/.test(input.varmatrixHeight))
+        .sort((a, b) => b.name.length - a.name.length);
+      doc.querySelectorAll("textarea.varmatrixinput").forEach(input => {
+        const setting = heights.find(row => input.name === row.name || input.name.endsWith("_" + row.name));
+        if (setting) input.style.minHeight = setting.varmatrixHeight + "px";
+      });
+    }
     doc.addEventListener("click", event => { if (event.target.closest("a")) event.preventDefault(); });
     doc.addEventListener("submit", event => event.preventDefault());
     doc.addEventListener("input", () => {

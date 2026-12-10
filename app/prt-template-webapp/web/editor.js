@@ -59,8 +59,8 @@
   return JSON.stringify([questionVariables(),model?.settings?.libraryIncludes]);
  }
  const variableEvaluation=createVariableEvaluation({
-  button:$('evaluateVariables'),status:$('evaluationStatus'),details:$('evaluationResults'),
-  output:$('evaluationOutput'),source:evaluationSource,tr,
+  button:$('evaluateVariables'),status:$('evaluationStatus'),
+  source:evaluationSource,tr,
   request:async()=>(await request('/api/variables/evaluate',{fields:fields(),revision})).json(),
  });
  function renderLibraries(){const box=$('libraryPanel');box.replaceChildren();box.hidden=!model||model.layout!=='compact';if(box.hidden)return;const settings=model.settings;
@@ -207,7 +207,15 @@
   });
  }
  function renderInputs(parent){const headingRow=heading(parent,tr('解答変数','Answer variables'),'[[ans1]] と書くだけで、XML出力時に [[input:ans1]][[validation:ans1]] へ展開します。問題文・解答欄の配置欄で [[ans1]] を入力し、その直後にカーソルを置いてTabキーを押すと補完できます。ansDなども使えます。不要な欄を許す場合はallowemptyを選択します。','Write [[ans1]] to generate [[input:ans1]][[validation:ans1]] on XML export, or place the cursor immediately after [[ans1]] in the layout editor and press the Tab key to complete it. Names such as ansD also work. Select allowempty for optional fields.');
-  const scroll=el('div',null,parent);scroll.className='input-scroll';model.inputs.forEach((row,i)=>{const line=el('div',null,scroll);line.className='input-row';field(line,tr('変数名','Variable'),row.name,v=>{row.name=v;syncFeedback();});const l=el('label',tr('タイプ','Type'),line);const select=el('select',null,l);for(const [type,ja,en] of [['matrix','行列','Matrix'],['varmatrix','可変行列','Variable matrix'],['algebraic','数式','Algebraic'],['numerical','数値','Numerical']]){const o=el('option',tr(ja,en),select);o.value=type;}if(!['matrix','varmatrix','algebraic','numerical'].includes(row.type)){const o=el('option',row.type,select);o.value=row.type;}select.value=row.type;select.onchange=()=>row.type=select.value;field(line,tr('正解例',"Teacher's answer"),row.tans,v=>row.tans=v);const size=field(line,tr('サイズ','Size'),row.boxsize||'4',v=>row.boxsize=v);size.type='number';size.min='1';size.max='100';
+  const scroll=el('div',null,parent);scroll.className='input-scroll';model.inputs.forEach((row,i)=>{const line=el('div',null,scroll);line.className='input-row';field(line,tr('変数名','Variable'),row.name,v=>{row.name=v;syncFeedback();});const l=el('label',tr('タイプ','Type'),line);const select=el('select',null,l);for(const [type,ja,en] of [['matrix','行列','Matrix'],['varmatrix','可変行列','Variable matrix'],['algebraic','数式','Algebraic'],['numerical','数値','Numerical']]){const o=el('option',tr(ja,en),select);o.value=type;}if(!['matrix','varmatrix','algebraic','numerical'].includes(row.type)){const o=el('option',row.type,select);o.value=row.type;}select.value=row.type;field(line,tr('正解例',"Teacher's answer"),row.tans,v=>row.tans=v);const size=field(line,tr('サイズ','Size'),row.boxsize||'4',v=>row.boxsize=v);size.type='number';size.min='1';size.max='100';
+   const height=field(line,tr('高さ（px）','Height (px)'),row.varmatrixHeight||'120',value=>{
+    if(value)row.varmatrixHeight=value;
+    else delete row.varmatrixHeight;
+   });
+   height.type='number';height.min='1';height.max='9999';height.step='1';height.placeholder='120';
+   function updateHeight(){height.parentElement.hidden=height.disabled=row.type!=='varmatrix';}
+   select.onchange=()=>{row.type=select.value;updateHeight();};
+   updateHeight();
    const options=el('div',null,line);options.className='input-options';
    for(const option of ['allowempty','hideanswer']){const label=el('label',null,options);label.className='check-label';const cb=el('input',null,label);cb.type='checkbox';cb.dataset.option=option;cb.checked=(row.options||'').split(/\s*,\s*/).includes(option);el('span',option,label);cb.onchange=()=>{const opts=(row.options||'').split(/\s*,\s*/).filter(Boolean).filter(x=>x!==option);if(cb.checked)opts.push(option);row.options=opts.join(',');};}const remove=button(line,'×',()=>{model.inputs.splice(i,1);renderTemplate();});remove.disabled=model.inputs.length===1;remove.setAttribute('aria-label',tr('解答変数を削除','Remove answer variable'));});
   button(headingRow,tr('＋ 解答変数','＋ Answer variable'),()=>{let n=1;while(model.inputs.some(x=>x.name==='ans'+n))n++;model.inputs.push({name:'ans'+n,type:'algebraic',tans:'ta'+n,boxsize:'4',options:'allowempty'});renderTemplate();});

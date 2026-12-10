@@ -172,9 +172,20 @@ def apply_template(element, text, backup=False):
         node.text = generated_variables(node.text or '', model)
     if model.get('layout') == 'compact':
         from prt_nodes import declare_feedback_languages, layout_text
-        path = 'plugin_qtype_stack_question/stackoptions/questiontext' if backup else 'questiontext/text'
-        target = element.find(path)
-        if target is not None:target.text = layout_text(target.text or '', model)
+        question_text = element.find('questiontext')
+        if backup:
+            target = element.find('plugin_qtype_stack_question/stackoptions/questiontext')
+            if target is not None:
+                format_node = element.find('questiontextformat')
+                if format_node is None:
+                    format_node = E.SubElement(element, 'questiontextformat')
+                format_node.text = '1'
+        else:
+            target = question_text.find('text') if question_text is not None else None
+            if target is not None:
+                question_text.set('format', 'html')
+        if target is not None:
+            target.text = layout_text(target.text or '', model)
         languages = model['settings']['languages']
         text_node.text = declare_feedback_languages(text_node.text or '', languages)
         general = (element.find('generalfeedback') if backup else element.find('generalfeedback/text'))
