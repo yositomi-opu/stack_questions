@@ -6,6 +6,9 @@ from decimal import Decimal, InvalidOperation
 
 BEGIN='/* PRT_TEMPLATE_GENERATED_BEGIN */'
 END='/* PRT_TEMPLATE_GENERATED_END */'
+TEXT_BEGIN='/* PRT_TEMPLATE_TEXT_VARIABLES_BEGIN */'
+TEXT_END='/* PRT_TEMPLATE_TEXT_VARIABLES_END */'
+MAX_TEXT_VARIABLES=20
 
 def statements(code):
     """Split only at top-level Maxima terminators, preserving strings and comments."""
@@ -135,11 +138,11 @@ def comment_spans(code):
         i+=1
 
 def base_variables(code,keep_functions=False):
-    ranges=[];begin=None
+    ranges=[];begins={};ends={END:BEGIN,TEXT_END:TEXT_BEGIN}
     for start,end in comment_spans(code):
         text=code[start:end]
-        if text==BEGIN:begin=start
-        elif text==END and begin is not None:ranges.append((begin,end));begin=None
+        if text in ends.values():begins[text]=start
+        elif text in ends and ends[text] in begins:ranges.append((begins.pop(ends[text]),end))
         elif re.match(r'/\*\s*PRT_TEMPLATE_WEBAPP_V1\s+',text):
             try:
                 body=re.sub(r'^/\*\s*PRT_TEMPLATE_WEBAPP_V1\s+','',text)[:-2]
@@ -176,7 +179,7 @@ def validate(m):
     ids=set();total=Decimal(0)
     for row in m['checks']:
         if not isinstance(row.get('id'),str) or not row['id'] or row['id'] in ids:raise ValueError('Duplicate checkpoint ID')
-        if m.get('layout')=='compact' and row['id']=='__question__':raise ValueError('Reserved checkpoint ID')
+        if m.get('layout')=='compact' and (row['id']=='__question__' or row['id'].startswith('__question__:')):raise ValueError('Reserved checkpoint ID')
         ids.add(row['id'])
         try:w=Decimal(row['weight'])
         except (InvalidOperation,KeyError,TypeError):raise ValueError('Invalid checkpoint weight')
@@ -351,6 +354,22 @@ def validate_settings(m):
     if not isinstance(languages,list) or not languages or len(languages)!=len(set(languages)) or settings.get('baseLanguage') not in languages or any(not isinstance(x,str) or not re.fullmatch(r'[a-zA-Z][\w-]{0,20}',x) for x in languages):raise ValueError('Invalid language selection')
     if not isinstance(settings.get('questionMessages'),dict) or any(not isinstance(k,str) or not isinstance(v,str) for k,v in settings['questionMessages'].items()):raise ValueError('Invalid question messages')
     if not re.fullmatch(r'[A-Za-z][\w]*',settings.get('questionVariable','')):raise ValueError('Invalid question text variable')
+    extra = settings.get('questionTextVariables', [])
+    if not isinstance(extra, list) or len(extra)>MAX_TEXT_VARIABLES:
+        raise ValueError('Use up to 20 additional question-text variables / 追加の問題文用変数は20件までです。')
+    reserved = {'qtext', settings['questionVariable'], 'ansL', 'chkV', 'chkL', 'sc', 'scL',
+                'true', 'false', 'if', 'then', 'else', 'for', 'while', 'do', 'and', 'or', 'not',
+                'in', 'from', 'thru', 'step', 'unless', 'next', 'noun', 'verb', 'inf', 'minf',
+                'infinity', 'und', 'ind', 'all', 'none', 'EMPTYANSWER', 'castext', 'stack_include'}
+    reserved.update(row['name'] for row in m['inputs'])
+    for row in extra:
+        name = row.get('name') if isinstance(row, dict) else None
+        if not isinstance(name, str) or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*', name) or name in reserved:
+            raise ValueError(f'Invalid or duplicate question-text variable: {name} / 問題文用変数の名前が無効か重複しています。')
+        reserved.add(name)
+        messages = row.get('messages')
+        if not isinstance(messages, dict) or any(not isinstance(value, str) for value in messages.values()):
+            raise ValueError('Invalid question-text translations')
     if not isinstance(settings.get('feedbackVariables'),str):raise ValueError('Invalid feedback variables')
     includes=settings.get('libraryIncludes')
     if not isinstance(includes,dict) or any(not isinstance(url,str) or include_call('stack_include('+quote(url)+');')!=(key,url) for key,url in includes.items()):raise ValueError('Invalid include selection')
@@ -366,28 +385,50 @@ def compact_source(code,settings):
     return prefix,base
 
 
+def selected_messages(settings, messages, label=''):
+    source = messages.get(settings['baseLanguage'], '')
+    for lang in settings['languages']:
+        if source.strip() and not messages.get(lang, '').strip():
+            detail = f'{lang} ({label})' if label else lang
+            raise ValueError(f'Missing translation: {detail} / 翻訳が未入力です: {detail}')
+    return {lang: messages.get(lang, '') for lang in settings['languages']}
+
+
+def question_text_variables(base, settings):
+    """Build definitions that also survive regeneration by an older question bank."""
+    rows = settings.get('questionTextVariables', [])
+    if not rows:
+        return ''
+    defined_names = {defined(statement) for statement in statements(base)}
+    lines = [TEXT_BEGIN]
+    if '%__mcq_lang' not in defined_names:
+        lines.append(HELPERS.rstrip())
+    for row in rows:
+        name = row['name']
+        if name in defined_names:
+            raise ValueError(f'Question-text variable already defined in Maxima: {name} / 問題変数に同じ名前の定義があります。')
+        lines.append(f"{name}:{msg_expr(selected_messages(settings, row['messages'], name))};")
+    return '\n'.join([*lines, TEXT_END])
+
+
 def compact_variables(code,m):
     settings=m['settings'];validate_settings(m)
     prefix,base=compact_source(code,settings)
     functions={defined(s) for s in statements(base)}
     for name in ('%_validate','%_chkfunc'):
         if name not in functions:raise ValueError('Define '+name+' / '+name+'を定義してください。')
-    helpers='' if any(defined(s)=='%__mcq_lang' for s in statements(base)) else HELPERS
+    extra = question_text_variables(base, settings)
+    helpers='' if '%__mcq_lang' in functions or extra else HELPERS
     lines=[BEGIN,helpers,f'%_Num_Nodes:{len(m["checks"])};', 'scL:['+', '.join(x['weight'] for x in m['checks'])+'];']
-    def selected(messages):
-        source=messages.get(settings['baseLanguage'],'')
-        for lang in settings['languages']:
-            if source.strip() and not messages.get(lang,'').strip():raise ValueError('Missing translation: '+lang+' / 翻訳が未入力です: '+lang)
-        return {k:messages.get(k,'') for k in settings['languages']}
     if settings.get('questionEnabled'):
         variable=settings['questionVariable']
         # A new explicit question-text edit replaces only its previous named definition.
         base=''.join(s for s in statements(base) if defined(s)!=variable).rstrip()
-        lines.append(variable+':'+msg_expr(selected(settings['questionMessages']))+';')
+        lines.append(variable+':'+msg_expr(selected_messages(settings,settings['questionMessages']))+';')
     for i,row in enumerate(m['checks'],1):
-        for suffix,key in [('T','trueMessages'),('F','falseMessages')]:lines.append(f'%_fmsg{i}{suffix}:'+msg_expr(selected(row[key]))+';')
+        for suffix,key in [('T','trueMessages'),('F','falseMessages')]:lines.append(f'%_fmsg{i}{suffix}:'+msg_expr(selected_messages(settings,row[key]))+';')
     lines.append('%_fmsgL:['+', '.join(f'[%_fmsg{i}T,%_fmsg{i}F]' for i in range(1,len(m['checks'])+1))+'];');lines.append(END)
-    return (prefix+'\n' if prefix else '')+base+'\n'+'\n'.join(lines)+'\n'
+    return (prefix+'\n' if prefix else '')+base+'\n'+(extra+'\n' if extra else '')+'\n'.join(lines)+'\n'
 
 def layout_text(text,m):
     settings=m['settings'];names={x['name'] for x in m['inputs']}

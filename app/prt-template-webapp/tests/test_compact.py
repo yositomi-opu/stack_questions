@@ -48,4 +48,40 @@ class CompactTests(unittest.TestCase):
         self.assertIn('chkV:%_validate(ansL);',feedback)
         self.assertIn('if chkV then chkL:%_chkfunc(ansL)',feedback)
 
+    def test_extra_question_text_variables_roundtrip(self):
+        f=self.fields();m=json.loads(f['template'])
+        m['settings']['questionTextVariables']=[
+            {'name':'labelText','messages':{'ja':'行列 {@X@}','en':'Matrix {@X@}'}},
+            {'name':'hintText','messages':{'ja':'ヒント','en':'Hint'}},
+        ]
+        f['template']=json.dumps(m)
+        f['questiontext']+=' {@labelText@} {@hintText@}'
+        source,csv_fields=csv_codec.loads(csv_codec.dumps(server.default_xml(),f))
+        raw=server.edited(source,csv_fields)
+        q=server.parse(raw)[1]
+        code=q.findtext('questionvariables/text')
+        self.assertEqual(code.count('%__mcq_lang(L,s):='),1)
+        self.assertIn('labelText:%__mcq_lang(',code)
+        self.assertIn('hintText:%__mcq_lang(',code)
+        self.assertIn('castext("Matrix {@X@}")',code)
+        self.assertIn('{@labelText@} {@hintText@}',q.findtext('questiontext/text'))
+        reopened=compact_fields(server.xml_fields(raw))
+        self.assertNotIn('labelText:',reopened['questionvariables'])
+        self.assertEqual(json.loads(reopened['template']),m)
+        self.assertEqual(server.parse(server.edited(raw,reopened))[1].findtext('questionvariables/text').count('labelText:'),1)
+
+    def test_extra_question_text_variable_validation(self):
+        f=self.fields();m=json.loads(f['template'])
+        extra={'name':'hint','messages':{'ja':'ヒント'}}
+        m['settings']['questionTextVariables']=[extra]
+        f['template']=json.dumps(m)
+        with self.assertRaisesRegex(ValueError,r'Missing translation: en \(hint\)'):
+            server.edited(server.default_xml(),f)
+        extra['messages']['en']='Hint'
+        for name in ('qtext','ansD','invalid-name','taD'):
+            extra['name']=name
+            f['template']=json.dumps(m)
+            with self.subTest(name=name),self.assertRaisesRegex(ValueError,'variable'):
+                server.edited(server.default_xml(),f)
+
 if __name__=='__main__':unittest.main()

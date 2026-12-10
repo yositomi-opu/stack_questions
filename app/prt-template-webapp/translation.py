@@ -14,7 +14,7 @@ def validate(source,result):
         for branch,text in original.items():
             if not isinstance(text,str):raise ValueError('Invalid source text')
             translated = result[key][branch]
-            if key in ('__question__', 'question') and isinstance(translated, str):
+            if (key in ('__question__', 'question') or key.startswith('__question__:')) and isinstance(translated, str):
                 ending = re.search(r'<br[ \t]*/?>[ \t]*$', text, re.I)
                 if ending and re.search(r'(?:\r?\n[ \t]*)+\Z', translated) and not re.search(r'<br\b[^>]*>\s*\Z', translated, re.I):
                     translated = translated.rstrip() + ending.group()

@@ -21,7 +21,8 @@ import zipfile
 from authoring import apply_template, read_template
 from preview import Preview, NoRedirect
 from prt_nodes import (import_pattern, base_variables, compact_fields, compact_source,
-                       defined, statements, clean_prefix, editor_function_fields, feedback_program, validate_settings)
+                       defined, statements, clean_prefix, editor_function_fields, feedback_program,
+                       validate_settings, question_text_variables, MAX_TEXT_VARIABLES)
 import csv_codec
 import importlib.util
 _settings_spec=importlib.util.spec_from_file_location('tf_authoring_settings',Path(__file__).resolve().parents[1]/'mcq-webapp/authoring_settings.py')
@@ -188,7 +189,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.session()
                 import translation
                 d=json.loads(raw)
-                if not isinstance(d.get('messages'),dict) or not 1<=len(d['messages'])<=101:raise ValueError('Invalid translation checkpoints')
+                if not isinstance(d.get('messages'),dict) or not 1<=len(d['messages'])<=101+MAX_TEXT_VARIABLES:raise ValueError('Invalid translation checkpoints')
                 translation.validate(d['messages'],d['messages'])
                 result=translation.translate(d) if self.path=='/api/translation' else translation.validate(d['messages'],d['result'])
                 return self.reply({'result':result})
@@ -312,9 +313,16 @@ class Handler(BaseHTTPRequestHandler):
                     definition=self.export_xml(s['xml'],fields)
                     return self.reply(definition,mime='application/xml',filename='prt-question.xml')
                 if self.path in ('/api/action','/api/create-stack'):
-                    fields=d['fields'];edited(s['xml'],fields)
+                    fields=d['fields'];definition=edited(s['xml'],fields)
                     if s.get('callback'):
-                        callbackbody=json.dumps({'token':s['token'],'xml':edited(s['xml'],fields).decode('utf-8')} if self.server.truefalse else {'token':s['token'],'fields':fields}).encode()
+                        returned=fields
+                        if self.is_fixed_prt(fields):
+                            model=json.loads(fields['template'])
+                            if model.get('layout')=='compact' and model['settings'].get('questionTextVariables'):
+                                code=base_variables(fields.get('questionvariables',''),keep_functions=True)
+                                extra=question_text_variables(code,model['settings'])
+                                returned=dict(fields,questionvariables=code.rstrip()+'\\n'+extra)
+                        callbackbody=json.dumps({'token':s['token'],'xml':definition.decode('utf-8')} if self.server.truefalse else {'token':s['token'],'fields':returned}).encode()
                         origin=s['callbackOrigin']
                         req=Request(s['callback'],data=callbackbody,headers={'Origin':origin,'X-Qbank-Request':'1','Content-Type':'application/json'})
                         try:

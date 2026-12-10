@@ -69,7 +69,7 @@ Enter CASText prose without quotes or castext(). Generated messages use MCQ's ca
 
 編集はMCQと同様にページ内で行います。ライブラリーはチェックボックスで選択し、XML生成時に読み込みます。`multilang_library`は必須で、一括版`ky_linear_algebra`と分割ライブラリーは相互に選択を解除します。選択操作で問題変数の本文は書き換えません。
 
-基本言語の問題文は `qtext` 欄に入力します。選択した展開言語への手動翻訳・AI翻訳はMCQ共通の保護処理を使い、問題文とノードのTrue/Falseメッセージをまとめて扱います。生成する`qtext`とメッセージの定義は問題変数の末尾に置きます。本文中の変数名・TeX・HTML・STACKプレースホルダーは保持します。未翻訳の言語を選択したままのXML出力は理由を表示して拒否します。翻訳途中の状態もCSVへ保存・再読込できます。
+基本言語の問題文は `qtext` 欄に入力します。「＋ 問題文用変数」で見出しなどの翻訳対象を追加し、「配置欄に挿入」で `{@変数名@}` を配置欄に入れられます。選択した展開言語への手動翻訳・AI翻訳はMCQ共通の保護処理を使い、問題文とノードのTrue/Falseメッセージをまとめて扱います。生成する`qtext`とメッセージの定義は問題変数の末尾に置きます。本文中の変数名・TeX・HTML・STACKプレースホルダーは保持します。未翻訳の言語を選択したままのXML出力は理由を表示して拒否します。翻訳途中の状態もCSVへ保存・再読込できます。
 
 「問題文・解答欄の配置」には`<p>{@qtext@}</p>`や`[[ans1]]`を書きます。XML生成時に選択言語の空の`[[lang]]`ブロックを`<p>…<br></p>`で囲んで先頭へ追加し、短い解答タグをinput/validationタグへ展開します。入力設定は変数名・4種のタイプ・正解例・サイズ・allowempty/hideanswerを1行で編集します。狭い画面では入力行の内部を横スクロールできます。
 
@@ -79,7 +79,7 @@ Enter CASText prose without quotes or castext(). Generated messages use MCQ's ca
 
 Author questions directly on the page, as in MCQ. Library checkboxes are applied at XML generation; `multilang_library` is mandatory and the linear-algebra bundle replaces its individual modules. Choosing libraries does not edit the source textarea.
 
-Use the base-language `qtext` field for CASText question prose, language checkboxes for targets, and shared MCQ translation protection for both question prose and node feedback. Generated `qtext` and message definitions are appended to question variables. Missing translations block XML export with a reason; incomplete translation work can still be saved and reopened as CSV.
+Use the base-language `qtext` field for CASText question prose. Add translatable headings or labels with **＋ Question-text variable** and use **Insert into layout** to add a `{@variableName@}` reference. Choose target languages with the language checkboxes. The editor uses MCQ translation protection for question text and node feedback. Generated `qtext` and message definitions are appended to question variables. Missing translations block XML export with a reason; incomplete translation work can still be saved and reopened as CSV.
 
 Write layout source such as `<p>{@qtext@}</p>` and `[[ans1]]`. Export adds the selected empty language blocks inside `<p>…<br></p>` and expands short inputs into input/validation tags. Each input occupies one row with name, one of four types, teacher's answer, size, allowempty and hideanswer. Narrow screens scroll these rows horizontally.
 

@@ -107,7 +107,15 @@
   const options=el('div',null,box);options.className='inline-options';
   for(const id of ['multilang_library',...LIBS]){const l=el('label',null,options);const cb=el('input',null,l);cb.type='checkbox';cb.dataset.library=id;cb.checked=id==='multilang_library'||!!settings.libraryIncludes[id];cb.disabled=id==='multilang_library';el('span',id,l);cb.onchange=()=>{if(cb.checked){if(id==='ky_linear_algebra')for(const other of LIBS.slice(0,6))delete settings.libraryIncludes[other];else delete settings.libraryIncludes.ky_linear_algebra;try{const u=new URL(id+'.mac',settings.libraryBase||BASE);if(!['http:','https:'].includes(u.protocol))throw Error('URL');settings.libraryIncludes[id]=u.href;}catch{message(tr('URLを確認してください。','Check the URL.'));}}else delete settings.libraryIncludes[id];renderLibraries();};}
  }
- function translationSource(){const code=model.settings.baseLanguage;return {__question__:{true:model.settings.questionMessages[code]||'',false:''},...Object.fromEntries(model.checks.map(r=>[r.id,{true:r.trueMessages[code]||'',false:r.falseMessages[code]||''}]))};}
+ const questionTextKey=name=>'__question__:'+name;
+ function translationSource(){
+  const settings=model.settings,code=settings.baseLanguage;
+  return {
+   __question__:{true:settings.questionMessages[code]||'',false:''},
+   ...Object.fromEntries((settings.questionTextVariables||[]).map(row=>[questionTextKey(row.name),{true:row.messages[code]||'',false:''}])),
+   ...Object.fromEntries(model.checks.map(r=>[r.id,{true:r.trueMessages[code]||'',false:r.falseMessages[code]||''}])),
+  };
+ }
  function renderLanguages(){const box=$('languagePanel');box.replaceChildren();box.hidden=!model||model.layout!=='compact';if(box.hidden)return;const s=model.settings;
   heading(box,tr('多言語対応','Languages'),'基本言語で問題文とメッセージを入力し、選択した言語へ展開します。数式・CASText・変数名は保持します。翻訳した内容はCSVにも保存されます。','Write question text and messages in the base language, then translate to selected languages. Math, CASText and variable case are preserved, including in CSV.');
   const line=el('div',null,box);line.className='inline-options';const label=el('label',tr('基本言語','Base language'),line);const select=el('select',null,label);select.id='baseLanguage';for(const code of [...new Set([...LANGS,...s.languages])]){const o=el('option',code,select);o.value=code;}select.value=s.baseLanguage;select.onchange=()=>{s.baseLanguage=select.value;if(!s.languages.includes(select.value))s.languages.unshift(select.value);render();};
@@ -153,7 +161,7 @@
    link.click();
    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
   });
-  const apply=async(translations,signature)=>{const originalSource=translationSource();if(JSON.stringify(originalSource)!==signature)throw Error(tr('翻訳元が変更されました。依頼を作り直してください。','Source changed; prepare translation again.'));const staged={};for(const [code,result] of Object.entries(translations)){if(!s.languages.includes(code)||code===s.baseLanguage)throw Error('Unexpected target language / 翻訳先言語が不正です。');staged[code]=(await(await request('/api/translation-validate',{messages:originalSource,result})).json()).result;}if(model.settings!==s||JSON.stringify(translationSource())!==signature)throw Error('Source changed / 翻訳元が変更されました。');for(const [code,result] of Object.entries(staged)){s.questionMessages[code]=result.__question__.true;for(const row of model.checks){row.trueMessages[code]=result[row.id].true;row.falseMessages[code]=result[row.id].false;}}render();};
+  const apply=async(translations,signature,sourceLanguage)=>{const originalSource=translationSource();if(JSON.stringify(originalSource)!==signature)throw Error(tr('翻訳元が変更されました。依頼を作り直してください。','Source changed; prepare translation again.'));const staged={};for(const [code,result] of Object.entries(translations)){if(!s.languages.includes(code)||code===s.baseLanguage)throw Error('Unexpected target language / 翻訳先言語が不正です。');staged[code]=(await(await request('/api/translation-validate',{messages:originalSource,result})).json()).result;}if(model.settings!==s||s.baseLanguage!==sourceLanguage||JSON.stringify(translationSource())!==signature)throw Error('Source changed / 翻訳元が変更されました。');for(const [code,result] of Object.entries(staged)){s.questionMessages[code]=result.__question__.true;for(const row of s.questionTextVariables||[]){row.messages[code]=result[questionTextKey(row.name)].true;}for(const row of model.checks){row.trueMessages[code]=result[row.id].true;row.falseMessages[code]=result[row.id].false;}}render();};
   const fileInput=el('input',null,tools);
   fileInput.type='file';
   fileInput.accept='.json,application/json';
@@ -174,7 +182,7 @@
     if(model.settings!==s || data.sourceLanguage!==s.baseLanguage)throw Error(tr('翻訳元が変更されました。','Translation source changed.'));
     if(!data.translations || Array.isArray(data.translations) || typeof data.translations!=='object' || !Object.keys(data.translations).length)
      throw Error(tr('翻訳がありません。','No translations supplied.'));
-    await apply(data.translations,signature);
+    await apply(data.translations,signature,data.sourceLanguage);
     $('translationStatus').textContent=tr('翻訳を反映しました。','Translations applied.');
    }catch(e){$('translationStatus').textContent=e.message;}
    finally{translating=false;upload.disabled=applyButton.disabled=false;}
@@ -184,7 +192,7 @@
    fileInput.value='';
    if(file)importTranslation(file);
   };
-  const ai=button(tools,tr('AIで展開（MCQ共通設定）','Translate with AI (MCQ settings)'),async()=>{if(translating)return;translating=true;ai.disabled=true;const signature=JSON.stringify(translationSource());const targets=s.languages.filter(c=>c!==s.baseLanguage);try{if(!targets.length)throw Error(tr('展開先の言語を選択してください。','Select a target language.'));const sourceLanguage=s.baseLanguage;for(const target of targets){status.textContent=tr('翻訳中: ','Translating: ')+target;const data=await(await request('/api/translation',{messages:JSON.parse(signature),sourceLanguage,target})).json();if(s.baseLanguage!==sourceLanguage||!s.languages.includes(target))throw Error('Language selection changed');await apply({[target]:data.result},signature);}}catch(e){$('translationStatus').textContent=e.message;}finally{translating=false;ai.disabled=false;}});
+  const ai=button(tools,tr('AIで展開（MCQ共通設定）','Translate with AI (MCQ settings)'),async()=>{if(translating)return;translating=true;ai.disabled=true;const signature=JSON.stringify(translationSource());const targets=s.languages.filter(c=>c!==s.baseLanguage);try{if(!targets.length)throw Error(tr('展開先の言語を選択してください。','Select a target language.'));const sourceLanguage=s.baseLanguage;for(const target of targets){status.textContent=tr('翻訳中: ','Translating: ')+target;const data=await(await request('/api/translation',{messages:JSON.parse(signature),sourceLanguage,target})).json();if(s.baseLanguage!==sourceLanguage||!s.languages.includes(target))throw Error('Language selection changed');await apply({[target]:data.result},signature,sourceLanguage);}}catch(e){$('translationStatus').textContent=e.message;}finally{translating=false;ai.disabled=false;}});
   help(tools,'AI設定はMCQ WebAppと共用します。このボタンを押したときだけ、問題文とフィードバックを設定済みサービスへ送信します。','AI settings are shared with MCQ WebApp. Only this button sends question prose and feedback to the configured provider.');
  }
  function messageEditor(parent,messages,label,onchange){
@@ -197,7 +205,45 @@
   input.rows=2;
   input.dataset.messageLanguage=current;
  }
- function renderQuestion(){const box=$('questionPanel');box.replaceChildren();box.hidden=!model||model.layout!=='compact';if(box.hidden)return;heading(box,tr('問題文（CASText）','Question text (CASText)'),'問題変数を {@matA@} のようなCASTextとして使えます。引用符やcastext()は付けません。選択言語の本文からqtextの定義を問題変数の末尾へ生成します。','Use question variables as CASText, e.g. {@matA@}. Do not add quotes or castext(). A qtext definition is generated at the end of question variables for selected languages.');messageEditor(box,model.settings.questionMessages,'qtext',()=>model.settings.questionEnabled=true);}
+ function renderQuestion(){
+  const box=$('questionPanel');box.replaceChildren();box.hidden=!model||model.layout!=='compact';if(box.hidden)return;
+  const row=heading(box,tr('問題文（CASText）','Question text (CASText)'),
+   '問題変数を {@matA@} のように参照できます。テーマ名や解答欄の見出しなども、問題文用変数として追加するとまとめて翻訳できます。配置欄で {@変数名@} の形で使います。',
+   'Reference question variables using CASText such as {@matA@}. Add labels or headings as question-text variables to translate them together. Use {@variableName@} in the layout.');
+  const settings=model.settings;
+  const extras=settings.questionTextVariables||[];
+  const add=button(row,tr('＋ 問題文用変数','＋ Question-text variable'),()=>{
+   let n=2;
+   while(extras.some(item=>item.name==='qtext'+n))n++;
+   settings.questionTextVariables=[...extras,{name:'qtext'+n,messages:{}}];
+   renderQuestion();
+   box.querySelectorAll('.question-text-variable input')[extras.length].focus();
+  });
+  add.disabled=extras.length>=20;
+  messageEditor(box,settings.questionMessages,'qtext',()=>settings.questionEnabled=true);
+  extras.forEach((item,index)=>{
+   const group=el('div',null,box);group.className='question-text-variable';
+   const controls=el('div',null,group);controls.className='inline-options';
+   const name=field(controls,tr('変数名','Variable name'),item.name,value=>{
+    item.name=value.trim();
+    insert.disabled=!/^[A-Za-z][A-Za-z0-9_]*$/.test(item.name);
+   });
+   name.spellcheck=false;
+   const insert=button(controls,tr('配置欄に挿入','Insert into layout'),()=>{
+    const layout=$('stackText');
+    layout.setRangeText('{@'+item.name+'@}',layout.selectionStart,layout.selectionEnd,'end');
+    layout.dispatchEvent(new Event('input',{bubbles:true}));layout.focus();
+   });
+   insert.disabled=!/^[A-Za-z][A-Za-z0-9_]*$/.test(item.name);
+   const remove=button(controls,tr('削除','Remove'),()=>{
+    extras.splice(index,1);
+    if(!extras.length)delete settings.questionTextVariables;
+    renderQuestion();
+   });
+   remove.setAttribute('aria-label',tr('問題文用変数を削除','Remove question-text variable')+' '+(index+1));
+   messageEditor(group,item.messages,tr('本文（CASText）','Text (CASText)'));
+  });
+ }
  function renderInputs(parent){const headingRow=heading(parent,tr('解答変数','Answer variables'),'[[ans1]] と書くだけで、XML出力時に [[input:ans1]][[validation:ans1]] へ展開します。問題文・解答欄の配置欄で [[ans1]] を入力し、その直後にカーソルを置いてTabキーを押すと補完できます。ansDなども使えます。不要な欄を許す場合はallowemptyを選択します。','Write [[ans1]] to generate [[input:ans1]][[validation:ans1]] on XML export, or place the cursor immediately after [[ans1]] in the layout editor and press the Tab key to complete it. Names such as ansD also work. Select allowempty for optional fields.');
   const scroll=el('div',null,parent);scroll.className='input-scroll';model.inputs.forEach((row,i)=>{const line=el('div',null,scroll);line.className='input-row';field(line,tr('変数名','Variable'),row.name,v=>{row.name=v;syncFeedback();});const l=el('label',tr('タイプ','Type'),line);const select=el('select',null,l);for(const [type,ja,en] of [['matrix','行列','Matrix'],['varmatrix','可変行列','Variable matrix'],['algebraic','数式','Algebraic'],['numerical','数値','Numerical']]){const o=el('option',tr(ja,en),select);o.value=type;}if(!['matrix','varmatrix','algebraic','numerical'].includes(row.type)){const o=el('option',row.type,select);o.value=row.type;}select.value=row.type;select.onchange=()=>row.type=select.value;field(line,tr('正解例',"Teacher's answer"),row.tans,v=>row.tans=v);const size=field(line,tr('サイズ','Size'),row.boxsize||'4',v=>row.boxsize=v);size.type='number';size.min='1';size.max='100';
    const options=el('div',null,line);options.className='input-options';
