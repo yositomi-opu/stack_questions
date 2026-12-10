@@ -6,7 +6,7 @@
  const BASE='https://yositomi-opu.github.io/stack_questions/';
  const functionNames={validationCode:'%_validate',checkCode:'%_chkfunc'};
  let model,original=null,revision='',creating=false,ready=false,translating=false;
- let functionBodies={},loadId=0;
+ let functionBodies={},loadId=0,correctFeedbackOpen=false;
  const el=(tag,text,parent)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(parent)parent.append(e);return e;};
  const button=(parent,text,fn)=>{const b=el('button',text,parent);b.type='button';b.onclick=fn;return b;};
  function help(parent,ja,en){const box=el('span',null,parent);box.className='help-anchor';const b=button(box,'?',()=>{});b.className='help-button';b.setAttribute('aria-label',tr('ヘルプ','Help'));const tip=el('span',tr(ja,en),box);tip.className='help-tooltip';tip.setAttribute('role','tooltip');b.setAttribute('aria-describedby',tip.id='help-'+(++help.id));const place=()=>{const r=b.getBoundingClientRect(),w=Math.min(440,innerWidth-32);tip.style.width=w+'px';tip.style.left=Math.max(16,Math.min(r.left,innerWidth-w-16))+'px';tip.style.top=Math.max(12,Math.min(r.bottom+7,innerHeight-tip.offsetHeight-12))+'px';};box.onmouseenter=place;b.onfocus=place;return box;}help.id=0;
@@ -50,7 +50,7 @@
    catch(e){message(e.message);}
   }
   if(id!==loadId)return;
-  functionBodies=functions||{};
+  functionBodies=functions||{};correctFeedbackOpen=false;
   model=!window.generalEditor&&f.template?JSON.parse(f.template):null;creating=false;revision=d.revision;
   $('stackName').value=f.name||'';$('stackVariables').value=f.questionvariables||'';$('stackText').value=f.questiontext||'';$('stackFeedback').value=f.generalfeedback||'';
   $('stackEditor').hidden=false;ready=true;variableEvaluation.reset();render();original=fields();updateDirty();$('stackStatus').textContent='';
@@ -69,10 +69,31 @@
   const options=el('div',null,box);options.className='inline-options';
   for(const id of ['multilang_library',...LIBS]){const l=el('label',null,options);const cb=el('input',null,l);cb.type='checkbox';cb.dataset.library=id;cb.checked=id==='multilang_library'||!!settings.libraryIncludes[id];cb.disabled=id==='multilang_library';el('span',id,l);cb.onchange=()=>{if(cb.checked){if(id==='ky_linear_algebra')for(const other of LIBS.slice(0,6))delete settings.libraryIncludes[other];else delete settings.libraryIncludes.ky_linear_algebra;try{const u=new URL(id+'.mac',settings.libraryBase||BASE);if(!['http:','https:'].includes(u.protocol))throw Error('URL');settings.libraryIncludes[id]=u.href;}catch{message(tr('URLを確認してください。','Check the URL.'));}}else delete settings.libraryIncludes[id];renderLibraries();};}
  }
+ const fixedFeedback={
+  validation:{id:'__validation__',variable:'%_fmsgVLD'},
+  correct:{id:'__correct__',variable:'%_fmsgC'},
+ };
+ function fixedFeedbackText(key,lang){
+  const messages=model.settings.fixedFeedbackMessages?.[key];
+  if(messages)return messages[lang]||'';
+  const legacy=(model[key].feedback||'').replace(/\[\[lang\s+code=["'][\w-]+["']\]\]\s*\[\[\/lang\]\]/g,'');
+  return legacy.replace(/\s+/g,'')==='{@'+fixedFeedback[key].variable+'@}'?'':legacy;
+ }
+ function setFixedFeedback(key,lang,value){
+  const settings=model.settings;
+  const all=settings.fixedFeedbackMessages??={};
+  all[key]??=Object.fromEntries(settings.languages.map(code=>[code,fixedFeedbackText(key,code)]));
+  all[key][lang]=value;
+ }
  const questionTextKey=name=>'__question__:'+name;
  function translationSource(){
   const settings=model.settings,code=settings.baseLanguage;
+  const fixed=Object.entries(fixedFeedback).flatMap(([key,{id}])=>{
+   const text=fixedFeedbackText(key,code);
+   return text.trim()?[[id,{true:text,false:''}]]:[];
+  });
   return {
+   ...Object.fromEntries(fixed),
    __question__:{true:settings.questionMessages[code]||'',false:''},
    ...Object.fromEntries((settings.questionTextVariables||[]).map(row=>[questionTextKey(row.name),{true:row.messages[code]||'',false:''}])),
    ...Object.fromEntries(model.checks.map(r=>[r.id,{true:r.trueMessages[code]||'',false:r.falseMessages[code]||''}])),
@@ -123,7 +144,7 @@
    link.click();
    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
   });
-  const apply=async(translations,signature,sourceLanguage)=>{const originalSource=translationSource();if(JSON.stringify(originalSource)!==signature)throw Error(tr('翻訳元が変更されました。依頼を作り直してください。','Source changed; prepare translation again.'));const staged={};for(const [code,result] of Object.entries(translations)){if(!s.languages.includes(code)||code===s.baseLanguage)throw Error('Unexpected target language / 翻訳先言語が不正です。');staged[code]=(await(await request('/api/translation-validate',{messages:originalSource,result})).json()).result;}if(model.settings!==s||s.baseLanguage!==sourceLanguage||JSON.stringify(translationSource())!==signature)throw Error('Source changed / 翻訳元が変更されました。');for(const [code,result] of Object.entries(staged)){s.questionMessages[code]=result.__question__.true;for(const row of s.questionTextVariables||[]){row.messages[code]=result[questionTextKey(row.name)].true;}for(const row of model.checks){row.trueMessages[code]=result[row.id].true;row.falseMessages[code]=result[row.id].false;}}render();};
+  const apply=async(translations,signature,sourceLanguage)=>{const originalSource=translationSource();if(JSON.stringify(originalSource)!==signature)throw Error(tr('翻訳元が変更されました。依頼を作り直してください。','Source changed; prepare translation again.'));const staged={};for(const [code,result] of Object.entries(translations)){if(!s.languages.includes(code)||code===s.baseLanguage)throw Error('Unexpected target language / 翻訳先言語が不正です。');staged[code]=(await(await request('/api/translation-validate',{messages:originalSource,result})).json()).result;}if(model.settings!==s||s.baseLanguage!==sourceLanguage||JSON.stringify(translationSource())!==signature)throw Error('Source changed / 翻訳元が変更されました。');for(const [code,result] of Object.entries(staged)){s.questionMessages[code]=result.__question__.true;for(const [key,{id}] of Object.entries(fixedFeedback)){if(result[id])setFixedFeedback(key,code,result[id].true);}for(const row of s.questionTextVariables||[]){row.messages[code]=result[questionTextKey(row.name)].true;}for(const row of model.checks){row.trueMessages[code]=result[row.id].true;row.falseMessages[code]=result[row.id].false;}}render();};
   const fileInput=el('input',null,tools);
   fileInput.type='file';
   fileInput.accept='.json,application/json';
@@ -255,15 +276,17 @@ const modeLine=el('div',null,modeBox);modeLine.className='inline-options';el('st
    '%_validate が false を返したときに表示する文章です。必要な解答形式と直し方を書きます。例「各基底ベクトルを列ベクトルとして入力してください。」HTML・CASText が使えます。',
    'This message appears when %_validate returns false. Explain the expected format and how to correct it, for example, “Enter each basis vector as a column vector.” HTML and CASText are supported.');
   const validationFeedback=el('textarea',null,validation);validationFeedback.rows=3;validationFeedback.spellcheck=false;
-  validationFeedback.value=model.validation.feedback||'';
-  validationFeedback.oninput=()=>model.validation.feedback=validationFeedback.value;
+  const feedbackLanguage=model.settings.baseLanguage;
+  validationFeedback.value=fixedFeedbackText('validation',feedbackLanguage);
+  validationFeedback.oninput=()=>setFixedFeedback('validation',feedbackLanguage,validationFeedback.value);
   validationFeedback.setAttribute('aria-labelledby','validationFeedbackLabel');
   validationFeedback.setAttribute('aria-describedby',hint.querySelector('[role="tooltip"]').id);
-  const correct=el('details',null,panel);correct.className='panel';
+  const correct=el('details',null,panel);correct.className='panel';correct.open=correctFeedbackOpen;
+  correct.ontoggle=()=>{if(correct.isConnected)correctFeedbackOpen=correct.open;};
   el('summary',tr('正解時のフィードバック','Correct-answer feedback'),correct).id='correctFeedbackLabel';
   const correctFeedback=el('textarea',null,correct);correctFeedback.rows=3;correctFeedback.spellcheck=false;
-  correctFeedback.value=model.correct.feedback||'';
-  correctFeedback.oninput=()=>model.correct.feedback=correctFeedback.value;
+  correctFeedback.value=fixedFeedbackText('correct',feedbackLanguage);
+  correctFeedback.oninput=()=>setFixedFeedback('correct',feedbackLanguage,correctFeedback.value);
   correctFeedback.setAttribute('aria-labelledby','correctFeedbackLabel');
   model.checks.forEach((r,i)=>{const box=el('section',null,panel);box.className='panel checkpoint';const top=el('div',null,box);top.className='node-heading';el('strong','Node '+(i+1),top);
    const skill=field(top,tr('スキルID','Skill ID'),r.skills||'',v=>r.skills=v);skill.className='skill-id';skill.setAttribute('aria-label',tr('スキルID','Skill ID')+' Node '+(i+1));

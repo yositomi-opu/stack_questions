@@ -19,7 +19,7 @@ class NodeTests(unittest.TestCase):
         m=model();p=compile_nodes(m).find('prt');nodes=p.findall('node')
         self.assertEqual(nodes[1].findtext('falsescoremode'),'=');self.assertEqual(nodes[1].findtext('falsescore'),'sc')
         self.assertEqual(nodes[2].findtext('truenextnode'),'3');self.assertEqual(nodes[2].findtext('falsefeedback/text'),'{@%_fmsg1F@}')
-        self.assertIn('if chkV then chkL:',p.findtext('feedbackvariables/text'))
+        self.assertIn('chkL:if chkV then %_chkfunc(ansL)',p.findtext('feedbackvariables/text'))
         code=generated_variables('X:2;\n/* keep CASE */\nS:"/* PRT_TEMPLATE_GENERATED_END */";',m)
         self.assertIn('%_Num_Nodes:2;',code);self.assertIn('castext(',code);self.assertIn('\\\\(x\\\\)',code)
         self.assertEqual(generated_variables(code,m),code)

@@ -189,7 +189,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.session()
                 import translation
                 d=json.loads(raw)
-                if not isinstance(d.get('messages'),dict) or not 1<=len(d['messages'])<=101+MAX_TEXT_VARIABLES:raise ValueError('Invalid translation checkpoints')
+                if not isinstance(d.get('messages'),dict) or not 1<=len(d['messages'])<=103+MAX_TEXT_VARIABLES:raise ValueError('Invalid translation checkpoints')
                 translation.validate(d['messages'],d['messages'])
                 result=translation.translate(d) if self.path=='/api/translation' else translation.validate(d['messages'],d['result'])
                 return self.reply({'result':result})

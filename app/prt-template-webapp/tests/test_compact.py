@@ -37,7 +37,10 @@ class CompactTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Unknown answer'):layout_text('[[ans9]]',m)
     def test_answer_binding_is_regenerated_and_extra_feedback_code_preserved(self):
         f=self.fields();m=json.loads(f['template'])
-        m['settings']['feedbackVariables']='custom:ansD;\n'+m['settings']['feedbackVariables']
+        m['settings']['feedbackVariables']='custom:ansD;\n'+m['settings']['feedbackVariables'].replace(
+            'chkL:if chkV then %_chkfunc(ansL)\n else makelist(false, %_Num_Nodes+1);',
+            '/* retain this note */ if chkV then chkL:%_chkfunc(ansL) else chkL:makelist(false,%_Num_Nodes+1);',
+        )
         m['inputs'][0]['name']='ansRenamed'
         m['inputs'].append(dict(m['inputs'][0],name='ansExtra'))
         f['template']=json.dumps(m);f['questiontext']='[[ansRenamed]] [[ansExtra]]'
@@ -46,7 +49,10 @@ class CompactTests(unittest.TestCase):
         self.assertTrue(feedback.startswith('custom:ansD;\nansL:[ansRenamed, ansExtra];'))
         self.assertEqual(feedback.count('ansL:['),1)
         self.assertIn('chkV:%_validate(ansL);',feedback)
-        self.assertIn('if chkV then chkL:%_chkfunc(ansL)',feedback)
+        self.assertIn('chkL:if chkV then %_chkfunc(ansL)',feedback)
+        self.assertIn('/* retain this note */ chkL:if',feedback)
+        self.assertNotIn('if chkV then chkL:',feedback)
+
 
     def test_extra_question_text_variables_roundtrip(self):
         f=self.fields();m=json.loads(f['template'])
@@ -121,7 +127,9 @@ class CompactTests(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(text.count('code="en"'),1)
                 self.assertEqual(text.count('code="ja"')+text.count("code='ja'"),1)
-        self.assertIn("[[lang code='ja']]書式エラー[[/lang]]",texts[2])
+        self.assertIn('{@%_fmsgVLD@}',texts[2])
+        self.assertIn('{@%_fmsgC@}',texts[3])
+        self.assertIn("[[lang code='ja']]書式エラー[[/lang]]",q.findtext('questionvariables/text'))
         self.assertIn('{@%_fmsg1T@}',texts[4])
         self.assertEqual(validation.findtext('falsefeedback/text',''),'')
         self.assertEqual(correct.findtext('falsefeedback/text',''),'')
@@ -129,5 +137,24 @@ class CompactTests(unittest.TestCase):
         self.assertEqual(reopened['generalfeedback'],'General')
         self.assertIn("[[lang code='ja']]本文[[/lang]]",reopened['questiontext'])
         self.assertEqual(layout_text(texts[0],m),texts[0])
+
+    def test_fixed_feedback_translates_and_preserves_existing_definitions(self):
+        f=self.fields();m=json.loads(f['template'])
+        f['questionvariables']+='\n%_fmsgC:%__lang([["ja",castext("正解")],["en",castext("Correct")]]);'
+        f=compact_fields(f)
+        m=json.loads(f['template'])
+        self.assertNotIn('%_fmsgC:',f['questionvariables'])
+        self.assertEqual(m['settings']['fixedFeedbackMessages']['correct'],{'ja':'正解','en':'Correct'})
+        m['settings']['fixedFeedbackMessages']['validation']={'ja':'列で入力する','en':'Enter a column'}
+        f['template']=json.dumps(m)
+        source, fields=csv_codec.loads(csv_codec.dumps(server.default_xml(),f))
+        raw=server.edited(source,fields)
+        q=server.parse(raw)[1]
+        code=q.findtext('questionvariables/text')
+        self.assertIn('%_fmsgVLD:%__lang([["ja", castext("列で入力する")], ["en", castext("Enter a column")]]);',code)
+        self.assertEqual(code.count('%_fmsgC:%__lang('),1)
+        self.assertIn('{@%_fmsgVLD@}',q.findtext('prt/node[1]/truefeedback/text'))
+        self.assertIn('{@%_fmsgC@}',q.findtext('prt/node[2]/truefeedback/text'))
+        self.assertEqual(json.loads(compact_fields(server.xml_fields(raw))['template']),m)
 
 if __name__=='__main__':unittest.main()

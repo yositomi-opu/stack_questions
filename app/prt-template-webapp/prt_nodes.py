@@ -71,6 +71,28 @@ def feedback_value(expr):
         except ValueError:pass
     return {'ja':as_string(expr)}
 
+FIXED_FEEDBACK = {'validation': '%_fmsgVLD', 'correct': '%_fmsgC'}
+
+
+def fixed_feedback_reference(key):
+    return '{@' + FIXED_FEEDBACK[key] + '@}'
+
+
+def fixed_feedback_definition(key, m, selected, defined_names):
+    variable = FIXED_FEEDBACK[key]
+    settings = m['settings']
+    localized = settings.get('fixedFeedbackMessages', {})
+    if variable in defined_names:
+        if key in localized:
+            raise ValueError(f'{variable}: Remove the duplicate definition from question variables / 問題変数の重複定義を削除してください。')
+        return None
+    legacy = EMPTY_LANGUAGE_BLOCK.sub('', m[key].get('feedback', ''))
+    if re.sub(r'\s+', '', legacy) == fixed_feedback_reference(key):
+        legacy = ''
+    messages = localized.get(key, {lang: legacy for lang in settings['languages']})
+    return variable + ':' + msg_expr(selected(messages), fixed_feedback=True) + ';'
+
+
 def managed_name(name):
     return name in ('%_Num_Nodes','scL','%_fmsgL') or bool(re.fullmatch(r'%_fmsg\d+[TF]?',name or ''))
 
@@ -154,9 +176,13 @@ def base_variables(code,keep_functions=False):
 
 def quote(text):return '"'+text.replace('\\','\\\\').replace('"','\\"')+'"'
 
-def msg_expr(messages):
-    # Same language selection/fallback helper used by MCQ; CASText remains source.
-    return '%__mcq_lang(['+', '.join('['+quote(k)+', '+'castext('+quote(v)+')'+']' for k,v in messages.items())+'], %_STACK_LANG)'
+def msg_expr(messages, *, fixed_feedback=False):
+    values = '[' + ', '.join('[' + quote(lang) + ', castext(' + quote(text) + ')]'
+                             for lang, text in messages.items()) + ']'
+    if fixed_feedback:
+        return '%__lang(' + values + ')'
+    return '%__mcq_lang(' + values + ', %_STACK_LANG)'
+
 
 HELPERS='''%__prt_get(L,s):=block([r:"",x],for x in L do if first(x)=s then r:second(x),r);
 %__mcq_lang(L,s):=block([r],r:%__prt_get(L,s),if r="" then r:%__prt_get(L,"en"),if r="" and length(L)>0 then r:second(first(L)),r);
@@ -180,7 +206,7 @@ def validate(m):
     ids=set();total=Decimal(0)
     for row in m['checks']:
         if not isinstance(row.get('id'),str) or not row['id'] or row['id'] in ids:raise ValueError('Duplicate checkpoint ID')
-        if m.get('layout')=='compact' and (row['id']=='__question__' or row['id'].startswith('__question__:')):raise ValueError('Reserved checkpoint ID')
+        if m.get('layout')=='compact' and (row['id'] in ('__question__','__validation__','__correct__') or row['id'].startswith('__question__:')):raise ValueError('Reserved checkpoint ID')
         ids.add(row['id'])
         try:w=Decimal(row['weight'])
         except (InvalidOperation,KeyError,TypeError):raise ValueError('Invalid checkpoint weight')
@@ -241,6 +267,8 @@ def compile_nodes(m):
         false_feedback='' if i<2 else '{@%_fmsg'+str(i-1)+'F@}'
         if m.get('layout')=='compact':
             languages=m['settings']['languages']
+            if i<2:
+                true_feedback=fixed_feedback_reference(('validation','correct')[i])
             true_feedback=declare_feedback_languages(true_feedback,languages)
             false_feedback=declare_feedback_languages(false_feedback,languages)
         rich(x,'truefeedback',true_feedback)
@@ -275,8 +303,31 @@ def include_call(statement):
     key=name[:-4] if name.endswith('.mac') else ''
     return (key,url) if key in LIBRARY_IDS and path.scheme in ('http','https') and not path.username and not path.password else None
 
+LEGACY_CHECK_ASSIGNMENT = 'ifchkVthenchkL:%_chkfunc(ansL)elsechkL:makelist(false,%_Num_Nodes+1)'
+CHECK_ASSIGNMENT = 'chkL:if chkV then %_chkfunc(ansL)\n else makelist(false, %_Num_Nodes+1);'
+
+
+def normalize_feedback_program(code):
+    parts = []
+    for statement in statements(code):
+        prefix = re.match(r'(?:\s|/\*[\s\S]*?\*/)*', statement).group()
+        expression = re.sub(r'\s+', '', statement[len(prefix):]).rstrip(';$')
+        parts.append(prefix + CHECK_ASSIGNMENT if expression == LEGACY_CHECK_ASSIGNMENT else statement)
+    return ''.join(parts)
+
+
 def default_feedback(inputs):
-    return 'ansL:['+', '.join(x['name'] for x in inputs)+'];\nchkV:%_validate(ansL);\nif chkV then chkL:%_chkfunc(ansL) else chkL:makelist(false,%_Num_Nodes+1);\nsc:0;\nif chkV then for k:1 thru %_Num_Nodes do if chkL[k+1] then sc:sc+scL[k];\n'
+    binding = 'ansL:[' + ', '.join(row['name'] for row in inputs) + '];'
+    return '\n'.join([
+        binding,
+        'chkV:%_validate(ansL);',
+        CHECK_ASSIGNMENT,
+        'sc:0;',
+        'if chkV then',
+        ' for k:1 thru %_Num_Nodes do',
+        '   if chkL[k+1] then sc:sc+scL[k];',
+        '',
+    ])
 
 def feedback_program(model):
     generated = default_feedback(model['inputs'])
@@ -297,7 +348,7 @@ def feedback_program(model):
                 found = True
         else:
             parts.append(statement)
-    return ('' if found else binding + '\n') + ''.join(parts)
+    return normalize_feedback_program(('' if found else binding + '\n') + ''.join(parts))
 
 
 def editor_function_fields(code):
@@ -325,12 +376,14 @@ def fixed_pattern(m):
 
 def literal_messages(expression):
     expression=expression.strip()
-    if expression.startswith('%__lang(') and expression.endswith(')'):args=expression[len('%__lang('):-1]
-    elif expression.startswith('%__mcq_lang(') and expression.endswith(')'):
-        # Only the literal list is parsed; language selection remains generated code.
-        args=split_list('['+expression[len('%__mcq_lang('):-1]+']')[0]
-    else:return None
     try:
+        if expression.startswith('%__lang(') and expression.endswith(')'):
+            args=expression[len('%__lang('):-1]
+        elif expression.startswith('%__mcq_lang(') and expression.endswith(')'):
+            # Only parse the literal list, leaving language selection to generated code.
+            args=split_list('['+expression[len('%__mcq_lang('):-1]+']')[0]
+        else:
+            return None
         result={}
         for item in split_list(args):
             key,value=split_list(item)
@@ -339,6 +392,30 @@ def literal_messages(expression):
             result[as_string(key)]=as_string(value)
         return result or None
     except (ValueError,IndexError):return None
+
+def migrate_fixed_feedback(code, model):
+    """Move previous literal Maxima feedback definitions into language fields."""
+    names = {name: key for key, name in FIXED_FEEDBACK.items()}
+    settings = model['settings']
+    localized = dict(settings.get('fixedFeedbackMessages', {}))
+    kept = []
+    for statement in statements(code):
+        key = names.get(defined(statement))
+        if key is not None and key not in localized:
+            assignment = clean_prefix(statement).split(':', 1)[1].strip().rstrip(';$').rstrip()
+            messages = literal_messages(assignment)
+            if not messages:
+                literal = re.fullmatch(r'(?:castext\(\s*)?("(?:[^"\\]|\\.)*")(?:\s*\))?', assignment, re.DOTALL)
+                if literal:
+                    messages = {lang: as_string(literal[1]) for lang in settings['languages']}
+            if messages:
+                localized[key] = messages
+                continue
+        kept.append(statement)
+    if localized:
+        settings['fixedFeedbackMessages'] = localized
+    return ''.join(kept).rstrip()
+
 
 def compact_fields(fields):
     """Migrate only fixed templates; retain unsupported models unchanged."""
@@ -352,8 +429,10 @@ def compact_fields(fields):
     if m.get('layout')=='compact':
         settings=m['settings'];known=dict(settings['libraryIncludes']);known.setdefault('multilang_library',DEFAULT_INCLUDE+'multilang_library.mac')
         base=base_variables(fields.get('questionvariables',''),keep_functions=True)
+        base=migrate_fixed_feedback(base,m)
         fields['questiontext']=strip_varmatrix_input_script(strip_language_header(fields.get('questiontext','')))
         fields['questionvariables']=''.join(s for s in statements(base) if not((inc:=include_call(s)) and known.get(inc[0])==inc[1])).lstrip('\n').rstrip()
+        fields['template']=json.dumps(m,ensure_ascii=False)
         return fields
     base=base_variables(fields.get('questionvariables',''),keep_functions=True)
     settings={'baseLanguage':'ja','languages':['ja','en'],'libraryIncludes':{},'questionMessages':{},'questionEnabled':False,'questionVariable':'qtext','feedbackVariables':default_feedback(m['inputs'])}
@@ -376,7 +455,7 @@ def compact_fields(fields):
     if m.get('answerBinding'):settings['feedbackVariables']=settings['feedbackVariables'].replace(settings['feedbackVariables'].split('\n')[0],m['answerBinding'],1)
     settings['libraryIncludes'].setdefault('multilang_library',DEFAULT_INCLUDE+'multilang_library.mac')
     fields['questiontext']=strip_varmatrix_input_script(strip_language_header(fields.get('questiontext','')))
-    fields['questionvariables']=base.lstrip('\n');fields['template']=json.dumps(m,ensure_ascii=False)
+    fields['questionvariables']=migrate_fixed_feedback(base,m).lstrip('\n');fields['template']=json.dumps(m,ensure_ascii=False)
     return fields
 
 def validate_settings(m):
@@ -400,6 +479,13 @@ def validate_settings(m):
         messages = row.get('messages')
         if not isinstance(messages, dict) or any(not isinstance(value, str) for value in messages.values()):
             raise ValueError('Invalid question-text translations')
+    localized = settings.get('fixedFeedbackMessages', {})
+    if not isinstance(localized, dict) or any(
+        key not in FIXED_FEEDBACK or not isinstance(messages, dict) or
+        any(not isinstance(value, str) for value in messages.values())
+        for key, messages in localized.items()
+    ):
+        raise ValueError('Invalid Validation or correct-answer feedback translations')
     if not isinstance(settings.get('feedbackVariables'),str):raise ValueError('Invalid feedback variables')
     includes=settings.get('libraryIncludes')
     if not isinstance(includes,dict) or any(not isinstance(url,str) or include_call('stack_include('+quote(url)+');')!=(key,url) for key,url in includes.items()):raise ValueError('Invalid include selection')
@@ -455,6 +541,10 @@ def compact_variables(code,m):
         # A new explicit question-text edit replaces only its previous named definition.
         base=''.join(s for s in statements(base) if defined(s)!=variable).rstrip()
         lines.append(variable+':'+msg_expr(selected_messages(settings,settings['questionMessages']))+';')
+    for key,variable in FIXED_FEEDBACK.items():
+        definition = fixed_feedback_definition(key,m,lambda messages: selected_messages(settings,messages,variable),functions)
+        if definition:
+            lines.append(definition)
     for i,row in enumerate(m['checks'],1):
         for suffix,key in [('T','trueMessages'),('F','falseMessages')]:lines.append(f'%_fmsg{i}{suffix}:'+msg_expr(selected_messages(settings,row[key]))+';')
     lines.append('%_fmsgL:['+', '.join(f'[%_fmsg{i}T,%_fmsg{i}F]' for i in range(1,len(m['checks'])+1))+'];');lines.append(END)
