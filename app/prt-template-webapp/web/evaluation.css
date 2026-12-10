@@ -1,0 +1,8 @@
+.variable-evaluation-status{font-size:.9rem;margin:.45rem 0}
+.variable-evaluation-status[data-state="stale"]{color:#874500;background:#fff4d8;border-left:3px solid #bb7417;padding:.4rem .65rem}
+.variable-evaluation-status[data-state="error"]{color:#a3332a}
+.variable-evaluation-output{overflow:auto}
+.variable-evaluation-output table{width:100%;border-collapse:collapse;margin-top:8px}
+.variable-evaluation-output th,.variable-evaluation-output td{text-align:left;padding:6px;border-bottom:1px solid #d7dce2}
+.variable-evaluation-output td:last-child{white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,monospace}
+.variable-evaluation-output pre{white-space:pre-wrap;overflow-wrap:anywhere}

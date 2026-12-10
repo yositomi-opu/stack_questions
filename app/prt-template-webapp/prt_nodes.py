@@ -322,7 +322,7 @@ def compact_fields(fields):
     if m.get('layout')=='compact':
         settings=m['settings'];known=dict(settings['libraryIncludes']);known.setdefault('multilang_library',DEFAULT_INCLUDE+'multilang_library.mac')
         base=base_variables(fields.get('questionvariables',''),keep_functions=True)
-        fields['questiontext']=strip_language_header(fields.get('questiontext',''))
+        fields['questiontext']=strip_varmatrix_input_script(strip_language_header(fields.get('questiontext','')))
         fields['questionvariables']=''.join(s for s in statements(base) if not((inc:=include_call(s)) and known.get(inc[0])==inc[1])).lstrip('\n').rstrip()
         return fields
     base=base_variables(fields.get('questionvariables',''),keep_functions=True)
@@ -345,7 +345,7 @@ def compact_fields(fields):
             if code not in settings['languages']:settings['languages'].append(code)
     if m.get('answerBinding'):settings['feedbackVariables']=settings['feedbackVariables'].replace(settings['feedbackVariables'].split('\n')[0],m['answerBinding'],1)
     settings['libraryIncludes'].setdefault('multilang_library',DEFAULT_INCLUDE+'multilang_library.mac')
-    fields['questiontext']=strip_language_header(fields.get('questiontext',''))
+    fields['questiontext']=strip_varmatrix_input_script(strip_language_header(fields.get('questiontext','')))
     fields['questionvariables']=base.lstrip('\n');fields['template']=json.dumps(m,ensure_ascii=False)
     return fields
 
@@ -430,6 +430,29 @@ def compact_variables(code,m):
     lines.append('%_fmsgL:['+', '.join(f'[%_fmsg{i}T,%_fmsg{i}F]' for i in range(1,len(m['checks'])+1))+'];');lines.append(END)
     return (prefix+'\n' if prefix else '')+base+'\n'+(extra+'\n' if extra else '')+'\n'.join(lines)+'\n'
 
+VARMATRIX_INPUT_SCRIPT = """<script>
+(function () {
+  var script = document.currentScript;
+  var question = script.closest('.que') || script.parentElement;
+  question.querySelectorAll('textarea.varmatrixinput, textarea#mytextarea').forEach(function (input) {
+    input.style.minHeight = '120px';
+    input.style.fontFamily = '"MigMix 1M", monospace';
+  });
+}());
+</script>"""
+
+
+def strip_varmatrix_input_script(text):
+    return text.replace('\n' + VARMATRIX_INPUT_SCRIPT, '').replace(VARMATRIX_INPUT_SCRIPT, '')
+
+
+def layout_input_size(text, inputs):
+    text = strip_varmatrix_input_script(text)
+    if any(inp.get('type') == 'varmatrix' for inp in inputs):
+        return text + '\n' + VARMATRIX_INPUT_SCRIPT
+    return text
+
+
 def layout_text(text,m):
     settings=m['settings'];names={x['name'] for x in m['inputs']}
     def expand(match):
@@ -440,7 +463,7 @@ def layout_text(text,m):
     # Strip only a previous empty language header, never real language content.
     text=strip_language_header(text)
     header='<p>'+''.join('[[lang code="'+code+'"]][[/lang]]' for code in settings['languages'])+'<br></p>'
-    return header+'\n'+text
+    return layout_input_size(header+'\n'+text,m['inputs'])
 
 
 def strip_language_header(text):

@@ -84,4 +84,18 @@ class CompactTests(unittest.TestCase):
             with self.subTest(name=name),self.assertRaisesRegex(ValueError,'variable'):
                 server.edited(server.default_xml(),f)
 
+    def test_variable_matrix_layout_adds_sizing_script_once(self):
+        f=self.fields();m=json.loads(f['template'])
+        m['inputs'][0]['type']='varmatrix';f['template']=json.dumps(m)
+        q=server.parse(server.edited(server.default_xml(),f))[1]
+        html=q.findtext('questiontext/text')
+        self.assertTrue(html.endswith('</script>'))
+        self.assertIn('textarea.varmatrixinput',html)
+        self.assertIn("minHeight = '120px'",html)
+        self.assertEqual(layout_text(html,m),html)
+        reopened=compact_fields(server.xml_fields(server.edited(server.default_xml(),f)))
+        self.assertNotIn('<script>',reopened['questiontext'])
+        m['inputs'][0]['type']='matrix'
+        self.assertNotIn('<script>',layout_text(html,m))
+
 if __name__=='__main__':unittest.main()

@@ -36,8 +36,8 @@ def validate_base(payload,mcq=False):
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:checked=list(pool.map(probe,ids))
     return {'ok':True,'baseUrl':base,'checked':checked}
 
-def evaluate_via_mcq(base,variables,names):
-    payload={'variables':variables,'variableNames':names,'expressions':[],'managedLibraries':True}
+def evaluate_via_mcq(base,variables,names,expressions=None):
+    payload={'variables':variables,'variableNames':names,'expressions':expressions or [],'managedLibraries':True}
     request=Request(base.rstrip('/')+'/api/maxima/evaluate',data=json.dumps(payload).encode(),headers={'Origin':base.rstrip('/'),'Content-Type':'application/json'})
     try:
         with build_opener(ProxyHandler({}),NoRedirect()).open(request,timeout=60) as response:raw=response.read(4*LIMIT+1)

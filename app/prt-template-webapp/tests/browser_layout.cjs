@@ -3,6 +3,10 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
 assert.equal(await page.getByRole('heading',{name:'STACK問題作成（定型PRT）',exact:true}).count(),1);assert.equal(await page.locator('#stackName').inputValue(),'BasisDimNullSpace');
 const boxes=await page.locator('#stackName,#modePanel').evaluateAll(es=>es.map(e=>e.getBoundingClientRect().top));assert(Math.abs(boxes[0]-boxes[1])<12);assert(await page.locator('#templatePanel').getByRole('heading',{name:'解答変数',exact:true}).count());
 assert.equal(await page.locator('#stackForm > :last-child').getAttribute('id'),'languagePanel');
+const variableTitle=await page.locator('#stackVariablesLabel').boundingBox();
+const evaluateButton=await page.locator('#evaluateVariables').boundingBox();
+assert(evaluateButton.x>=variableTitle.x+variableTitle.width && evaluateButton.x-variableTitle.x-variableTitle.width<24);
+
 assert((await page.locator('.input-row').first().getByRole('textbox',{name:'正解例',exact:true}).boundingBox()).width<=132);
 const validation=page.getByRole('textbox',{name:'Validation のフィードバック',exact:true});
 assert(await validation.isVisible());

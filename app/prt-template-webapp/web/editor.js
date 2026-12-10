@@ -6,7 +6,7 @@
  const BASE='https://yositomi-opu.github.io/stack_questions/';
  const functionNames={validationCode:'%_validate',checkCode:'%_chkfunc'};
  let model,original=null,revision='',creating=false,ready=false,translating=false;
- let functionBodies={},evaluation=null,evaluating=false,loadId=0;
+ let functionBodies={},loadId=0;
  const el=(tag,text,parent)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(parent)parent.append(e);return e;};
  const button=(parent,text,fn)=>{const b=el('button',text,parent);b.type='button';b.onclick=fn;return b;};
  function help(parent,ja,en){const box=el('span',null,parent);box.className='help-anchor';const b=button(box,'?',()=>{});b.className='help-button';b.setAttribute('aria-label',tr('ヘルプ','Help'));const tip=el('span',tr(ja,en),box);tip.className='help-tooltip';tip.setAttribute('role','tooltip');b.setAttribute('aria-describedby',tip.id='help-'+(++help.id));const place=()=>{const r=b.getBoundingClientRect(),w=Math.min(440,innerWidth-32);tip.style.width=w+'px';tip.style.left=Math.max(16,Math.min(r.left,innerWidth-w-16))+'px';tip.style.top=Math.max(12,Math.min(r.bottom+7,innerHeight-tip.offsetHeight-12))+'px';};box.onmouseenter=place;b.onfocus=place;return box;}help.id=0;
@@ -50,57 +50,19 @@
    catch(e){message(e.message);}
   }
   if(id!==loadId)return;
-  functionBodies=functions||{};evaluation=null;evaluating=false;
+  functionBodies=functions||{};
   model=!window.generalEditor&&f.template?JSON.parse(f.template):null;creating=false;revision=d.revision;
   $('stackName').value=f.name||'';$('stackVariables').value=f.questionvariables||'';$('stackText').value=f.questiontext||'';$('stackFeedback').value=f.generalfeedback||'';
-  $('stackEditor').hidden=false;ready=true;render();original=fields();updateDirty();$('stackStatus').textContent='';
+  $('stackEditor').hidden=false;ready=true;variableEvaluation.reset();render();original=fields();updateDirty();$('stackStatus').textContent='';
  }
  function evaluationSource(){
   return JSON.stringify([questionVariables(),model?.settings?.libraryIncludes]);
  }
- function updateEvaluationStatus(){
-  if(!$('evaluationStatus'))return;
-  const stale=evaluation&&evaluation.source!==evaluationSource();
-  $('evaluationStatus').textContent=evaluating?tr('Maximaで評価中…','Evaluating with Maxima…'):
-   stale?tr('変更あり・再評価してください','Changed. Evaluate again.'):
-   evaluation?(evaluation.result.ok?tr('評価完了','Evaluation complete'):tr('評価エラー','Evaluation error')):'';
- }
- function renderEvaluation(){
-  const box=$('definitionButtons');
-  box.replaceChildren();
-  if(model?.layout!=='compact'){
-   if($('evaluationResults'))$('evaluationResults').hidden=true;
-   updateEvaluationStatus();return;
-  }
-  const evaluate=button(box,tr('問題変数を評価','Evaluate question variables'),async()=>{
-   const id=loadId,source=evaluationSource();
-   evaluating=true;renderEvaluation();
-   let result;
-   try{result=await(await request('/api/variables/evaluate',{fields:fields(),revision})).json();}
-   catch(error){result={ok:false,error:error.message};}
-   if(id!==loadId)return;
-   evaluation={source,result};evaluating=false;renderEvaluation();$('evaluationResults').open=true;
-  });
-  evaluate.id='evaluateVariables';evaluate.disabled=evaluating;
-  updateEvaluationStatus();
-  const summary=$('evaluationResults').querySelector('summary');summary.textContent=tr('評価結果','Evaluation results');
-  const details=$('evaluationResults');
-  details.hidden=!evaluation;
-  if(!evaluation){details.open=false;return;}
-  const result=evaluation.result;
-  const output=$('evaluationOutput');output.replaceChildren();
-  if(result.error)el('p',result.error,output);
-  if(result.variables?.length){
-   const table=el('table',null,output),header=table.createTHead().insertRow(),body=table.createTBody();
-   for(const label of [tr('変数','Variable'),tr('種類','Type'),tr('長さ','Length'),tr('値','Value')])el('th',label,header);
-   for(const item of result.variables){
-    const row=body.insertRow();
-    for(const value of [item.name,item.type,item.length,item.ok===false?item.error:item.value])el('td',String(value??''),row);
-   }
-  }
-  if(result.diagnostics)el('pre',result.diagnostics,output);
-  if(result.ok&&!result.variables?.length)el('p',tr('表示する変数がありません。','No variables to display.'),output);
- }
+ const variableEvaluation=createVariableEvaluation({
+  button:$('evaluateVariables'),status:$('evaluationStatus'),details:$('evaluationResults'),
+  output:$('evaluationOutput'),source:evaluationSource,tr,
+  request:async()=>(await request('/api/variables/evaluate',{fields:fields(),revision})).json(),
+ });
  function renderLibraries(){const box=$('libraryPanel');box.replaceChildren();box.hidden=!model||model.layout!=='compact';if(box.hidden)return;const settings=model.settings;
   heading(box,tr('ライブラリー','Libraries'),'選択したライブラリーはXML出力時に読み込みます。multilang_libraryは必須です。一括版と分割版は重複しません。','Includes are generated on XML export. multilang_library is required. The bundle and split modules are mutually exclusive.');
   const url=field(box,tr('ライブラリーURLベース','Library URL base'),settings.libraryBase||BASE,v=>{settings.libraryBase=v;try{const url=new URL(v);if(!['http:','https:'].includes(url.protocol))return;for(const key of Object.keys(settings.libraryIncludes))settings.libraryIncludes[key]=new URL(key+'.mac',v).href;}catch{}});url.type='url';url.className='library-url';
@@ -308,7 +270,7 @@ const modeLine=el('div',null,modeBox);modeLine.className='inline-options';el('st
 
  }
  function renumber(){model.checks.forEach((r,i)=>{r.sans='chkL['+(i+2)+']';});}
- function render(){labels();renderLibraries();renderLanguages();renderQuestion();renderTemplate();$('layoutHelp').replaceChildren();help($('layoutHelp'),'[[ans1]] と書くだけで入力欄とvalidationをXML出力時に生成します。入力直後にTabキーを押すと [[input:ans1]][[validation:ans1]] に補完できます。{@qtext@}は上の問題文です。','Write [[ans1]] to generate input and validation tags on export. Place the cursor immediately after [[ans1]] and press the Tab key to complete [[input:ans1]][[validation:ans1]]. {@qtext@} references the question text above.');renderEvaluation();}
+ function render(){labels();renderLibraries();renderLanguages();renderQuestion();renderTemplate();$('layoutHelp').replaceChildren();help($('layoutHelp'),'[[ans1]] と書くだけで入力欄とvalidationをXML出力時に生成します。入力直後にTabキーを押すと [[input:ans1]][[validation:ans1]] に補完できます。{@qtext@}は上の問題文です。','Write [[ans1]] to generate input and validation tags on export. Place the cursor immediately after [[ans1]] and press the Tab key to complete [[input:ans1]][[validation:ans1]]. {@qtext@} references the question text above.');variableEvaluation.render();}
 
  const create=el('button',null,document.querySelector('header nav'));create.type='button';create.id='newStack';document.querySelector('header nav').insertBefore(create,$('fileMenus'));create.disabled=true;create.textContent=tr('新規サンプル','New sample');create.onclick=async()=>{if(changed()&&!confirm(tr('現在の編集を置き換えますか？','Replace current edits?')))return;try{const response=await fetch('/sample.csv');if(!response.ok)throw Error('Sample load failed');state=await(await request('/api/open',await response.arrayBuffer(),true)).json();window.stackDetail=state;await load(state);if(window.PRT_FILES)window.PRT_FILES.clearHandles();message('');}catch(e){$('stackStatus').textContent=e.message;}};
 
@@ -318,6 +280,6 @@ const modeLine=el('div',null,modeBox);modeLine.className='inline-options';el('st
  $('language').addEventListener('change',()=>{if(ready)render();});window.addEventListener('beforeunload',e=>{if(changed()){e.preventDefault();e.returnValue='';}});
  window.PRT_EDITOR={fields,isOpen,markSaved,load,requireName,updateDirty};
  $('stackName').addEventListener('input',()=> $('stackName').setCustomValidity(''));
- $('stackForm').addEventListener('input',()=>queueMicrotask(()=>{updateDirty();updateEvaluationStatus();}));$('stackForm').addEventListener('change',()=>queueMicrotask(()=>{updateDirty();updateEvaluationStatus();}));$('stackForm').addEventListener('click',()=>queueMicrotask(()=>{updateDirty();updateEvaluationStatus();}));
+ $('stackForm').addEventListener('input',()=>queueMicrotask(()=>{updateDirty();variableEvaluation.update();}));$('stackForm').addEventListener('change',()=>queueMicrotask(()=>{updateDirty();variableEvaluation.update();}));$('stackForm').addEventListener('click',()=>queueMicrotask(()=>{updateDirty();variableEvaluation.update();}));
  window.MCQ_PRACTICE={languages:()=>model?.settings?.languages||['ja','en'],language:()=>model?.settings?.baseLanguage||lang,snapshot:()=>({fields:fields(),revision,lang:model?.settings?.baseLanguage||lang}),request:async(route,payload)=>(await request('/api/stack/'+route,payload)).json()};
 })();

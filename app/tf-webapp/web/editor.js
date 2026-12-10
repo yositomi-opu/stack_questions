@@ -60,7 +60,7 @@ async function load(next){handles={};manualTranslationRequest=null;state=next;mo
  const signature=translationSourceSignature();
  translationBaselines=new Map(Object.keys(model.prompt).filter(code=>code!==model.baseLanguage &&
   Object.values(translationSource(code)).some(entry=>entry.true.trim())).map(code=>[code,signature]));
- $('name').value=next.editFields.name||'';$('variables').value=next.editFields.questionvariables||'';$('generalfeedback').value=next.editFields.generalfeedback||'';evaluation=null;evaluationSignature='';saved();render();status((next.report||[]).join('\n'));}
+ $('name').value=next.editFields.name||'';$('variables').value=next.editFields.questionvariables||'';$('generalfeedback').value=next.editFields.generalfeedback||'';evaluation=null;evaluationSignature=variableSignature();saved();render();status((next.report||[]).join('\n'));}
 function download(blob,name){const a=node('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
 async function apply(){nameRequired();const data=fields(),signature=JSON.stringify(data);state=await(await request('/api/action',{revision:state.revision,fields:data})).json();if(JSON.stringify(fields())!==signature){status(tr('保存中の追加編集が残っています。再度保存してください。','Further edits remain; save again.'));return;}saved();if(state.callbackOrigin&&window.opener)window.opener.postMessage({type:'qbank-editor-saved',token:state.token},state.callbackOrigin);status(tr('保存しました。','Saved.'));if(state.callbackOrigin)window.close();}
 $('saveClose').onclick=()=>apply().catch(e=>status(e.message));
@@ -386,7 +386,16 @@ $('translateAI').onclick=async()=>{const b=$('translateAI');b.disabled=true;try{
 const settings=window.AuthoringSettings;
 let evaluation=null,evaluationSignature='',evaluating=false;
 function variableSignature(){return JSON.stringify({variables:$('variables').value,includes:model.includes,truth:model.truth,noIdea:model['%_noidea']});}
-function updateEvaluationStatus(){if(!$('evaluationStatus'))return;$('evaluationStatus').textContent=evaluating?tr('評価中…','Evaluating…'):!evaluation?tr('未評価','Not evaluated'):evaluationSignature!==variableSignature()?tr('変更あり・再評価してください','Changed; evaluate again'):evaluation.ok?tr('評価済み','Evaluated'):tr('評価エラー','Evaluation error');}
+function updateEvaluationStatus(){
+ const status=$('evaluationStatus');
+ if(!status)return;
+ const stale=evaluationSignature!==variableSignature();
+ status.dataset.state=evaluating?'loading':stale?'stale':evaluation?(evaluation.ok?'ready':'error'):'idle';
+ status.textContent=evaluating?tr('評価中…','Evaluating…'):
+  stale?(evaluation?tr('入力が変更されました。もう一度評価してください。','Inputs changed. Evaluate again.'):
+   tr('入力が変更されました。問題変数を評価してください。','Inputs changed. Evaluate the variables.')):
+  !evaluation?tr('未評価','Not evaluated'):evaluation.ok?tr('評価済み','Evaluated'):tr('評価エラー','Evaluation error');
+}
 function renderLibraries(){
  const base=settings.infer(model.includes);$('libraryBaseUrl').value=base;$('libraryIncludes').replaceChildren();
  for(const [id,ja,en,helpJa,helpEn] of settings.catalog){const label=node('label'),check=node('input');check.type='checkbox';check.dataset.library=id;check.checked=model.includes.some(u=>settings.id(u)===id);label.title=tr(helpJa,helpEn)+' ('+id+'.mac)';label.append(check,node('span',tr(ja,en)));check.onchange=()=>{current();const remove=new Set([id]);if(check.checked){for(const row of settings.catalog)if(row[0]!==id&&(id==='ky_linear_algebra'||row[0]==='ky_linear_algebra'))remove.add(row[0]);}model.includes=model.includes.filter(u=>!remove.has(settings.id(u)));if(check.checked)model.includes.push(base+id+'.mac');mark();renderLibraries();};$('libraryIncludes').append(label);}

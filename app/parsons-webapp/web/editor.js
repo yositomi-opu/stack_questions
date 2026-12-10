@@ -32,7 +32,13 @@ function renderTrial(){
  for(const step of model.steps)if(!trial.includes(step.id))button($('tryChoices'),step.id,()=>{trial.push(step.id);renderTrial();});
  for(const [i,id] of trial.entries()){const li=node('li',model.steps.find(s=>s.id===id)?.messages[textLang]||id);li.draggable=true;li.ondragstart=e=>e.dataTransfer.setData('text/plain',String(i));li.ondragover=e=>e.preventDefault();li.ondrop=e=>{e.preventDefault();const j=Number(e.dataTransfer.getData('text/plain'));if(Number.isInteger(j)&&j>=0&&j<trial.length){const [item]=trial.splice(j,1);trial.splice(i,0,item);renderTrial();}};for(const [label,delta] of [['↑',-1],['↓',1]])button(li,label,()=>{const j=i+delta;if(j>=0&&j<trial.length){[trial[i],trial[j]]=[trial[j],trial[i]];renderTrial();}});button(li,'×',()=>{trial.splice(i,1);renderTrial();});$('tryOrder').append(li);}
 }
-async function load(next){preparedTranslation=null;state=next;model=JSON.parse(next.editFields.template||'null');textLang=model?.baseLanguage;$('name').value=next.editFields.name||'';$('variables').value=next.editFields.questionvariables||'';$('generalfeedback').value=next.editFields.generalfeedback||'';dirty=false;trial=[];render();status((next.report||[]).join('\n'));}
+const variableEvaluation=createVariableEvaluation({
+ button:$('evaluateVariables'),status:$('evaluationStatus'),details:$('evaluationResults'),
+ output:$('evaluationOutput'),source:()=>$('variables').value,tr,
+ request:async()=>(await request('/api/variables/evaluate',{revision:state.revision,fields:fields()})).json(),
+});
+$('variables').addEventListener('input',variableEvaluation.update);
+async function load(next){preparedTranslation=null;state=next;model=JSON.parse(next.editFields.template||'null');textLang=model?.baseLanguage;$('name').value=next.editFields.name||'';$('variables').value=next.editFields.questionvariables||'';$('generalfeedback').value=next.editFields.generalfeedback||'';dirty=false;trial=[];variableEvaluation.reset();render();status((next.report||[]).join('\n'));}
 async function apply(){nameRequired();const response=await request('/api/action',{revision:state.revision,fields:fields()});state=await response.json();dirty=false;if(state.callbackOrigin&&window.opener)window.opener.postMessage({type:'qbank-editor-saved',token:state.token},state.callbackOrigin);status(tr('保存しました。','Saved.'));if(state.callbackOrigin)window.close();}
 async function save(format,overwrite=false,view=false,localOnly=false){if(!view)nameRequired();const data=fields();const response=await request('/api/export',{revision:state.revision,format,fields:data});const blob=await response.blob();if(view){const d=node('dialog'),pre=node('pre',await blob.text());d.append(pre);button(d,tr('閉じる','Close'),()=>d.remove());document.body.append(d);d.showModal();return;}if(!localOnly&&format==='xml'&&state.callbackOrigin){await apply();return;}const title=data.name.replace(/[\\/:*?"<>|\x00-\x1f]/g,'_');const filename=(format==='xml'?'012.':'')+title+(format==='xml'?'-parsons':'')+'.'+format;if(window.showSaveFilePicker){let h=overwrite?handles[format]:null;if(!h)h=await showSaveFilePicker({suggestedName:filename});const w=await h.createWritable();await w.write(blob);await w.close();handles[format]=h;}else{if(overwrite)throw Error('Overwrite is unavailable in this browser');download(blob,filename);}dirty=false;status(tr('保存しました。','Saved.'));}
 function download(blob,name){const a=node('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
@@ -64,7 +70,7 @@ $('previewButton').onclick=()=>{
  document.body.append(dialog);dialog.showModal();close.focus();
 };
 $('saveClose').onclick=()=>apply().catch(e=>status(e.message));
-$('uiLanguage').onchange=()=>{ui=$('uiLanguage').value;labels();};$('textLanguage').onchange=()=>{current();textLang=$('textLanguage').value;render();};$('baseLanguage').onchange=()=>{current();model.baseLanguage=$('baseLanguage').value;mark();};
+$('uiLanguage').onchange=()=>{ui=$('uiLanguage').value;labels();variableEvaluation.render();};$('textLanguage').onchange=()=>{current();textLang=$('textLanguage').value;render();};$('baseLanguage').onchange=()=>{current();model.baseLanguage=$('baseLanguage').value;mark();};
 for(const id of ['name','variables','question','answer','constraints','generalfeedback','feedbackTrue','feedbackFalse'])$(id).addEventListener('input',mark);
 $('grading').onchange=()=>{current();mark();render();};
 $('addStep').onclick=()=>{current();let i=1;while(model.steps.some(s=>s.id==='s'+i))i++;model.steps.push({id:'s'+i,messages:Object.fromEntries(model.languages.map(c=>[c,'']))});mark();render();};

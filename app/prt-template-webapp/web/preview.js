@@ -150,7 +150,7 @@
       div.matrixroundbrackets{border-left:2px solid;border-right:2px solid;border-radius:1em}
       div.matrixbarbrackets{border-left:2px solid;border-right:2px solid}
       div.matrixsquarebrackets{border-left:2px solid;border-right:2px solid;background:linear-gradient(currentColor,currentColor) top left/8px 2px no-repeat,linear-gradient(currentColor,currentColor) top right/8px 2px no-repeat,linear-gradient(currentColor,currentColor) bottom left/8px 2px no-repeat,linear-gradient(currentColor,currentColor) bottom right/8px 2px no-repeat}
-      textarea.varmatrixinput{display:inline-block;vertical-align:middle;white-space:pre;min-width:3rem;min-height:3rem;resize:both;direction:ltr;unicode-bidi:plaintext}
+      textarea.varmatrixinput{display:inline-block;vertical-align:middle;white-space:pre;min-width:3rem;min-height:120px;font-family:"MigMix 1M",monospace;resize:both;direction:ltr;unicode-bidi:plaintext}
       </style></head><body><main id="preview-question"></main><section id="preview-feedback"></section></body></html>`;
     await ready;
     const doc = frame.contentDocument;

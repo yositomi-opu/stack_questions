@@ -22,7 +22,7 @@ from authoring import apply_template, read_template
 from preview import Preview, NoRedirect
 from prt_nodes import (import_pattern, base_variables, compact_fields, compact_source,
                        defined, statements, clean_prefix, editor_function_fields, feedback_program,
-                       validate_settings, question_text_variables, MAX_TEXT_VARIABLES)
+                       validate_settings, question_text_variables, MAX_TEXT_VARIABLES, layout_input_size)
 import csv_codec
 import importlib.util
 _settings_spec=importlib.util.spec_from_file_location('tf_authoring_settings',Path(__file__).resolve().parents[1]/'mcq-webapp/authoring_settings.py')
@@ -170,7 +170,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(out.getvalue(),mime='application/zip',filename='stack-project.zip')
             if self.path=='/sample.csv':return self.reply((WEB.parent/'samples/BasisDimNullSpace.csv').read_bytes(),mime='text/csv; charset=utf-8')
             name='index.html' if self.path.split('?')[0]=='/' else self.path.lstrip('/').split('?')[0]
-            assets={'authoring-header.js','index.html','authoring-settings.js','host.js','editor.js','files.js','preview.js','style.css','skills.js','skills.json','vendor/mathjax-tex-svg-3.2.2.js','vendor/mathjax-boldsymbol-3.2.2.js','vendor/mathjax-color-3.2.2.js'}
+            assets={'authoring-header.js','index.html','authoring-settings.js','host.js','editor.js','evaluation.js','evaluation.css','files.js','preview.js','style.css','skills.js','skills.json','vendor/mathjax-tex-svg-3.2.2.js','vendor/mathjax-boldsymbol-3.2.2.js','vendor/mathjax-color-3.2.2.js'}
             if name not in assets:return self.reply({'error':'Not found'},404)
             mime='text/html; charset=utf-8' if name.endswith('.html') else ('application/json; charset=utf-8' if name.endswith('.json') else ('text/css' if name.endswith('.css') else 'text/javascript'))
             if name=='authoring-header.js':return self.reply((WEB.parents[1]/'mcq-webapp'/name).read_bytes(),mime=mime)
@@ -210,7 +210,7 @@ class Handler(BaseHTTPRequestHandler):
                 # Use native Maxima randomness so evaluation also works without STACK's rand.
                 variables = '\n'.join([*includes, *flag_definitions(model, random_expression='random(2)+1'), code])
                 return self.reply(authoring_settings.evaluate_via_mcq(self.server.preview.base,variables,flags+names))
-            if self.path=='/api/variables/evaluate' and not (self.server.general or self.server.parsons or self.server.truefalse):
+            if self.path=='/api/variables/evaluate':
                 d=json.loads(raw)
                 with self.server.lock:
                     session=self.session()
@@ -218,7 +218,8 @@ class Handler(BaseHTTPRequestHandler):
                 fields=d['fields'];validate_fields(fields)
                 model=json.loads(fields.get('template','{}'))
                 code=fields.get('questionvariables','')
-                if model.get('layout')=='compact':
+                fixed_prt=not (self.server.general or self.server.parsons) and model.get('layout')=='compact'
+                if fixed_prt:
                     validate_settings(model)
                     prefix,code=compact_source(code,model['settings'])
                     if prefix:code=prefix+'\n'+code
@@ -227,7 +228,25 @@ class Handler(BaseHTTPRequestHandler):
                     if (name:=defined(statement)) and re.fullmatch(r'[%A-Za-z_][%A-Za-z0-9_]*',name)
                     and not re.match(r'\s*\(', clean_prefix(statement)[len(name):])
                 ))
-                return self.reply(authoring_settings.evaluate_via_mcq(self.server.preview.base,code,names))
+                if not fixed_prt:
+                    return self.reply(authoring_settings.evaluate_via_mcq(self.server.preview.base,code,names))
+                names_to_check=('%_validate','%_chkfunc')
+                probes=[
+                    {'id':name,'expression':f"member('{name},map('op,sublist(functions,lambda([f],length(args(f))=1))))"}
+                    for name in names_to_check
+                ]
+                result=authoring_settings.evaluate_via_mcq(self.server.preview.base,code,names,probes)
+                observed={item['id']:item for item in result.pop('expressions',[])}
+                result['functions']=[]
+                for name in names_to_check:
+                    probe=observed.get(name,{})
+                    value=probe.get('value')
+                    status='unchecked'
+                    if result.get('ok') and probe.get('ok') and value in ('true','false'):
+                        status='defined' if value=='true' else 'missing'
+                    result['functions'].append({'name':name,'status':status})
+                result['ok']=bool(result.get('ok') and all(f['status']=='defined' for f in result['functions']))
+                return self.reply(result)
             with self.server.lock:
                 if self.path=='/api/session':
                     d=json.loads(raw);callback=d.get('callback')
@@ -318,10 +337,12 @@ class Handler(BaseHTTPRequestHandler):
                         returned=fields
                         if self.is_fixed_prt(fields):
                             model=json.loads(fields['template'])
-                            if model.get('layout')=='compact' and model['settings'].get('questionTextVariables'):
-                                code=base_variables(fields.get('questionvariables',''),keep_functions=True)
-                                extra=question_text_variables(code,model['settings'])
-                                returned=dict(fields,questionvariables=code.rstrip()+'\\n'+extra)
+                            if model.get('layout')=='compact':
+                                returned=dict(fields,questiontext=layout_input_size(fields.get('questiontext',''),model['inputs']))
+                                if model['settings'].get('questionTextVariables'):
+                                    code=base_variables(fields.get('questionvariables',''),keep_functions=True)
+                                    extra=question_text_variables(code,model['settings'])
+                                    returned['questionvariables']=code.rstrip()+'\\n'+extra
                         callbackbody=json.dumps({'token':s['token'],'xml':definition.decode('utf-8')} if self.server.truefalse else {'token':s['token'],'fields':returned}).encode()
                         origin=s['callbackOrigin']
                         req=Request(s['callback'],data=callbackbody,headers={'Origin':origin,'X-Qbank-Request':'1','Content-Type':'application/json'})

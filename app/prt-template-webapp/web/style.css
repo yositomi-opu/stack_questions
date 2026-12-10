@@ -9,8 +9,10 @@
 
 #dirtyMark{display:inline-block;flex:0 0 1ch;width:1ch;color:var(--primary);font-weight:bold}.name-field{gap:8px}#notice.toast{position:fixed;right:24px;top:75px;z-index:30;padding:10px 16px;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 3px 12px #0002}
 
-.function-field{align-items:start}.function-field .field{flex:1;min-width:0;margin:0}.function-field .field>span{font-family:ui-monospace,monospace}#evaluationStatus:empty{display:none}#evaluationOutput{overflow:auto}#evaluationOutput table{width:100%;border-collapse:collapse;margin-top:8px}#evaluationOutput th,#evaluationOutput td{text-align:left;padding:6px;border-bottom:1px solid var(--line)}#evaluationOutput td:last-child{white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,monospace}
+.function-field{align-items:start}.function-field .field{flex:1;min-width:0;margin:0}.function-field .field>span{font-family:ui-monospace,monospace}
 
 .function-description{margin:4px 0 8px;max-width:78ch}.function-field + .function-description{margin-top:16px}
 
 .question-text-variable{margin-top:12px;padding-top:8px;border-top:1px solid var(--line)}.question-text-variable .inline-options{gap:8px;margin-bottom:6px}.question-text-variable .inline-options .field{align-items:center}.question-text-variable input{width:14ch}
+
+#variablesHeading > #definitionButtons{margin-left:0}
