@@ -98,4 +98,30 @@ class CompactTests(unittest.TestCase):
         m['inputs'][0]['type']='matrix'
         self.assertNotIn('<script>',layout_text(html,m))
 
+    def test_stack_detects_selected_languages_in_question_and_feedback(self):
+        f=self.fields();m=json.loads(f['template'])
+        m['validation']['feedback']="[[lang code='ja']]書式エラー[[/lang]]"
+        m['correct']['feedback']='Correct'
+        f['template']=json.dumps(m);f['generalfeedback']='General'
+        f['questiontext']="<p>[[lang code='ja']]本文[[/lang]]</p>"+f['questiontext']
+        q=server.parse(server.edited(server.default_xml(),f))[1]
+        validation,correct,checkpoint=q.findall('prt/node')[:3]
+        texts=[
+            q.findtext('questiontext/text'),q.findtext('generalfeedback/text'),
+            validation.findtext('truefeedback/text'),correct.findtext('truefeedback/text'),
+            checkpoint.findtext('truefeedback/text'),checkpoint.findtext('falsefeedback/text'),
+        ]
+        for text in texts:
+            with self.subTest(text=text):
+                self.assertEqual(text.count('code="en"'),1)
+                self.assertEqual(text.count('code="ja"')+text.count("code='ja'"),1)
+        self.assertIn("[[lang code='ja']]書式エラー[[/lang]]",texts[2])
+        self.assertIn('{@%_fmsg1T@}',texts[4])
+        self.assertEqual(validation.findtext('falsefeedback/text',''),'')
+        self.assertEqual(correct.findtext('falsefeedback/text',''),'')
+        reopened=compact_fields(server.xml_fields(server.edited(server.default_xml(),f)))
+        self.assertEqual(reopened['generalfeedback'],'General')
+        self.assertIn("[[lang code='ja']]本文[[/lang]]",reopened['questiontext'])
+        self.assertEqual(layout_text(texts[0],m),texts[0])
+
 if __name__=='__main__':unittest.main()

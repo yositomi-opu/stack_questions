@@ -195,6 +195,26 @@ def validate(m):
         if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*',row['answertest']):raise ValueError('Invalid answer test name')
     return m
 
+LANGUAGE_OPEN = re.compile(r'\[\[lang\s+code=(["\'])([\w-]+)\1\]\]')
+EMPTY_LANGUAGE_BLOCK = re.compile(LANGUAGE_OPEN.pattern + r'\s*\[\[/lang\]\]')
+LANGUAGE_PREFIX = r'(?:' + EMPTY_LANGUAGE_BLOCK.pattern + r'\s*)+'
+LANGUAGE_HEADER_PARAGRAPH = re.compile(r'^\s*<p>\s*' + LANGUAGE_PREFIX + r'(?:<br\s*/?>\s*)?</p>\s*')
+LANGUAGE_HEADER_BARE = re.compile(r'^\s*' + LANGUAGE_PREFIX)
+
+
+def language_declarations(text, languages):
+    present = {match[2] for match in LANGUAGE_OPEN.finditer(text)}
+    return ''.join(f'[[lang code="{code}"]][[/lang]]' for code in languages if code not in present)
+
+
+def declare_feedback_languages(text, languages):
+    body = EMPTY_LANGUAGE_BLOCK.sub('', text)
+    if not re.sub(r'\[\[feedback:[\w-]+\]\]', '', body).strip():
+        return body
+    declarations = language_declarations(body, languages)
+    return declarations + body
+
+
 def compile_nodes(m):
     validate(m);root=E.Element('sections')
     def put(p,k,v):E.SubElement(p,k).text=str(v)
@@ -215,8 +235,14 @@ def compile_nodes(m):
         x=E.SubElement(p,'node');nxt=i+1 if i<n+1 else -1
         config=dict(name=i,description=row.get('description','Validation' if i==0 else 'Correctness' if i==1 else row['id']),answertest=row['answertest'],sans=row['sans'],tans=row['tans'],testoptions=row['testoptions'],quiet='1',truescoremode='=' if i<2 else '+',truescore='1' if i==1 else '0',truepenalty='',truenextnode=nxt if i>=2 and m['mode']=='chain' else -1,trueanswernote=f'prt1-{i}-T',falsescoremode='=' if i<2 else '+',falsescore='sc' if i==1 else '0',falsepenalty='',falsenextnode=nxt,falseanswernote=f'prt1-{i}-F')
         for k,v in config.items():put(x,k,v)
-        rich(x,'truefeedback',row.get('feedback','') if i<2 else '{@%_fmsg'+str(i-1)+'T@}')
-        rich(x,'falsefeedback','' if i<2 else '{@%_fmsg'+str(i-1)+'F@}')
+        true_feedback=row.get('feedback','') if i<2 else '{@%_fmsg'+str(i-1)+'T@}'
+        false_feedback='' if i<2 else '{@%_fmsg'+str(i-1)+'F@}'
+        if m.get('layout')=='compact':
+            languages=m['settings']['languages']
+            true_feedback=declare_feedback_languages(true_feedback,languages)
+            false_feedback=declare_feedback_languages(false_feedback,languages)
+        rich(x,'truefeedback',true_feedback)
+        rich(x,'falsefeedback',false_feedback)
     root.append(E.Comment('qbank-template:'+json.dumps(m,ensure_ascii=True).replace('--','\\u002d\\u002d')))
     return root
 
@@ -319,6 +345,8 @@ def compact_fields(fields):
     if 'template' not in fields:return fields
     m=json.loads(fields['template'])
     if m.get('version')!=2 or not fixed_pattern(m):return fields
+    if 'generalfeedback' in fields:
+        fields['generalfeedback']=EMPTY_LANGUAGE_BLOCK.sub('',fields['generalfeedback'])
     if m.get('layout')=='compact':
         settings=m['settings'];known=dict(settings['libraryIncludes']);known.setdefault('multilang_library',DEFAULT_INCLUDE+'multilang_library.mac')
         base=base_variables(fields.get('questionvariables',''),keep_functions=True)
@@ -462,9 +490,12 @@ def layout_text(text,m):
     text=re.sub(r'\[\[(ans[A-Za-z0-9_]+)\]\]',expand,text)
     # Strip only a previous empty language header, never real language content.
     text=strip_language_header(text)
-    header='<p>'+''.join('[[lang code="'+code+'"]][[/lang]]' for code in settings['languages'])+'<br></p>'
-    return layout_input_size(header+'\n'+text,m['inputs'])
+    declarations=language_declarations(text,settings['languages'])
+    header='<p>'+declarations+'<br></p>\n' if declarations else ''
+    return layout_input_size(header+text,m['inputs'])
 
 
 def strip_language_header(text):
-    return re.sub(r'^\s*(?:<p>\s*)?(?:\[\[lang code="[\w-]+"\]\]\s*\[\[/lang\]\]\s*)+(?:<br\s*/?>\s*</p>)?\s*','',text,count=1)
+    # Only consume the HTML wrapper when it belongs to a declaration-only paragraph.
+    text,removed=LANGUAGE_HEADER_PARAGRAPH.subn('',text,count=1)
+    return text if removed else LANGUAGE_HEADER_BARE.sub('',text,count=1)

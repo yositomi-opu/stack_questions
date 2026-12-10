@@ -171,10 +171,15 @@ def apply_template(element, text, backup=False):
             node = child
         node.text = generated_variables(node.text or '', model)
     if model.get('layout') == 'compact':
-        from prt_nodes import layout_text
+        from prt_nodes import declare_feedback_languages, layout_text
         path = 'plugin_qtype_stack_question/stackoptions/questiontext' if backup else 'questiontext/text'
         target = element.find(path)
         if target is not None:target.text = layout_text(target.text or '', model)
+        languages = model['settings']['languages']
+        text_node.text = declare_feedback_languages(text_node.text or '', languages)
+        general = (element.find('generalfeedback') if backup else element.find('generalfeedback/text'))
+        if general is not None:
+            general.text = declare_feedback_languages(general.text or '', languages)
     if model.get('mode') == 'parsons':
         from parsons import generated_variables, layout
         parent = element.find('plugin_qtype_stack_question/stackoptions') if backup else element
