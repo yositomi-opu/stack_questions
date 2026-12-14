@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <quiz>
-<!-- question: 116663  -->
+<!-- question: 129649  -->
   <question type="stack">
     <name>
       <text>001.MatMapPlaneMapsto-A-rb</text>
     </name>
     <questiontext format="moodle_auto_format">
-      <text><![CDATA[[[lang code='ja']][[/lang]][[lang code='en']][[/lang]][[lang code='fr']][[/lang]][[lang code='de']][[/lang]][[lang code='it']][[/lang]]
+      <text><![CDATA[[[lang code="en"]][[/lang]][[lang code="ja"]][[/lang]][[lang code="fr"]][[/lang]][[lang code="it"]][[/lang]][[lang code="de"]][[/lang]]
 <p>{@qtext@}</p>
 <p>[[input:ans1]] [[validation:ans1]]</p>]]></text>
     </questiontext>
@@ -18,48 +18,293 @@
     <hidden>0</hidden>
     <idnumber></idnumber>
     <stackversion>
-      <text>2026010500</text>
+      <text>2026062900</text>
     </stackversion>
     <questionvariables>
-      <text><![CDATA[/************** You can find latest version in github/yositomi-opu/stack_question ***********/
-stack_include("https://stack.mathedu.jp/sc/ky_linear_algebra.mac");
+      <text><![CDATA[stack_include("https://yositomi-opu.github.io/stack_questions/ky_linear_algebra.mac");
+/************** You can find latest version in github/yositomi-opu/stack_question ***********/
+
 /* The difference of -cb and -rb is only type of ans1(checkbox or radio button) and this setting */
 %__mcq_rb_cb:"rb";
 /*************** some usual fuctions I use. Feel free to customize here **********************/
 powerdisp:true;
 %_rp(L):=random_permutation(L);
-stack_include("https://stack.mathedu.jp/sc/tex_library.mac");
+stack_include("https://yositomi-opu.github.io/stack_questions/tex_library.mac");
 /*********************************** Flags ***********************************/
 /* NOTE: opts=options, copts=correct options, wopts=wrong(incorrect) options */
 
-/* Flags : modification not required if not necessary. See mcq_template_pre.txt for details */
+/* Flags : modification not required if not necessary. See mcq_template_pre_cas.txt for details */
 /* [use feedback?, use subscore?, use noidea opt, use nocorrect opt, is nocorrect opt true?, use qtext_auto?] */
 
-%_MCQ_FLAGS:[true, true, false, false, rand([true, false]), true]; 
+%_MCQ_FLAGS:[true, true, false, false, rand([true, false]), true];
 
 /* NOTE: If the number of correct/incorrect answer patterns exceeds 5/9, increase the number of PRT nodes */
 /*       and adjust the following constants. */
-%__mcq_max_cp:5;
-%__mcq_max_wp:9;
+/* MCQ_TEMPLATE_LIMITS_BEGIN: editor pattern capacities */
+%__mcq_max_cp:15;
+%__mcq_max_wp:15;
+/* MCQ_TEMPLATE_LIMITS_END */
 
 /********************************* DO NOT EDIT HERE **************************************/
-stack_include("https://stack.mathedu.jp/sc/mcq_template_pre.mac");
+stack_include("https://yositomi-opu.github.io/stack_questions/mcq_template_pre_cas.mac");
 /*****************************************************************************************/
+/* MCQ_WEBAPP_EDITOR_V1
+{
+  "schema": "mcq-webapp-editor-v1",
+  "version": 1,
+  "libraryIncludes": {
+    "ky_linear_algebra": "https:\u002f\u002fyositomi-opu.github.io\u002fstack_questions\u002fky_linear_algebra.mac"
+  },
+  "questionId": "MatMapPlaneMapsto-A",
+  "mode": "rb",
+  "baseLanguage": "ja",
+  "activeLanguages": [
+    "en",
+    "ja",
+    "fr",
+    "it",
+    "de"
+  ],
+  "questionLanguageIndependent": false,
+  "questions": {
+    "en": {
+      "type": "cas"
+    },
+    "ja": {
+      "type": "cas"
+    },
+    "fr": {
+      "type": "cas"
+    },
+    "it": {
+      "type": "cas"
+    },
+    "de": {
+      "type": "cas"
+    }
+  },
+  "parameters": "\u002f***** See the Sample.txt file below for how to describe question variables here *********\u002f\n\u002f* c[3], w[3,3] *\u002f",
+  "settings": {
+    "noCorrectOption": false,
+    "noIdeaOption": false,
+    "radioMultiplePrompt": false,
+    "castextTemplate": true,
+    "scoringMethod": "1",
+    "numOptions": "5",
+    "numCorrect": "1",
+    "randomCorrect": false,
+    "correctCounts": "1, 2",
+    "requirePairs": false,
+    "feedbackByTruth": true,
+    "feedbackMode": "true"
+  },
+  "xmlFilename": "",
+  "includeFilename": "MatMapPlaneMapsto-A.txt",
+  "includeSource": null,
+  "options": {
+    "option1C": [
+      {
+        "pattern": "01",
+        "candidate_id": "",
+        "choice_verbatim": true,
+        "feedback_verbatim": false,
+        "choice_language_independent": true,
+        "feedback_language_independent": false,
+        "feedback_by_truth": true,
+        "languages": {
+          "en": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "ja": {
+            "input_type": "cas_list",
+            "feedback_type": "string"
+          },
+          "fr": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "it": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "de": {
+            "input_type": "string",
+            "feedback_type": "string"
+          }
+        }
+      }
+    ],
+    "option1W": [
+      {
+        "pattern": "01",
+        "candidate_id": "",
+        "choice_verbatim": true,
+        "feedback_verbatim": false,
+        "choice_language_independent": true,
+        "feedback_language_independent": false,
+        "feedback_by_truth": true,
+        "languages": {
+          "en": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "ja": {
+            "input_type": "cas_list",
+            "feedback_type": "string"
+          },
+          "fr": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "it": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "de": {
+            "input_type": "string",
+            "feedback_type": "string"
+          }
+        }
+      }
+    ]
+  }
+}
+*/
 
 /******************************** MAIN QUESTION VARIABLES ********************************/
 
-/***** See the Sample.txt file below for how to describe question variables here *********/
-/* c[3], w[3,3] */
+
 %_MCQ_NUM_OPTS:5;
 %_MCQ_NUM_COPTS:1;
-stack_include("https://stack.mathedu.jp/sc/001/MatMapPlaneMapsto-A.txt");
+%__mcq_nocorrectopt:false;
+%__mcq_noidea:false;
+%__mcq_scmethod:1;
+/***** See the Sample.txt file below for how to describe question variables here *********/
+/* c[3], w[3,3] */
+
+/**************** Generated by mcq-webapp ****************/
+/******************** MatMapPlaneMapsto-A (rb) ******************/
+/* 001.MCB include file		                                */
+/* Objective: To learn/check linear trans(R2) "rotation"        */
+/****************************************************************/
+/* c:[1], w:[5]; appropriate: 5/1 */
+if not numberp(%_MCQ_NUM_OPTS) then %_MCQ_NUM_OPTS:5;
+if %_MCQ_NUM_OPTS>8 then %_MCQ_NUM_OPTS:6;
+%_MCQ_NUM_COPTS:1;
+/********************************************************************/
+
+/*** for 000.MCQ-rb.xml ***/
+/* key parameters(e.g. which control the only level of the question) here if required */
+/* The truth values of compound propositions. */
+tex2(m):=sconcat("\\(", tex1(m), "\\)");
+tex2L(L):=block([s:"\\(", k], for k:1 thru length(L) do s:sconcat(s, if stringp(L[k]) then L[k] else tex1(L[k]), " "), s:sconcat(s, "\\)"), return(s));
+%_rp(L):=random_permutation(L);
+
+lmxchar:"(";
+remove_paren2(s):=regex_subst("\\1", "\\\\left\\((\\\\frac\\{(?:[0-9]+|\\\\sqrt\\{[0-9]+\\})\\}\\{(?:[0-9]+|\\\\sqrt\\{[0-9]+\\})\\})\\\\right\\)", s);
+tex2rp(s):=remove_paren2(tex2(s));
+
+/* rotate angle */
+raL:%_rp([1/6, 1/4, 1/3, 2/3, 1/2, 3/4, 5/6])*pi;
+%_ra:raL[1];
+
+matRtheta:matrix([cos(%_ra), -sin(%_ra)], [sin(%_ra), cos(%_ra)]);
+
+matE:genmatrix(lambda([i, j], if i=j then 1 else 0), 2, 2);
+evL:[col(matE, 1), col(matE, 2)];
+
+/* map description for options */
+%_mkop(ra):=block([s:"\\(", lc:lmxchar, k, m], lmxchar:"(",
+  m:matrix([cos(ra), -sin(ra)], [sin(ra), cos(ra)]),
+  for k:1 thru 2 do s:sconcat(s, tex1(evL[k]), "\\mapsto", remove_paren2(tex1(m.evL[k])), if k<2 then ", " else ""),
+  s:sconcat(s, "\\)"), lmxchar:lc, return(s));
+
+ListAL1:[%_mkop(raL[1])];
+
+/* size ok, but all entries are different with A */
+ListBL1:makelist(%_mkop(raL[k]), k, 2, length(raL));
+
+/* security check */
+SetAL1:setify(ListAL1);
+/* SetAL2:setify(ListAL2); */
+SetBL1:setify(ListBL1);
+/* SetBL2:setify(ListBL2); */
+/* SetBL3:setify(ListBL3); */
+/* chkAA12:intersection(SetAL1,SetAL2); */
+chkAB11:intersection(SetAL1,SetBL1);
+/* chkAB12:intersection(SetAL1,SetBL2); */
+/* chkAB13:intersection(SetAL1,SetBL3); */
+/* chkAB21:intersection(SetAL2,SetBL1); */
+/* chkAB22:intersection(SetAL2,SetBL2); */
+/* chkAB23:intersection(SetAL2,SetBL3); */
+/* chkBB12:intersection(SetBL1,SetBL2); */
+/* chkBB13:intersection(SetBL1,SetBL3); */
+/* chkBB23:intersection(SetBL2,SetBL3);*/
+/* allchk:[chkAA12,chkAB11,chkAB12,chkAB13,chkAB21]; */
+/* allchk:append(allchk,[chkAB22,chkAB23,chkBB12,chkBB13,chkBB23]);*/
+/* allchk:[chkAB11,chkAB12,chkBB12]; */
+allchk:[chkAB11];
+
+
+/********************************** Question text ****************************************/
+/* %__mcq_qtextL : question text language list                                           */
+/* NOTE: In the question text, string "__SELTYPE__" is replaced automatically.           */
+/*****************************************************************************************/
+/* if not depend on locale, define '%__mcq_qtext'(may include __SELTYPE__) or 'qtext' directly */
+/* MCQ_WEBAPP_SLOT:qtext */
+
+/******************************** List of patterns/feedbacks *****************************/
+/*  This template assumes the lists %__Copt?L, %__Wopt?L does not depend on the locale.  */
+/*  If it depends on the locale, please set up the list using %_STACK_LANG.              */
+/*****************************************************************************************/
+/* Correct pattern 1 */
+/* MCQ_WEBAPP_SLOT:Copt1 */
+/* MCQ_WEBAPP_SLOT:Cmsg1 */
+
+/* Wrong answer pattern 1 */
+/* MCQ_WEBAPP_SLOT:Wopt1 */
+/* MCQ_WEBAPP_SLOT:Wmsg1 */
+
+
+/********** EOF **********/
+
+%__mcq_qtextL:[["en", castext("Choose the correct correspondences of vectors under the rotation {@%_ra@}")],
+ ["ja", castext("{@ssubst(%__SELPROMPT, \"__SELPROMPT__\", ssubst(%__SELTYPE, \"__SELTYPE__\", sconcat(tex2rp(%_ra))))@}回転によるベクトルの対応とし正しいものを選べ.")],
+ ["fr", castext("Choisissez les correspondances correctes des vecteurs par la rotation {@%_ra@}")],
+ ["it", castext("Scegli le corrispondenze corrette dei vettori sotto la rotazione {@%_ra@}")],
+ ["de", castext("Wählen Sie die korrekten Zuordnungen der Vektoren unter der Drehung {@%_ra@}")]];
+
+/* Fixed true/false patterns (pair requirement disabled). */
+/* MCQ_FIXED_CHOICES_BEGIN */
+
+opt1C:ListAL1;
+msg1C:%__mcq_lang([["en", castext("Correct. In the case of rotations, it is essentially the definition of trigonometric functions.")],
+ ["ja", castext("正解です. 回転の場合は, ほぼ三角関数の定義ですね.")],
+ ["fr", castext("Correct. Dans le cas des rotations, cela correspond essentiellement à la définition des fonctions trigonométriques.")],
+ ["it", castext("Corretto. Nel caso delle rotazioni, si tratta essenzialmente della definizione delle funzioni trigonometriche.")],
+ ["de", castext("Richtig. Im Fall von Drehungen entspricht dies im Wesentlichen der Definition der trigonometrischen Funktionen.")]], %_STACK_LANG);
+%__CoptL1:opt1C;
+%__Cmsg1:msg1C;
+opt1W:ListBL1;
+msg1W:%__mcq_lang([["en", castext("Incorrect. You only need to recall the definition of trigonometric functions. From that, you can obtain the matrix representing the rotation.")],
+ ["ja", castext("違います. 三角関数の定義を思い出すだけですね. それで回転を表す行列が求められます.")],
+ ["fr", castext("Incorrect. Il suffit de rappeler la définition des fonctions trigonométriques. À partir de cela, on peut obtenir la matrice représentant la rotation.")],
+ ["it", castext("Non è corretto. È sufficiente ricordare la definizione delle funzioni trigonometriche. Da ciò si può ottenere la matrice che rappresenta la rotazione.")],
+ ["de", castext("Falsch. Man muss sich nur an die Definition der trigonometrischen Funktionen erinnern. Daraus kann man die Matrix bestimmen, die die Drehung darstellt.")]], %_STACK_LANG);
+%__WoptL1:opt1W;
+%__Wmsg1:msg1W;
+/* MCQ_FIXED_CHOICES_END */
+/**************** End of generated variables ****************/
 
 /***************************** END OF MAIN QUESTION VARIABLES ****************************/
 
 /*********************************** DO NOT EDIT HERE ************************************/
 /*************** patterns is automatically generate by the post template *****************/
-stack_include("https://stack.mathedu.jp/sc/mcq_template_post.mac");
-/*****************************************************************************************/]]></text>
+stack_include("https://yositomi-opu.github.io/stack_questions/mcq_template_post_cas.mac");
+/*****************************************************************************************/
+%__mcq_langcode:castext("[[lang code=\"en\"]][[/lang]][[lang code=\"ja\"]][[/lang]][[lang code=\"fr\"]][[/lang]][[lang code=\"it\"]][[/lang]][[lang code=\"de\"]][[/lang]]");
+]]></text>
     </questionvariables>
     <specificfeedback format="html">
       <text>[[feedback:prt1]]</text>
@@ -74,19 +319,13 @@ stack_include("https://stack.mathedu.jp/sc/mcq_template_post.mac");
     <assumepositive>0</assumepositive>
     <assumereal>0</assumereal>
     <prtcorrect format="html">
-      <text><![CDATA[<span style="font-size: 1.5em; color:green;"><i class="fa fa-check"></i></span> 
-<span lang="ja" class="multilang">よくできました。正解です！</span>
-<span lang="en" class="multilang">Well done! Spot on!</span>]]></text>
+      <text><![CDATA[[[commonstring key="symbolicprtcorrectfeedback"/]] [[commonstring key="defaultprtcorrectfeedback"/]]]]></text>
     </prtcorrect>
     <prtpartiallycorrect format="html">
-      <text><![CDATA[<span style="font-size: 1.5em; color:orange;"><i class="fa fa-adjust"></i></span>
-<span lang="ja" class="multilang">部分的に正解です。</span>
-<span lang="en" class="multilang">Partially correct!</span>]]></text>
+      <text><![CDATA[[[commonstring key="symbolicprtpartiallycorrectfeedback"/]] [[commonstring key="defaultprtpartiallycorrectfeedback"/]]]]></text>
     </prtpartiallycorrect>
     <prtincorrect format="html">
-      <text><![CDATA[<span style="font-size: 1.5em; color:red;"><i class="fa fa-times"></i></span>
-<span lang="ja" class="multilang">間違いです。</span>
-<span lang="en" class="multilang">Incorrect!</span>]]></text>
+      <text><![CDATA[[[commonstring key="symbolicprtincorrectfeedback"/]] [[commonstring key="defaultprtincorrectfeedback"/]]]]></text>
     </prtincorrect>
     <decimals>.</decimals>
     <scientificnotation>*10</scientificnotation>
@@ -122,7 +361,7 @@ stack_include("https://stack.mathedu.jp/sc/mcq_template_post.mac");
       <autosimplify>1</autosimplify>
       <feedbackstyle>1</feedbackstyle>
       <feedbackvariables>
-        <text><![CDATA[stack_include("https://stack.mathedu.jp/sc/mcq_template_fvar.txt");]]></text>
+        <text><![CDATA[stack_include("https://yositomi-opu.github.io/stack_questions/mcq_template_fvar_cas.mac");]]></text>
       </feedbackvariables>
       <node>
         <name>0</name>
@@ -138,8 +377,8 @@ stack_include("https://stack.mathedu.jp/sc/mcq_template_post.mac");
         <truenextnode>-1</truenextnode>
         <trueanswernote>prt1-1-T</trueanswernote>
         <truefeedback format="html">
-          <text><![CDATA[[[lang code='ja']][[/lang]][[lang code='en']][[/lang]][[lang code='fr']][[/lang]][[lang code='de']][[/lang]][[lang code='it']][[/lang]]
-<p>{@__mcq_noidea_checked@}</p>]]></text>
+          <text><![CDATA[[[lang code="en"]][[/lang]][[lang code="ja"]][[/lang]][[lang code="fr"]][[/lang]][[lang code="it"]][[/lang]][[lang code="de"]][[/lang]]
+<p>{@%__mcq_noidea_checked@}</p>]]></text>
         </truefeedback>
         <falsescoremode>-</falsescoremode>
         <falsescore>0</falsescore>
@@ -164,8 +403,7 @@ stack_include("https://stack.mathedu.jp/sc/mcq_template_post.mac");
         <truenextnode>2</truenextnode>
         <trueanswernote>prt1-2-T</trueanswernote>
         <truefeedback format="html">
-          <text><![CDATA[<!-- ラジオボタンで正解オプションが 2個以上ある場合に対応 -->
-[[lang code='ja']][[/lang]][[lang code='en']][[/lang]][[lang code='fr']][[/lang]][[lang code='de']][[/lang]][[lang code='it']][[/lang]]
+          <text><![CDATA[[[lang code="en"]][[/lang]][[lang code="ja"]][[/lang]][[lang code="fr"]][[/lang]][[lang code="it"]][[/lang]][[lang code="de"]][[/lang]]<!-- ラジオボタンで正解オプションが 2個以上ある場合に対応 -->
 
 <p>{@msg@}</p>]]></text>
         </truefeedback>
@@ -175,8 +413,7 @@ stack_include("https://stack.mathedu.jp/sc/mcq_template_post.mac");
         <falsenextnode>2</falsenextnode>
         <falseanswernote>prt1-2-F</falseanswernote>
         <falsefeedback format="html">
-          <text><![CDATA[<!-- general error / 一般の誤り -->
-[[lang code='ja']][[/lang]][[lang code='en']][[/lang]][[lang code='fr']][[/lang]][[lang code='de']][[/lang]][[lang code='it']][[/lang]]
+          <text><![CDATA[[[lang code="en"]][[/lang]][[lang code="ja"]][[/lang]][[lang code="fr"]][[/lang]][[lang code="it"]][[/lang]][[lang code="de"]][[/lang]]<!-- general error / 一般の誤り -->
 
 <p>{@msg@}. </p>
 <p>Score: {@sc@}</p>]]></text>
@@ -184,12 +421,12 @@ stack_include("https://stack.mathedu.jp/sc/mcq_template_post.mac");
       </node>
       <node>
         <name>10</name>
-        <description>Wrong(Incorrect) Pattern 4</description>
+        <description>Correct Pattern 9</description>
         <answertest>AlgEquiv</answertest>
-        <sans>flgWL[4]</sans>
+        <sans>flgCL[9]</sans>
         <tans>true</tans>
         <testoptions></testoptions>
-        <quiet>1</quiet>
+        <quiet>0</quiet>
         <truescoremode>+</truescoremode>
         <truescore>0</truescore>
         <truepenalty></truepenalty>
@@ -209,12 +446,12 @@ stack_include("https://stack.mathedu.jp/sc/mcq_template_post.mac");
       </node>
       <node>
         <name>11</name>
-        <description>Wrong(Incorrect) Pattern 5</description>
+        <description>Correct Pattern 10</description>
         <answertest>AlgEquiv</answertest>
-        <sans>flgWL[5]</sans>
+        <sans>flgCL[10]</sans>
         <tans>true</tans>
         <testoptions></testoptions>
-        <quiet>1</quiet>
+        <quiet>0</quiet>
         <truescoremode>+</truescoremode>
         <truescore>0</truescore>
         <truepenalty></truepenalty>
@@ -234,12 +471,12 @@ stack_include("https://stack.mathedu.jp/sc/mcq_template_post.mac");
       </node>
       <node>
         <name>12</name>
-        <description>Wrong(Incorrect) Pattern 6</description>
+        <description>Correct Pattern 11</description>
         <answertest>AlgEquiv</answertest>
-        <sans>flgWL[6]</sans>
+        <sans>flgCL[11]</sans>
         <tans>true</tans>
         <testoptions></testoptions>
-        <quiet>1</quiet>
+        <quiet>0</quiet>
         <truescoremode>+</truescoremode>
         <truescore>0</truescore>
         <truepenalty></truepenalty>
@@ -259,12 +496,12 @@ stack_include("https://stack.mathedu.jp/sc/mcq_template_post.mac");
       </node>
       <node>
         <name>13</name>
-        <description>Wrong(Incorrect) Pattern 7</description>
+        <description>Correct Pattern 12</description>
         <answertest>AlgEquiv</answertest>
-        <sans>flgWL[7]</sans>
+        <sans>flgCL[12]</sans>
         <tans>true</tans>
         <testoptions></testoptions>
-        <quiet>1</quiet>
+        <quiet>0</quiet>
         <truescoremode>+</truescoremode>
         <truescore>0</truescore>
         <truepenalty></truepenalty>
@@ -284,12 +521,12 @@ stack_include("https://stack.mathedu.jp/sc/mcq_template_post.mac");
       </node>
       <node>
         <name>14</name>
-        <description>Wrong(Incorrect) Pattern 8</description>
+        <description>Correct Pattern 13</description>
         <answertest>AlgEquiv</answertest>
-        <sans>flgWL[8]</sans>
+        <sans>flgCL[13]</sans>
         <tans>true</tans>
         <testoptions></testoptions>
-        <quiet>1</quiet>
+        <quiet>0</quiet>
         <truescoremode>+</truescoremode>
         <truescore>0</truescore>
         <truepenalty></truepenalty>
@@ -309,16 +546,16 @@ stack_include("https://stack.mathedu.jp/sc/mcq_template_post.mac");
       </node>
       <node>
         <name>15</name>
-        <description>Wrong(Incorrect) Pattern 9</description>
+        <description>Correct Pattern 14</description>
         <answertest>AlgEquiv</answertest>
-        <sans>flgWL[9]</sans>
+        <sans>flgCL[14]</sans>
         <tans>true</tans>
         <testoptions></testoptions>
         <quiet>0</quiet>
         <truescoremode>+</truescoremode>
         <truescore>0</truescore>
         <truepenalty></truepenalty>
-        <truenextnode>-1</truenextnode>
+        <truenextnode>16</truenextnode>
         <trueanswernote>prt1-16-T</trueanswernote>
         <truefeedback format="html">
           <text></text>
@@ -326,8 +563,108 @@ stack_include("https://stack.mathedu.jp/sc/mcq_template_post.mac");
         <falsescoremode>-</falsescoremode>
         <falsescore>0</falsescore>
         <falsepenalty></falsepenalty>
-        <falsenextnode>-1</falsenextnode>
+        <falsenextnode>16</falsenextnode>
         <falseanswernote>prt1-16-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
+        <name>16</name>
+        <description>Correct Pattern 15</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgCL[15]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>0</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>17</truenextnode>
+        <trueanswernote>prt1-17-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>17</falsenextnode>
+        <falseanswernote>prt1-17-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
+        <name>17</name>
+        <description>Wrong(Incorrect) Pattern 1</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgWL[1]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>1</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>18</truenextnode>
+        <trueanswernote>prt1-18-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>18</falsenextnode>
+        <falseanswernote>prt1-18-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
+        <name>18</name>
+        <description>Wrong(Incorrect) Pattern 2</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgWL[2]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>1</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>19</truenextnode>
+        <trueanswernote>prt1-19-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>19</falsenextnode>
+        <falseanswernote>prt1-19-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
+        <name>19</name>
+        <description>Wrong(Incorrect) Pattern 3</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgWL[3]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>1</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>20</truenextnode>
+        <trueanswernote>prt1-20-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>20</falsenextnode>
+        <falseanswernote>prt1-20-F</falseanswernote>
         <falsefeedback format="html">
           <text></text>
         </falsefeedback>
@@ -358,6 +695,256 @@ stack_include("https://stack.mathedu.jp/sc/mcq_template_post.mac");
         </falsefeedback>
       </node>
       <node>
+        <name>20</name>
+        <description>Wrong(Incorrect) Pattern 4</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgWL[4]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>1</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>21</truenextnode>
+        <trueanswernote>prt1-21-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>21</falsenextnode>
+        <falseanswernote>prt1-21-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
+        <name>21</name>
+        <description>Wrong(Incorrect) Pattern 5</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgWL[5]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>1</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>22</truenextnode>
+        <trueanswernote>prt1-22-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>22</falsenextnode>
+        <falseanswernote>prt1-22-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
+        <name>22</name>
+        <description>Wrong(Incorrect) Pattern 6</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgWL[6]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>1</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>23</truenextnode>
+        <trueanswernote>prt1-23-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>23</falsenextnode>
+        <falseanswernote>prt1-23-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
+        <name>23</name>
+        <description>Wrong(Incorrect) Pattern 7</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgWL[7]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>1</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>24</truenextnode>
+        <trueanswernote>prt1-24-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>24</falsenextnode>
+        <falseanswernote>prt1-24-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
+        <name>24</name>
+        <description>Wrong(Incorrect) Pattern 8</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgWL[8]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>1</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>25</truenextnode>
+        <trueanswernote>prt1-25-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>25</falsenextnode>
+        <falseanswernote>prt1-25-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
+        <name>25</name>
+        <description>Wrong(Incorrect) Pattern 9</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgWL[9]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>0</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>26</truenextnode>
+        <trueanswernote>prt1-26-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>26</falsenextnode>
+        <falseanswernote>prt1-26-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
+        <name>26</name>
+        <description>Wrong(Incorrect) Pattern 10</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgWL[10]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>0</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>27</truenextnode>
+        <trueanswernote>prt1-27-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>27</falsenextnode>
+        <falseanswernote>prt1-27-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
+        <name>27</name>
+        <description>Wrong(Incorrect) Pattern 11</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgWL[11]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>0</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>28</truenextnode>
+        <trueanswernote>prt1-28-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>28</falsenextnode>
+        <falseanswernote>prt1-28-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
+        <name>28</name>
+        <description>Wrong(Incorrect) Pattern 12</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgWL[12]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>0</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>29</truenextnode>
+        <trueanswernote>prt1-29-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>29</falsenextnode>
+        <falseanswernote>prt1-29-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
+        <name>29</name>
+        <description>Wrong(Incorrect) Pattern 13</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgWL[13]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>0</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>30</truenextnode>
+        <trueanswernote>prt1-30-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>30</falsenextnode>
+        <falseanswernote>prt1-30-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
         <name>3</name>
         <description>Correct Pattern 2</description>
         <answertest>AlgEquiv</answertest>
@@ -378,6 +965,56 @@ stack_include("https://stack.mathedu.jp/sc/mcq_template_post.mac");
         <falsepenalty></falsepenalty>
         <falsenextnode>4</falsenextnode>
         <falseanswernote>prt1-4-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
+        <name>30</name>
+        <description>Wrong(Incorrect) Pattern 14</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgWL[14]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>0</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>31</truenextnode>
+        <trueanswernote>prt1-31-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>31</falsenextnode>
+        <falseanswernote>prt1-31-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
+        <name>31</name>
+        <description>Wrong(Incorrect) Pattern 15</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgWL[15]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>0</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>-1</truenextnode>
+        <trueanswernote>prt1-32-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>-1</falsenextnode>
+        <falseanswernote>prt1-32-F</falseanswernote>
         <falsefeedback format="html">
           <text></text>
         </falsefeedback>
@@ -459,12 +1096,12 @@ stack_include("https://stack.mathedu.jp/sc/mcq_template_post.mac");
       </node>
       <node>
         <name>7</name>
-        <description>Wrong(Incorrect) Pattern 1</description>
+        <description>Correct Pattern 6</description>
         <answertest>AlgEquiv</answertest>
-        <sans>flgWL[1]</sans>
+        <sans>flgCL[6]</sans>
         <tans>true</tans>
         <testoptions></testoptions>
-        <quiet>1</quiet>
+        <quiet>0</quiet>
         <truescoremode>+</truescoremode>
         <truescore>0</truescore>
         <truepenalty></truepenalty>
@@ -484,12 +1121,12 @@ stack_include("https://stack.mathedu.jp/sc/mcq_template_post.mac");
       </node>
       <node>
         <name>8</name>
-        <description>Wrong(Incorrect) Pattern 2</description>
+        <description>Correct Pattern 7</description>
         <answertest>AlgEquiv</answertest>
-        <sans>flgWL[2]</sans>
+        <sans>flgCL[7]</sans>
         <tans>true</tans>
         <testoptions></testoptions>
-        <quiet>1</quiet>
+        <quiet>0</quiet>
         <truescoremode>+</truescoremode>
         <truescore>0</truescore>
         <truepenalty></truepenalty>
@@ -509,12 +1146,12 @@ stack_include("https://stack.mathedu.jp/sc/mcq_template_post.mac");
       </node>
       <node>
         <name>9</name>
-        <description>Wrong(Incorrect) Pattern 3</description>
+        <description>Correct Pattern 8</description>
         <answertest>AlgEquiv</answertest>
-        <sans>flgWL[3]</sans>
+        <sans>flgCL[8]</sans>
         <tans>true</tans>
         <testoptions></testoptions>
-        <quiet>1</quiet>
+        <quiet>0</quiet>
         <truescoremode>+</truescoremode>
         <truescore>0</truescore>
         <truepenalty></truepenalty>
@@ -533,20 +1170,6 @@ stack_include("https://stack.mathedu.jp/sc/mcq_template_post.mac");
         </falsefeedback>
       </node>
     </prt>
-    <qtest>
-      <testcase>1</testcase>
-      <description>管理者のインプットを想定したテストケースは満点です。</description>
-      <testinput>
-        <name>ans1</name>
-        <value>first(mcq_correct(ta1))</value>
-      </testinput>
-      <expected>
-        <name>prt1</name>
-        <expectedscore>1.0000000</expectedscore>
-        <expectedpenalty>0.0000000</expectedpenalty>
-        <expectedanswernote>prt1-16-F</expectedanswernote>
-      </expected>
-    </qtest>
   </question>
 
 </quiz>

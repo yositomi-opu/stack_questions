@@ -1,0 +1,99 @@
+﻿"config","csv_schema","3"
+"config","title","MatProdVecA-rb"
+"config","mode","rb"
+"config","num_options","4"
+"config","num_correct","1"
+"config","random_correct","false"
+"config","correct_counts","1, 2"
+"config","nocorrectopt","false"
+"config","legacy_question_inputs","{}"
+"config","radio_multiple_prompt","false"
+"config","noidea","false"
+"config","include_filename","MatProdVecA.txt"
+"config","include_libraries","{""ky_linear_algebra"":""https://yositomi-opu.github.io/stack_questions/ky_linear_algebra.mac""}"
+"config","xml_filename",""
+"config","castext_template","true"
+"config","scmethod","1"
+"config","require_pairs","false"
+"config","feedback_by_truth","true"
+"config","base_language","ja"
+"config","languages","en,ja,fr,de"
+"config","parameters","/***** See the Sample.txt file below for how to describe question variables here *********/"
+"qtextL","cas","en","sconcat(""Choose correct products of the matrix "", tex2(matA), "" and the vector "", tex2(vv))"
+"qtextL","cas","ja","sconcat(""行列"", tex2(matA), ""とベクトル"", tex2(vv), ""の積として正しいものを選べ."")"
+"qtextL","cas","fr","sconcat(""Choisissez produits corrects de la matrice "", tex2(matA), "" et du vecteur "", tex2(vv))"
+"qtextL","cas","de","sconcat(""Wählen Sie korrekte Produkte der Matrix "", tex2(matA), "" und des Vektors "", tex2(vv))"
+"qvar","cas","n/a","/************************** MatProdVecA (rb) ************************/
+/* 001.MCB include file		                                    */
+/* Objective: To learn/check matrix(symbol) x vector is linear comb */
+/********************************************************************/
+/* c:[1], w:[3]; */
+if not numberp(%_MCQ_NUM_OPTS) then %_MCQ_NUM_OPTS:4;
+if not numberp(%_MCQ_NUM_COPTS) then %_MCQ_NUM_COPTS:1;
+/********************************************************************/
+
+/************ --u.c.-- ***********/
+
+/*** for 000.MCQ-rb.xml ***/
+/* key parameters(e.g. which control the only level of the question) here if required */
+/* The truth values of compound propositions. */
+tex2(m):=sconcat(""\\("", tex1(m), ""\\)"");
+tex2L(L):=block([s:""\\("", k], for k:1 thru length(L) do s:sconcat(s, if stringp(L[k]) then L[k] else tex1(L[k]), "" ""), s:sconcat(s, ""\\)""), return(s));
+%_rp(L):=random_permutation(L);
+
+rcL:%_rp([2, 3, 4, 5, 6]);
+nn:rand([3, 4, 5]);
+if not nubmerp(num_rows) then num_rows:rcL[1];
+if not numberp(num_cols) then num_cols:rcL[2];
+aL:%_rp(append(makelist(k, k, 9), makelist(-k, k, 9), [0]));
+
+num_rows:3;
+num_cols:4;
+matA:genmatrix(lambda([i, j], aL[num_cols*(i-1)+j]), num_rows, num_cols);
+
+matEr:genmatrix(lambda([i,j], if i=j then 1 else 0), num_rows, num_rows);
+matEc:genmatrix(lambda([i,j], if i=j then 1 else 0), num_cols, num_cols);
+eLr:makelist(col(matEr, k), k, 1, num_rows);
+eLc:makelist(col(matEc, k), k, 1, num_cols);
+ijL:%_rp(makelist(k, k, num_cols));
+ij:sort([ijL[1], ijL[2]]);
+ii:ij[1];jj:ij[2];
+c1:rand([1, -1]);c2:rand([1, -1]);
+vv:c1*eLc[ii]+c2*eLc[jj];
+ww:matA.vv;
+ijL1:%_rp(makelist(k, k, num_rows));
+ij1:sort([ijL1[1], ijL1[2]]);
+ii1:ij1[1];jj1:ij1[2];
+vv1:c1*eLr[ii1]+c2*eLr[jj1];
+ww1:transpose(matA).vv1;
+
+/********************************** Question text ****************************************/
+/* %__mcq_qtextL : question text language list                                           */
+/* NOTE: In the question text, string ""__SELTYPE__"" is replaced automatically.           */
+/*****************************************************************************************/
+/* if not depend on locale, define '%__mcq_qtext'(may include __SELTYPE__) or 'qtext' directly */
+/* MCQ_WEBAPP_SLOT:qtext */
+
+/******************************** List of patterns/feedbacks *****************************/
+/*  This template assumes the lists %__Copt?L, %__Wopt?L does not depend on the locale.  */
+/*  If it depends on the locale, please set up the list using %_STACK_LANG.              */
+/*****************************************************************************************/
+/* Correct pattern 1 */
+/* MCQ_WEBAPP_SLOT:Copt1 */
+/* MCQ_WEBAPP_SLOT:Cmsg1 */
+
+/* Wrong answer pattern (almost dummy) */
+/* MCQ_WEBAPP_SLOT:Wopt1 */
+/* MCQ_WEBAPP_SLOT:Wmsg1 */
+ 
+/********** EOF **********/"
+"option1C","list","n/a","[""{@ww@}""]"
+"option1W","list","n/a","[""{@ww+rand(eLr)@}"", ""{@ww+c1*eLr[ii1]+c2*eLr[jj1]@}"", ""{@ww1@}"", ""{@ww1+rand(eLc)@}"", ""{@ww1+c1*eLc[ii]+c2*eLc[jj]@}""]"
+"feedback1C","string","en","Correct. It is the sum of {@c1@} times column {@ii@} and {@c2@} times column {@jj@}."
+"feedback1C","string","ja","正解です. {@ii@}列の{@c1@}倍と{@jj@}列の{@c2@}倍の和ですね."
+"feedback1C","string","fr","Correct. C’est la somme de {@c1@} fois la colonne {@ii@} et de {@c2@} fois la colonne {@jj@}."
+"feedback1C","string","de","Richtig. Es ist die Summe von {@c1@}-mal der Spalte {@ii@} und {@c2@}-mal der Spalte {@jj@}."
+"feedback1W","string","en","Incorrect. It may be easier to understand if you think of it as a linear combination of the column vectors of the matrix."
+"feedback1W","string","ja","違います. 行列の列ベクトルの1次結合としてどうなるか考えるとわかりやすいでしょう."
+"feedback1W","string","fr","Incorrect. Il sera peut-être plus facile de comprendre en le considérant comme une combinaison linéaire des vecteurs colonnes de la matrice."
+"feedback1W","string","de","Falsch. Es ist vielleicht leichter zu verstehen, wenn Sie es als Linearkombination der Spaltenvektoren der Matrix betrachten."

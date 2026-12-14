@@ -1,0 +1,129 @@
+﻿"config","csv_schema","3"
+"config","title","GaussElimCoeffMat-A-rb"
+"config","mode","rb"
+"config","num_options","7"
+"config","num_correct","1"
+"config","random_correct","false"
+"config","correct_counts","1, 2"
+"config","nocorrectopt","false"
+"config","legacy_question_inputs","{}"
+"config","radio_multiple_prompt","false"
+"config","noidea","false"
+"config","include_filename","GaussElimCoeffMat-A.txt"
+"config","include_libraries","{""ky_linear_algebra"":""https://yositomi-opu.github.io/stack_questions/ky_linear_algebra.mac""}"
+"config","xml_filename",""
+"config","castext_template","true"
+"config","scmethod","1"
+"config","require_pairs","false"
+"config","feedback_by_truth","true"
+"config","base_language","ja"
+"config","languages","en,ja,fr,it,de"
+"config","parameters","/***** See the Sample.txt file below for how to describe question variables here *********/
+/* c[1], w[4, 4] */"
+"qtextL","cas","en","sconcat(""The system of linear equations with variables "", xLS, "" is given by<br>"", QuestionEq, ""<br>. Choose the <b>augmented</b> matrix."")"
+"qtextL","cas","ja","sconcat(""変数"", xLS, ""に関する連立1次方程式の方程式が<br>"", QuestionEq, ""<br>であるという. <b>拡大</b>係数行列を選べ."")"
+"qtextL","cas","fr","sconcat(""Le système d’équations linéaires à variables "", xLS, "" est donné par<br>"", QuestionEq, ""<br>. Choisissez la matrice <b>augmentée</b>."")"
+"qtextL","cas","it","sconcat(""Il sistema di equazioni lineari nelle variabili "", xLS, "" è dato da<br>"", QuestionEq, ""<br>. Scegli la matrice <b>aumentata</b>."")"
+"qtextL","cas","de","sconcat(""Das lineare Gleichungssystem mit den Variablen "", xLS, "" ist durch<br>"", QuestionEq, ""<br> gegeben. Wählen Sie die <b>erweiterte</b> Koeffizientenmatrix."")"
+"qvar","cas","n/a","/***************** GaussElimCoeffMat-A (rb) ******************/
+/* 001.MCB include file		                             */
+/* Objective: To learn/check coefficient matrix of lin eqs   */
+/*************************************************************/
+/* c:[1], w:[4, 4]; */
+if not numberp(%_MCQ_NUM_OPTS) then %_MCQ_NUM_OPTS:6;
+%_MCQ_NUM_COPTS:1;
+/********************************************************************/
+%_rp(L):=random_permutation(L);
+tex2(s):=sconcat(""\\("", tex1(s), ""\\)"");
+aL:make_random_distribution_pm([[1, 4], [2, 3], [3, 2], [4, 1], [5, 1]]);
+%_mkmat(r, c):=genmatrix(lambda([i, j], rand(aL)), r, c);
+%_nmk_all:%_rp(listify(cartesian_product({1, 2, 3, 4, 5}, {1, 2, 3, 4, 5})));
+nmL:[1, 2, 3, 4, 5];
+
+rw:rand([3, 4]);
+cl:rand([3, 4]);/* max 6, min 3 */
+
+%_mkEq(A, b, xL):=block([s:""\\(\\left\\{\\begin{array}{ccc}"", k, vx], vx:transpose(matrix(xL)),
+  for k:1 thru length(A) do (
+    s:sconcat(s, display_polynomial_varlist_tex1((matA.vx)[k, 1], xL), ""&=&"", tex1(b[k, 1])),
+    if k<length(A) then s:sconcat(s, ""\\\\"")),
+  s:sconcat(s, ""\\end{array}\\right.\\)""), return(s));
+
+aL:%_rp(append(makelist(k, k, -9, 9), makelist(0, 2)));
+zL:append([0], %_rp(append(makelist(0, cl-2), [1])));
+pmod(a, n):=if mod(a, n)=0 then n else mod(a, n);
+%_zi:rand(rw)+1;
+matA:genmatrix(lambda([i, j], if i=%_zi then zL[j] else aL[pmod(cl*(i-1)+j, length(aL))]), rw, cl);
+xyz:%_rp([u, v, w, x, y, z]);
+
+xL:rand([makelist(x[k], k, 1, cl), makelist(xyz[k], k, 1, cl)]);
+xLS:tex2(sequenceify(xL));
+vB:genmatrix(lambda([i, j], rand([-3, -2, -1, 1, 2, 3])), rw, 1);
+
+QuestionEq:%_mkEq(matA, vB, xL);
+matAb:addcol(matA, vB);
+ListAL1:[matAb];
+
+clL:%_rp(makelist(k, k, cl));
+matA1:matA.kihonR(cl, clL[1], clL[2]);
+matA2:matA.kihonR(cl, clL[1], clL[3]);
+matA3:matA.kihonR(cl, clL[2], clL[3]);
+
+rwL:%_rp(makelist(k, k, rw));
+matA4:kihonR(rw, rwL[1], rwL[2]).matAb;
+matA5:kihonR(rw, rwL[1], rwL[3]).matAb;
+matA6:kihonR(rw, rwL[2], rwL[3]).matAb;
+
+
+ListBL1:[];
+ListBL1:cons(addcol(matA1, vB), ListBL1);
+ListBL1:cons(addcol(rand([matA2, matA3]), vB), ListBL1);
+ListBL1:cons(rand([matA4, matA5]), ListBL1);
+ListBL1:cons(matA6, ListBL1);
+
+ListBL2:[matA, matA1, matA2, matA3];
+
+/********************************** Question text ****************************************/
+/* %__mcq_qtextL : question text language list                                           */
+/* NOTE: In the question text, string ""__SELTYPE__"" is replaced automatically.           */
+/*****************************************************************************************/
+/* if not depend on locale, define '%__mcq_qtext'(may include __SELTYPE__) or 'qtext' directly */
+/* MCQ_WEBAPP_SLOT:qtext */
+
+
+/******************************** List of patterns/feedbacks *****************************/
+/*  This template assumes the lists %__Copt?L, %__Wopt?L does not depend on the locale.  */
+/*  If it depends on the locale, please set up the list using %_STACK_LANG.              */
+/*****************************************************************************************/
+/* Correct pattern 1 */
+/* MCQ_WEBAPP_SLOT:Copt1 */
+/* MCQ_WEBAPP_SLOT:Cmsg1 */
+
+/* Wrong answer pattern 1 */
+/* MCQ_WEBAPP_SLOT:Wopt1 */
+/* MCQ_WEBAPP_SLOT:Wmsg1 */
+
+/* Wrong answer pattern 1 */
+/* MCQ_WEBAPP_SLOT:Wopt2 */
+/* MCQ_WEBAPP_SLOT:Wmsg2 */
+
+
+/********** EOF **********/"
+"option1C","list","n/a","ListAL1"
+"option1W","list","n/a","ListBL1"
+"feedback1C","string","en","Correct. You seem to understand augmented matrices."
+"feedback1C","string","ja","正解です. 拡大係数行列について理解しているようです."
+"feedback1C","string","fr","Correct. Vous semblez comprendre les matrices augmentées."
+"feedback1C","string","it","Corretto. Sembra che tu comprenda le matrici aumentate."
+"feedback1C","string","de","Richtig. Sie scheinen erweiterte Koeffizientenmatrizen zu verstehen."
+"feedback1W","string","en","The order of the variables is important, and matrices obtained by exchanging rows are different by definition."
+"feedback1W","string","ja","変数の順序は重要ですし, また, 定義としては, 行の入れかえたものは違うものです."
+"feedback1W","string","fr","L’ordre des variables est important, et les matrices obtenues en échangeant des lignes sont différentes par définition."
+"feedback1W","string","it","L’ordine delle variabili è importante, e le matrici ottenute scambiando le righe sono diverse per definizione."
+"feedback1W","string","de","Die Reihenfolge der Variablen ist wichtig, und Matrizen, die durch Vertauschen von Zeilen entstehen, sind definitionsgemäß verschieden."
+"option2W","list","n/a","ListBL2"
+"feedback2W","string","en","It seems that the distinction between the coefficient matrix and the augmented matrix is not yet clear."
+"feedback2W","string","ja","係数行列と拡大係数行列の区別ができていないようです."
+"feedback2W","string","fr","Il semble que la distinction entre la matrice des coefficients et la matrice augmentée ne soit pas encore claire."
+"feedback2W","string","it","Sembra che la distinzione tra la matrice dei coefficienti e la matrice aumentata non sia ancora chiara."
+"feedback2W","string","de","Es scheint, dass der Unterschied zwischen der Koeffizientenmatrix und der erweiterten Koeffizientenmatrix noch nicht klar ist."

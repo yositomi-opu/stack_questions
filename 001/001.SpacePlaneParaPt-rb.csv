@@ -1,0 +1,139 @@
+﻿"config","csv_schema","3"
+"config","title","SpacePlaneParaPt-rb"
+"config","mode","rb"
+"config","num_options","5"
+"config","num_correct","1"
+"config","random_correct","false"
+"config","correct_counts","1, 2"
+"config","nocorrectopt","false"
+"config","legacy_question_inputs","{}"
+"config","radio_multiple_prompt","false"
+"config","noidea","false"
+"config","include_filename","SpacePlaneParaPt.txt"
+"config","include_libraries","{""ky_linear_algebra"":""https://stack.mathedu.jp/sc/ky_linear_algebra.mac""}"
+"config","xml_filename",""
+"config","castext_template","true"
+"config","scmethod","1"
+"config","require_pairs","false"
+"config","feedback_by_truth","true"
+"config","base_language","ja"
+"config","languages","en,ja,fr,de"
+"qtextL","cas","en","sconcat(__SELTYPE__, "" correct parametric representations of the plane passing through the three points A"", PtA, "", B"", PtB, "", and C"", PtC)"
+"qtextL","cas","ja","sconcat(""3点 A"", PtA, "", B"", PtB, "", C"", PtC, ""を通る平面のパラメータ表示として正しいものを__SELTYPE__"")"
+"qtextL","cas","fr","sconcat(__SELTYPE__, "" représentations paramétriques correctes du plan passant par les trois points A"", PtA, "", B"", PtB, "" et C"", PtC)"
+"qtextL","cas","de","sconcat(__SELTYPE__, "" korrekte Parameterdarstellungen der Ebene durch die drei Punkte A"", PtA, "", B"", PtB, "" und C"", PtC)"
+"qvar","cas","n/a","/*********************** SpacePlaneParaPt (rb)  *********************/
+/* 001.MCB include file		                                    */
+/* Objective: To learn paratrization of plane given by 3 points     */
+/********************************************************************/
+/* c:[3], w:[6, 6, 6, 6]; */
+if not numberp(%_MCQ_NUM_OPTS) then %_MCQ_NUM_OPTS:5;
+if not numberp(%_MCQ_NUM_COPTS) then %_MCQ_NUM_COPTS:1;
+/*******************************************/
+tex2(m):=sconcat(""\\("", tex1(m), ""\\)"");
+tex2L(L):=block([s:""\\("", k], for k:1 thru length(L) do s:sconcat(s, if stringp(L[k]) then L[k] else tex1(L[k]), "" ""), s:sconcat(s, ""\\)""), return(s));
+pL:%_mk_rand_dist_pm([[1, 10], [2, 1], [3, 1], [0, 2]]);
+matP:random_invertible_matrix(3, pL);
+pp:col(matP, 1);
+vv:col(matP, 2);
+ww:col(matP, 3);
+/* a+pu+qv */
+pvA:pp;
+pvB:pp+vv;
+pvC:pp+ww;
+aA:pvA;uA:pvB-pvA;vA:pvC-pvA;
+aB:pvB;uB:pvA-pvB;vB:pvC-pvB;
+aC:pvC;uC:pvA-pvC;vC:pvB-pvC;
+
+PtA:tex2L([""("", sequenceify(list_matrix_entries(pvA)), "")""]);
+PtB:tex2L([""("", sequenceify(list_matrix_entries(pvB)), "")""]);
+PtC:tex2L([""("", sequenceify(list_matrix_entries(pvC)), "")""]);
+Ceq1a:tex2L([aA, ""+p"", rand([-1, 1])*uA, ""+q"", rand([-1, 1])*vA]);
+Ceq1b:tex2L([aB, ""+p"", rand([-1, 1])*uB, ""+q"", rand([-1, 1])*vB]);
+Ceq1c:tex2L([aC, ""+p"", rand([-1, 1])*uC, ""+q"", rand([-1, 1])*vC]);
+/* Point OK, paralle vectors NG */
+Weq1a:tex2L([aA, ""+p"", pvB, ""+q"", pvC]);
+Weq1b:tex2L([aB, ""+p"", pvA, ""+q"", pvC]);
+Weq1c:tex2L([aC, ""+p"", pvA, ""+q"", pvB]);
+Weq1d:tex2L([aA, ""+p"", vB, ""+q"", pvC]);
+Weq1e:tex2L([aB, ""+p"", pvA, ""+q"", vC]);
+Weq1f:tex2L([aC, ""+p"", vA, ""+q"", pvB]);
+/* Point OK, 1 para */
+Weq2a:tex2L([aA, ""+p"", uB]);
+Weq2b:tex2L([aA, ""+p"", uC]);
+Weq2c:tex2L([aB, ""+p"", uC]);
+Weq2d:tex2L([aB, ""+p"", uA]);
+Weq2e:tex2L([aC, ""+p"", uA]);
+Weq2f:tex2L([aC, ""+p"", uB]);
+/* Point NG */
+Weq3a:tex2L([uA, ""+p"", uB, ""+q"", uC]);
+Weq3b:tex2L([uA, ""+p"", uC, ""+q"", uA]);
+Weq3c:tex2L([uB, ""+p"", uA, ""+q"", uC]);
+Weq3d:tex2L([uB, ""+p"", uC, ""+q"", uA]);
+Weq3e:tex2L([uC, ""+p"", uA, ""+q"", uB]);
+Weq3f:tex2L([uC, ""+p"", uB, ""+q"", uA]);
+/* Point NG, parallel vec NG */
+Weq4a:tex2L([uA, ""+p"", pvB, ""+q"", pvC]);
+Weq4b:tex2L([uA, ""+p"", pvC, ""+q"", pvA]);
+Weq4c:tex2L([uB, ""+p"", pvA, ""+q"", pvC]);
+Weq4d:tex2L([uB, ""+p"", pvC, ""+q"", pvA]);
+Weq4e:tex2L([uC, ""+p"", pvA, ""+q"", pvB]);
+Weq4f:tex2L([uC, ""+p"", pvB, ""+q"", pvA]);
+
+/********************************** Question text ****************************************/
+/* %__mcq_qtextL : question text language list                                           */
+/* NOTE: In the question text, string ""__SELTYPE__"" is replaced automatically.           */
+/*****************************************************************************************/
+/* if not depend on locale, define '%__mcq_qtext'(may include __SELTYPE__) or 'qtext' directly */
+/* MCQ_WEBAPP_SLOT:qtext */
+/******************************** List of patterns/feedbacks *****************************/
+/*  This template assumes the lists %__Copt?L, %__Wopt?L does not depend on the locale.  */
+/*  If it depends on the locale, please set up the list using %_STACK_LANG.              */
+/*****************************************************************************************/
+
+/* Correct answer pattern 1 */
+/* MCQ_WEBAPP_SLOT:Copt1 */
+/* MCQ_WEBAPP_SLOT:Cmsg1 */
+
+/* Wrong answer pattern 1 */
+/* MCQ_WEBAPP_SLOT:Wopt1 */
+/* MCQ_WEBAPP_SLOT:Wmsg1 */
+
+/* Wrong answer pattern 2 */
+/* MCQ_WEBAPP_SLOT:Wopt2 */
+/* MCQ_WEBAPP_SLOT:Wmsg2 */
+
+/* Wrong answer pattern 3 */
+/* MCQ_WEBAPP_SLOT:Wopt3 */
+/* MCQ_WEBAPP_SLOT:Wmsg3 */
+
+/* Wrong answer pattern 4 */
+/* MCQ_WEBAPP_SLOT:Wopt4 */
+/* MCQ_WEBAPP_SLOT:Wmsg4 */
+
+/********** EOF **********/"
+"option1C","list","n/a","[""{@Ceq1a@}"", ""{@Ceq1b@}"", ""{@Ceq1c@}""]"
+"option1W","list","n/a","[""{@Weq1a@}"", ""{@Weq1b@}"", ""{@Weq1c@}"", ""{@Weq1d@}"", ""{@Weq1e@}"", ""{@Weq1f@}""]"
+"feedback1C","string","en","Correct. You can clearly distinguish between the point on the line and the direction vector."
+"feedback1C","string","ja","正解です。通る点と方向ベクトルがきちんと区別できています."
+"feedback1C","string","fr","Correct. Vous distinguez bien le point de passage et le vecteur directeur."
+"feedback1C","string","de","Richtig. Sie können den Punkt auf der Geraden und den Richtungsvektor klar unterscheiden."
+"feedback1W","string","en","Is the direction vector correct? The position vector of a point on the line serves as a direction vector only when the line passes through the origin."
+"feedback1W","string","ja","方向ベクトルはあってるでしょうか？ 通る点の位置ベクトルが方向ベクトルになるのは原点を通るときだけです."
+"feedback1W","string","fr","Le vecteur directeur est-il correct ? Le vecteur de position d’un point de la droite ne sert de vecteur directeur que lorsque la droite passe par l’origine."
+"feedback1W","string","de","Ist der Richtungsvektor korrekt? Der Ortsvektor eines Punktes auf der Geraden ist nur dann ein Richtungsvektor, wenn die Gerade durch den Ursprung verläuft."
+"option2W","list","n/a","[""{@Weq2a@}"", ""{@Weq2b@}"", ""{@Weq2c@}"", ""{@Weq2d@}"", ""{@Weq2e@}"", ""{@Weq2f@}""]"
+"feedback2W","string","en","How many parameters are needed?"
+"feedback2W","string","ja","パラメータはいくつ必要ですか？"
+"feedback2W","string","fr","Combien de paramètres sont nécessaires ?"
+"feedback2W","string","de","Wie viele Parameter werden benötigt?"
+"option3W","list","n/a","[""{@Weq3a@}"", ""{@Weq3b@}"", ""{@Weq3c@}"", ""{@Weq3d@}"", ""{@Weq3e@}"", ""{@Weq3f@}""]"
+"feedback3W","string","en","The point is correct, but the vectors parallel to the plane ({@ssubst(%__SELPROMPT, ""__SELPROMPT__"", ssubst(%__SELTYPE, ""__SELTYPE__"", sconcat(_tmpEq)))@}), namely {@Wu@} and {@Wv@}, are not correct."
+"feedback3W","string","ja","通る点は正しいですが, 平面に平行なベクトル("
+"feedback3W","string","fr","Le point est correct, mais les vecteurs parallèles au plan ({@ssubst(%__SELPROMPT, ""__SELPROMPT__"", ssubst(%__SELTYPE, ""__SELTYPE__"", sconcat(_tmpEq)))@}), à savoir {@Wu@} et {@Wv@}, ne sont pas corrects."
+"feedback3W","string","de","Der Punkt ist korrekt, aber die zum Ebenengleichung ({@ssubst(%__SELPROMPT, ""__SELPROMPT__"", ssubst(%__SELTYPE, ""__SELTYPE__"", sconcat(_tmpEq)))@}) parallelen Vektoren {@Wu@} und {@Wv@} sind nicht korrekt."
+"option4W","list","n/a","[""{@Weq4a@}"", ""{@Weq4b@}"", ""{@Weq4c@}"", ""{@Weq4d@}"", ""{@Weq4e@}"", ""{@Weq4f@}""]"
+"feedback4W","string","en","Both the point on the line and the direction vector seem to be incorrect. The position vector of a point serves as a direction vector only when the line passes through the origin (which is not the case here)."
+"feedback4W","string","ja","通る点, 方向ベクトルともに違うようです. 通る点の位置ベクトルが方向ベクトルになるのは原点を通るときだけです(今の場合通りません)."
+"feedback4W","string","fr","Le point de passage et le vecteur directeur semblent tous deux incorrects. Le vecteur de position d’un point ne sert de vecteur directeur que lorsque la droite passe par l’origine (ce qui n’est pas le cas ici)."
+"feedback4W","string","de","Sowohl der Punkt auf der Geraden als auch der Richtungsvektor scheinen falsch zu sein. Der Ortsvektor eines Punktes ist nur dann ein Richtungsvektor, wenn die Gerade durch den Ursprung verläuft (was hier nicht der Fall ist)."

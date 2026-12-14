@@ -1,0 +1,78 @@
+﻿"config","csv_schema","3"
+"config","title","SetListDiff-cb"
+"config","mode","cb"
+"config","num_options","5"
+"config","num_correct","1"
+"config","random_correct","true"
+"config","correct_counts","2, 3"
+"config","nocorrectopt","false"
+"config","legacy_question_inputs","{}"
+"config","radio_multiple_prompt","false"
+"config","noidea","false"
+"config","include_filename","SetListDiff.txt"
+"config","include_libraries","{""ky_linear_algebra"":""https://stack.mathedu.jp/sc/ky_linear_algebra.mac""}"
+"config","xml_filename",""
+"config","castext_template","true"
+"config","scmethod","1"
+"config","require_pairs","false"
+"config","feedback_by_truth","true"
+"config","base_language","ja"
+"config","languages","en,ja,fr,de"
+"config","parameters","/******************************** MAIN QUESTION VARIABLES ********************************/l"
+"qtextL","cas","en","sconcat(__SELTYPE__, "" expressions equal to the set "", S0)"
+"qtextL","cas","ja","sconcat(""集合"", S0, ""と同じになるものを __SELTYPE__ 選びなさい. "")"
+"qtextL","cas","fr","sconcat(__SELTYPE__, "" expressions égales à l’ensemble "", S0)"
+"qtextL","cas","de","sconcat(__SELTYPE__, "" Ausdrücke, die der Menge "", S0, "" entsprechen"")"
+"qvar","cas","n/a","/******************** SetListDiff1 (cb/rb) **************************/
+/* 001-MCB include file		                                    */
+/* Objective: To learn, together with the corresponding notation,   */
+/*            the concepts of a set containing elements and         */
+/*            a set containing another set as a subset.             */
+/********************************************************************/
+/***** NOTE: c:[4], w:[6]                                         */
+%_MCQ_NUM_OPTS:5;
+%_MCQ_NUM_COPTS:rand([2, 3]);
+/********************************************************************/
+SS:%_rp(makelist(i,i,-8,8));
+nm:rand([4, 5]);
+/* do not use setify because we do not want to reorder!! */
+CtoS(L):=sconcat(""\\("", ssubst(""\\{"", ""["", ssubst(""\\}"", ""]"", tex1(L))), ""\\)"");
+C0:sort(makelist(SS[i], i, 1, nm)); /* list for target set */
+S0:CtoS(C0);
+C1:%_rp(makelist(SS[i], i, 1, nm));
+C2:%_rp(append(C0, makelist(SS[rand(nm)+1], k, 1, 1)));
+C3:%_rp(append(C0, makelist(SS[rand(nm)+1], k, 1, 2)));
+C4:%_rp(append(C0, makelist(SS[rand(nm)+1], k, 1, rand([3, 4]))));
+W1:%_rp(append(C0, makelist(SS[nm+1+rand(5)], k, 1, 1)));
+W2:%_rp(append(C0, makelist(SS[nm+1+rand(5)], k, 1, 2)));
+W3:%_rp(makelist(SS[i], i, 2, nm));
+W4:%_rp(makelist(SS[i], i, 1, nm-1));
+W5:%_rp(append(W3, makelist(SS[nm+1+rand(5)], k, 1, rand([2,3,4]))));
+W6:%_rp(append(W4, makelist(SS[nm+1+rand(5)], i, 1, rand([2,3,4]))));
+/********************************** Question text ****************************************/
+/* %__mcq_qtextL : question text language list                                           */
+/* NOTE: In the question text, string ""__SELTYPE__"" is replaced automatically.           */
+/*****************************************************************************************/
+/* if not depend on locale, define '%__mcq_qtext'(may include __SELTYPE__) or 'qtext' directly */
+/* MCQ_WEBAPP_SLOT:qtext */
+/******************************** List of patterns/feedbacks *****************************/
+/*  This template assumes the lists %__Copt?L, %__Wopt?L does not depend on the locale.  */
+/*  If it depends on the locale, please set up the list using %_STACK_LANG.              */
+/*****************************************************************************************/
+/* Correct pattern 1 */
+/* MCQ_WEBAPP_SLOT:Copt1 */
+/* MCQ_WEBAPP_SLOT:Cmsg1 */
+/* MCQ_WEBAPP_SLOT:Wopt1 */
+/* MCQ_WEBAPP_SLOT:Wmsg1 */
+
+/********** EOF ***********/"
+"option1C","list","n/a","[""{@CtoS(C1)@}"", ""{@CtoS(C2)@}"", ""{@CtoS(C3)@}"", ""{@CtoS(C4)@}""]"
+"option1W","list","n/a","[""{@CtoS(W1)@}"", ""{@CtoS(W2)@}"", ""{@CtoS(W3)@}"", ""{@CtoS(W4)@}"", ""{@CtoS(W5)@}"", ""{@CtoS(W6)@}""]"
+"feedback1C","string","en","They match as sets when order and duplicates are ignored."
+"feedback1C","string","ja","順序と重複を無視して一致しているものが集合として一致していますね."
+"feedback1C","string","fr","Ils correspondent en tant qu’ensembles lorsque l’ordre et les doublons sont ignorés."
+"feedback1C","string","de","Sie stimmen als Mengen überein, wenn Reihenfolge und Duplikate ignoriert werden."
+"feedback1W","string","en","You have selected those that do not match even when duplicates and order are ignored."
+"feedback1W","string","ja","重複と順序を除いても一致していないものを選択しています."
+"feedback1W","string","fr","Vous avez sélectionné ceux qui ne correspondent pas, même en ignorant les doublons et l’ordre."
+"feedback1W","string","de","Sie haben diejenigen ausgewählt, die selbst bei Ignorieren von Duplikaten und Reihenfolge nicht übereinstimmen."

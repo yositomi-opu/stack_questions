@@ -1,0 +1,113 @@
+﻿"config","csv_schema","3"
+"config","title","MapDefA-cb"
+"config","mode","cb"
+"config","num_options","4"
+"config","num_correct","2"
+"config","random_correct","false"
+"config","correct_counts","1, 2"
+"config","nocorrectopt","false"
+"config","legacy_question_inputs","{}"
+"config","radio_multiple_prompt","false"
+"config","noidea","false"
+"config","include_filename","MapDefA.txt"
+"config","include_libraries","{""ky_linear_algebra"":""https://stack.mathedu.jp/sc/ky_linear_algebra.mac""}"
+"config","xml_filename",""
+"config","castext_template","true"
+"config","scmethod","1"
+"config","require_pairs","false"
+"config","feedback_by_truth","true"
+"config","base_language","ja"
+"config","languages","en,ja,fr,it,de"
+"config","parameters","l"
+"qtextL","cas","en","sconcat(""Let \\(A\\) and \\(B\\) be sets with \\(A="", tex1(SetA), "", B="", tex1(SetB), ""\\). "",
+  ""A subset \\(F\\) of the Cartesian product \\(A\\times B\\) is called a correspondence. "",
+  ""If \\((a,b)\\in F\\), and for every other \\(b'\\ne b\\in B\\) we have \\((a,b')\\not\\in F\\), then we write \\(F(a)=b\\) and say that \\(F\\) is a function. "",
+  ""In other words, each \\(a\\in A\\) corresponds to exactly one \\(b\\in B\\). "",
+  __SELTYPE__, "" correspondences that are functions"")"
+"qtextL","cas","ja","sconcat(""集合\\(A, B\\)を\\(A="", tex1(SetA), "", B="", tex1(SetB), ""\\)とする. 直積集合\\(A\\times B\\)の"",
+  ""部分集合\\(F\\)は対応と言われる. \\(F\\)に \\((a, b)\\)が含まれるならば, 他の \\(b'\\ne b\\in B\\)については, \\((a, b')\\not\\in F\\)のとき, "",
+  ""\\(F(a)=b\\)と書いて写像であるという. つまり, \\(a\\in A\\)にただ1つの\\(b\\in B\\)が対応しているということである."",
+  ""次のうち, 写像であるものを__SELTYPE__"")"
+"qtextL","cas","fr","sconcat(""Soient \\(A\\) et \\(B\\) des ensembles tels que \\(A="", tex1(SetA), "", B="", tex1(SetB), ""\\). "",
+  ""Une partie \\(F\\) du produit cartésien \\(A\\times B\\) est appelée une correspondance. "",
+  ""Si \\((a,b)\\in F\\) et que, pour tout autre \\(b'\\ne b\\in B\\), on a \\((a,b')\\not\\in F\\), alors on écrit \\(F(a)=b\\) et on dit que \\(F\\) est une fonction. "",
+  ""Autrement dit, à chaque \\(a\\in A\\) correspond exactement un \\(b\\in B\\). "",
+  __SELTYPE__, "" correspondances qui sont des fonctions"")"
+"qtextL","cas","it","sconcat(""Siano \\(A\\) e \\(B\\) insiemi con \\(A="", tex1(SetA), "", B="", tex1(SetB), ""\\). "",
+  ""Un sottoinsieme \\(F\\) del prodotto cartesiano \\(A\\times B\\) è chiamato una corrispondenza. "",
+  ""Se \\((a,b)\\in F\\) e per ogni altro \\(b'\\ne b\\in B\\) si ha \\((a,b')\\not\\in F\\), allora si scrive \\(F(a)=b\\) e si dice che \\(F\\) è una funzione. "",
+  ""In altre parole, a ogni \\(a\\in A\\) corrisponde esattamente un \\(b\\in B\\). "",
+  __SELTYPE__, "" corrispondenze che sono funzioni"")"
+"qtextL","cas","de","sconcat(""Seien \\(A\\) und \\(B\\) Mengen mit \\(A="", tex1(SetA), "", B="", tex1(SetB), ""\\). "",
+  ""Eine Teilmenge \\(F\\) des kartesischen Produkts \\(A\\times B\\) heißt Zuordnung. "",
+  ""Wenn \\((a,b)\\in F\\) gilt und für jedes andere \\(b'\\ne b\\in B\\) \\((a,b')\\not\\in F\\) gilt, dann schreibt man \\(F(a)=b\\) und sagt, dass \\(F\\) eine Abbildung ist. "",
+  ""Mit anderen Worten: Jedem \\(a\\in A\\) ist genau ein \\(b\\in B\\) zugeordnet. "",
+  __SELTYPE__, "" Zuordnungen, die Abbildungen sind"")"
+"qvar","cas","n/a","/*************************** MapDefA (cb) ***************************/
+/* 001-MCB include file		                                    */
+/* Objective: To learn, definition of map w.r.t correspondence      */
+/********************************************************************/
+/***** NOTE: c:[1, 1], w:[3]                                        */
+if not numberp(%_MCQ_NUM_OPTS) then %_MCQ_NUM_OPTS:4;
+if not numberp(%_MCQ_NUM_COPTS) then %_MCQ_NUM_COPTS:2;
+/********************************************************************/
+%_rp(L):=random_permutation(L);
+ListA:rand([[1, 2, 3, 4], [2, 3, 5, 7], [3, 4, 7, 9]]);
+SetA:setify(ListA);
+lenA:length(ListA);
+ListB:rand([[a, b, c], [p, q, r], [x, y, z]]);
+SetB:setify(ListB);
+lenB:length(ListB);
+SetAxB:cartesian_product(SetA, SetB);
+ListAxB:listify(SetAxB);
+ByA:makelist(makelist(ListAxB[lenB*k+j], j, 1, lenB), k, 0, lenA-1);
+MapL:%_rp(map(rand, ByA));
+MapS:setify(MapL);
+MapSout:setdifference(SetAxB, MapS);
+MapLout:listify(MapSout);
+SetL:setify(MapL);
+aux_list:%_rp(makelist(k, k, length(MapLout)));
+texCS(L):=sconcat(""\\("", tex1(setify(map(ntupleify, L))), ""\\)"");
+CL1:texCS(sort(MapL));
+CL2:texCS(makelist(MapL[k], k, 1, lenA-1));
+WL1a:texCS(%_rp(append(MapL, [MapLout[aux_list[1]]])));
+WL1b:texCS(%_rp(append(MapL, [MapLout[aux_list[2]]])));
+WL1c:texCS(%_rp(append(MapL, [MapLout[aux_list[1]], MapLout[aux_list[3]]])));
+/* do not use setify because we do not want to reorder!! */
+/********************************** Question text ****************************************/
+/* %__mcq_qtextL : question text language list                                           */
+/* NOTE: In the question text, string ""__SELTYPE__"" is replaced automatically.           */
+/*****************************************************************************************/
+/* if not depend on locale, define '%__mcq_qtext'(may include __SELTYPE__) or 'qtext' directly */
+/* MCQ_WEBAPP_SLOT:qtext */
+/******************************** List of patterns/feedbacks *****************************/
+/*  This template assumes the lists %__Copt?L, %__Wopt?L does not depend on the locale.  */
+/*  If it depends on the locale, please set up the list using %_STACK_LANG.              */
+/*****************************************************************************************/
+/* Correct pattern 1 */
+/* MCQ_WEBAPP_SLOT:Copt1 */
+/* MCQ_WEBAPP_SLOT:Cmsg1 */
+/* MCQ_WEBAPP_SLOT:Copt2 */
+/* MCQ_WEBAPP_SLOT:Cmsg2 */
+/* MCQ_WEBAPP_SLOT:Wopt1 */
+/* MCQ_WEBAPP_SLOT:Wmsg1 */
+
+/********** EOF ***********/"
+"option1C","list","n/a","[""{@CL1@}""]"
+"option1W","list","n/a","[""{@WL1a@}"", ""{@WL1b@}"", ""{@WL1c@}""]"
+"feedback1C","string","en","Correct."
+"feedback1C","string","ja","正解です."
+"feedback1C","string","fr","Correct."
+"feedback1C","string","it","Corretto."
+"feedback1C","string","de","Richtig."
+"feedback1W","string","en","Does an element of \(A\) appear more than once? In that case, it becomes unclear to which element of \(B\) it corresponds."
+"feedback1W","string","ja","\(A\)の要素が2回出てきていませんか? その場合, その要素が\(B\)の何に対応するかが不明になります."
+"feedback1W","string","fr","Un élément de \(A\) n’apparaît-il pas plusieurs fois ? Dans ce cas, il devient impossible de déterminer à quel élément de \(B\) il correspond."
+"feedback1W","string","it","Un elemento di \(A\) compare più di una volta? In tal caso, non è chiaro a quale elemento di \(B\) corrisponda."
+"feedback1W","string","de","Kommt ein Element von \(A\) mehr als einmal vor? In diesem Fall ist unklar, welchem Element von \(B\) es zugeordnet ist."
+"option2C","list","n/a","[""{@CL2@}""]"
+"feedback2C","string","en","Correct. However, it is not necessary that for every \(a\in A\), there exists \((a,b)\) that is an element of \(F\)."
+"feedback2C","string","ja","正解です. ただし, すべての \(a\in A\)に対して, ある \((a, b)\)が \(F\)の要素である必要はありません."
+"feedback2C","string","fr","Correct. Cependant, il n’est pas nécessaire que pour tout \(a\in A\), il existe \((a,b)\) qui soit un élément de \(F\)."
+"feedback2C","string","it","Corretto. Tuttavia, non è necessario che per ogni \(a\in A\) esista \((a,b)\) che sia un elemento di \(F\)."
+"feedback2C","string","de","Richtig. Es ist jedoch nicht erforderlich, dass für jedes \(a\in A\) ein \((a,b)\) existiert, das ein Element von \(F\) ist."

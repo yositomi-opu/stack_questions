@@ -1,0 +1,90 @@
+﻿"config","csv_schema","3"
+"config","title","VecNumVecDefA-cb"
+"config","mode","cb"
+"config","num_options","6"
+"config","num_correct","1"
+"config","random_correct","true"
+"config","correct_counts","1, 2, 2, 3, 4"
+"config","nocorrectopt","false"
+"config","legacy_question_inputs","{}"
+"config","radio_multiple_prompt","false"
+"config","noidea","false"
+"config","include_filename","VecNumVecDefA.txt"
+"config","include_libraries","{""ky_linear_algebra"":""https://yositomi-opu.github.io/stack_questions/ky_linear_algebra.mac""}"
+"config","xml_filename",""
+"config","castext_template","true"
+"config","scmethod","1"
+"config","require_pairs","false"
+"config","feedback_by_truth","true"
+"config","base_language","ja"
+"config","languages","en,ja,fr,de"
+"config","parameters","/***** See the Sample.txt file below for how to describe question variables here *********/"
+"qtextL","cas","en","sconcat(__SELTYPE__, "" real vectors (elements of a real vector space) among the following choices. Here, \\(i=\\sqrt{-1}\\) is the imaginary unit"")"
+"qtextL","string","ja","次の選択肢のうち, 実数ベクトル(実数ベクトル空間の元(要素))を__SELTYPE__ ただし, \(i=\sqrt{-1}\)は虚数単位である."
+"qtextL","cas","fr","sconcat(__SELTYPE__, "" vecteurs réels (éléments d’un espace vectoriel réel) parmi les choix suivants. Ici, \\(i=\\sqrt{-1}\\) est l’unité imaginaire"")"
+"qtextL","cas","de","sconcat(__SELTYPE__, "" reelle Vektoren (Elemente eines reellen Vektorraums) aus den folgenden Auswahlmöglichkeiten. Dabei ist \\(i=\\sqrt{-1}\\) die imaginäre Einheit"")"
+"qvar","cas","n/a","/*************************** VecNumVecDefA (cb) *********************/
+/* 001-MCB include file		                                    */
+/* Objective: To learn, definition of numerical vector              */
+/********************************************************************/
+/***** NOTE: c:[7], w:[10]                                          */
+if not numberp(%_MCQ_NUM_OPTS) then %_MCQ_NUM_OPTS:6;
+if not numberp(%_MCQ_NUM_COPTS) then %_MCQ_NUM_COPTS:rand([1, 2, 2, 3, 4]);
+/********************************************************************/
+%_rp(L):=random_permutation(L);
+chkRank(pp, rr):=is(rank(apply(addcol, makelist(col(matF, pp[i]), i, 1, length(pp))))=rr);
+rnz0(n):=rand_with_prohib(-n, n, []);
+rnz1(n):=rand_with_prohib(-n, n, [0]);
+rnz2(n):=rand(append(makelist(k, k, n), makelist(-k, k, n))/2);
+
+/* ListAL1 */
+ListAL1:[[rnz1(5)*pi, exp(rnz2(6))]];
+ListAL1:append(ListAL1, [[exp(rnz2(6)), rnz1(5)*pi]]);
+ListAL1:append(ListAL1, [makelist(rnz1(9), k, 1, 2)]);
+ListAL1:append(ListAL1, [makelist(rnz0(9)/rand([1, 2, 3]), k, 1, 3)]);
+ListAL1:append(ListAL1, [makelist(rnz0(9)/rand([1, 5, 7]), k, 1, 4)]);
+ListAL1:append(ListAL1, [makelist(rnz1(9), k, 1, 5)]);
+ListAL1:append(ListAL1, [[0, 0]]);
+ListAL1:append(ListAL1, [[0, 0, 0]]);
+ListAL1:unique(ListAL1);
+/* ListBL1: */
+ListBL1:[makelist(rnz1(9)*%i, k, 1, 2)];
+ListBL1:append(ListBL1, [makelist(rnz1(9)+%i*rnz1(9), k, 1, 3)]);
+ListBL1:append(ListBL1, [makelist(rnz1(9)+%i*rnz1(9), k, 1, 4)]);
+ListBL1:append(ListBL1, [makelist(rnz1(9)+%i*rnz2(6), k, 1, 5)]);
+ListBL1:append(ListBL1, [makelist(exp(rnz2(5))*%i+rnz0(4)*pi, k, 1, rand([2, 3, 4]))]);
+ListBL1:append(ListBL1, [makelist(exp(rnz1(9))*%i+rnz1(4)*pi, k, 1, rand([2, 3, 4]))]);
+ListBL1:append(ListBL1, [makelist(exp(rnz1(9))*%i+rnz1(4)*pi, k, 1, rand([2, 3, 4]))]);
+ListBL1:append(ListBL1, [makelist(rnz1(5)*%i+rnz2(3)*pi, k, 1, rand([3, 4, 5]))]);
+ListBL1:append(ListBL1, [makelist(rnz1(5)*%i+rnz2(3)*pi, k, 1, rand([3, 4, 5]))]);
+ListBL1:append(ListBL1, [makelist(rnz1(5)*%i+rnz2(3)*pi, k, 1, rand([3, 4, 5]))]);
+ListBL1:append(ListBL1, [makelist(rnz1(5)*%i+rnz2(3)*pi, k, 1, rand([3, 4, 5]))]);
+ListBL1:unique(ListBL1);
+
+/********************************** Question text ****************************************/
+/* %__mcq_qtextL : question text language list                                           */
+/* NOTE: In the question text, string ""__SELTYPE__"" is replaced automatically.           */
+/*****************************************************************************************/
+/* if not depend on locale, define '%__mcq_qtext'(may include __SELTYPE__) or 'qtext' directly */
+/* MCQ_WEBAPP_SLOT:qtext */
+/******************************** List of patterns/feedbacks *****************************/
+/*  This template assumes the lists %__Copt?L, %__Wopt?L does not depend on the locale.  */
+/*  If it depends on the locale, please set up the list using %_STACK_LANG.              */
+/*****************************************************************************************/
+/* Correct pattern 1 */
+/* MCQ_WEBAPP_SLOT:Copt1 */
+/* MCQ_WEBAPP_SLOT:Cmsg1 */
+/* MCQ_WEBAPP_SLOT:Wopt1 */
+/* MCQ_WEBAPP_SLOT:Wmsg1 */
+
+/********** EOF ***********/"
+"option1C","list","n/a","map(lambda([ll], transpose(matrix(ll))), ListAL1)"
+"option1W","list","n/a","map(lambda([ll], transpose(matrix(ll))), ListBL1)"
+"feedback1C","string","en","Correct."
+"feedback1C","string","ja","正解です."
+"feedback1C","string","fr","Correct."
+"feedback1C","string","de","Richtig."
+"feedback1W","string","en","Any components are acceptable as long as they are real numbers. If any component is a complex number that is not real, then it is not a real vector."
+"feedback1W","string","ja","成分が実数であれば, 何でも構いません. 成分が実数でない複素数のものを含めば, 実数ベクトルではありません."
+"feedback1W","string","fr","Les composantes peuvent être quelconques tant qu’elles sont réelles. Si l’une des composantes est un nombre complexe non réel, alors ce n’est pas un vecteur réel."
+"feedback1W","string","de","Die Komponenten können beliebig sein, solange sie reelle Zahlen sind. Wenn eine Komponente eine komplexe Zahl ist, die nicht reell ist, dann ist es kein reeller Vektor."

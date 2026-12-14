@@ -1,0 +1,87 @@
+﻿"config","csv_schema","3"
+"config","title","MatProdDefA-cb"
+"config","mode","cb"
+"config","num_options","7"
+"config","num_correct","1"
+"config","random_correct","true"
+"config","correct_counts","1, 2, 2, 2, 2, 3, 3"
+"config","nocorrectopt","false"
+"config","legacy_question_inputs","{}"
+"config","radio_multiple_prompt","false"
+"config","noidea","false"
+"config","include_filename","MatProdDefA.txt"
+"config","include_libraries","{""ky_linear_algebra"":""https://yositomi-opu.github.io/stack_questions/ky_linear_algebra.mac""}"
+"config","xml_filename",""
+"config","castext_template","true"
+"config","scmethod","1"
+"config","require_pairs","false"
+"config","feedback_by_truth","true"
+"config","base_language","ja"
+"config","languages","en,ja,fr,it,de"
+"config","parameters","/***** See the Sample.txt file below for how to describe question variables here *********/
+/* c[3], w[3,3] */"
+"qtextL","cas","en","sconcat(__SELTYPE__, "" expressions among the following for which the matrix product is actually defined"")"
+"qtextL","string","ja","次の行列の積の式のうち, 実際に行列の積が定義されるものを __SELTYPE__"
+"qtextL","cas","fr","sconcat(__SELTYPE__, "" expressions parmi les suivantes pour lesquelles le produit de matrices est effectivement défini"")"
+"qtextL","cas","it","sconcat(__SELTYPE__, "" espressioni tra le seguenti per cui il prodotto di matrici è effettivamente definito"")"
+"qtextL","cas","de","sconcat(__SELTYPE__, "" Ausdrücke unter den folgenden, für die das Matrixprodukt tatsächlich definiert ist"")"
+"qvar","cas","n/a","/********************** MatProdDefA (cb/rb) ******************/
+/* 001.MCB include file		                             */
+/* Objective: To learn/check matrix x matrix product         */
+/*************************************************************/
+/* c:[6], w:[6]; */
+if not numberp(%_MCQ_NUM_OPTS) then %_MCQ_NUM_OPTS:5;
+if not numberp(%_MCQ_NUM_COPTS) then %_MCQ_NUM_COPTS:rand([1, 2, 2, 3]);
+/********************************************************************/
+%_rp(L):=random_permutation(L);
+tex2(s):=sconcat(""\\("", tex1(s), ""\\)"");
+aL:make_random_distribution_pm([[1, 4], [2, 3], [3, 2], [4, 1], [5, 1]]);
+%_mkmat(r, c):=genmatrix(lambda([i, j], rand(aL)), r, c);
+%_nmk_all:%_rp(listify(cartesian_product({1, 2, 3, 4, 5}, {1, 2, 3, 4, 5})));
+nmL:[1, 2, 3, 4, 5];
+%_mkpair(A, B):=sconcat(tex2(A), tex2(B));
+
+CL1:[];
+for k:1 thru 6 do (aa:rand(nmL),
+    CL1:cons(%_mkpair(%_mkmat(%_nmk_all[k][1], aa), %_mkmat(aa, %_nmk_all[k][2])), CL1));
+
+WL1:[];
+for k:1 thru 6 do (aa:rand(nmL), bb:rand_with_prohib(1, 5, [aa]),
+    WL1:randCL1:cons(%_mkpair(%_mkmat(%_nmk_all[k][1], aa), %_mkmat(bb, %_nmk_all[k][2])), WL1));
+
+
+
+/********************************** Question text ****************************************/
+/* %__mcq_qtextL : question text language list                                           */
+/* NOTE: In the question text, string ""__SELTYPE__"" is replaced automatically.           */
+/*****************************************************************************************/
+/* if not depend on locale, define '%__mcq_qtext'(may include __SELTYPE__) or 'qtext' directly */
+/* MCQ_WEBAPP_SLOT:qtext */
+
+
+/******************************** List of patterns/feedbacks *****************************/
+/*  This template assumes the lists %__Copt?L, %__Wopt?L does not depend on the locale.  */
+/*  If it depends on the locale, please set up the list using %_STACK_LANG.              */
+/*****************************************************************************************/
+/* Correct pattern 1 */
+/* MCQ_WEBAPP_SLOT:Copt1 */
+/* MCQ_WEBAPP_SLOT:Cmsg1 */
+
+/* Wrong answer pattern 1 */
+/* MCQ_WEBAPP_SLOT:Wopt1 */
+/* MCQ_WEBAPP_SLOT:Wmsg1 */
+
+
+/********** EOF **********/"
+"option1C","list","n/a","CL1"
+"option1W","list","n/a","WL1"
+"feedback1C","string","en","Correct. You seem to understand the domain and image of the map defined by a matrix."
+"feedback1C","string","ja","積が定義されている行列式の積が選択されています."
+"feedback1C","string","fr","Correct. Vous semblez comprendre le domaine et l’image de l’application définie par une matrice."
+"feedback1C","string","it","Corretto. Sembra che tu comprenda il dominio e l’immagine dell’applicazione definita da una matrice."
+"feedback1C","string","de","Richtig. Sie scheinen den Definitionsbereich und das Bild der durch eine Matrix definierten Abbildung zu verstehen."
+"feedback1W","string","en","You have selected ones for which the product is not defined."
+"feedback1W","string","ja","積が定義されていないものを選んでいます."
+"feedback1W","string","fr","Vous avez sélectionné des éléments pour lesquels le produit n’est pas défini."
+"feedback1W","string","it","Hai selezionato elementi per cui il prodotto non è definito."
+"feedback1W","string","de","Sie haben solche ausgewählt, für die das Produkt nicht definiert ist."

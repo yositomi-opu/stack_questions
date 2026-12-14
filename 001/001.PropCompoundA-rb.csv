@@ -1,0 +1,118 @@
+﻿"config","csv_schema","3"
+"config","title","PropCompoundA-rb"
+"config","mode","rb"
+"config","num_options","5"
+"config","num_correct","1"
+"config","random_correct","true"
+"config","correct_counts","1, 2, 2, 3"
+"config","nocorrectopt","false"
+"config","legacy_question_inputs","{}"
+"config","radio_multiple_prompt","false"
+"config","noidea","false"
+"config","include_filename","PropCompoundA.txt"
+"config","include_libraries","{""ky_linear_algebra"":""https://stack.mathedu.jp/sc/ky_linear_algebra.mac""}"
+"config","xml_filename",""
+"config","castext_template","true"
+"config","scmethod","1"
+"config","require_pairs","false"
+"config","feedback_by_truth","true"
+"config","base_language","ja"
+"config","languages","en,ja,fr,de"
+"qtextL","cas","en","sconcat(__SELTYPE__, "" true statements when the statement "", tex2(P), "" is "", sP, "" and "", tex2(Q), if sP=sQ then "" is also "" else "" is "", sQ, ""."")"
+"qtextL","cas","ja","sconcat(""命題"", tex2(P), ""が"", sP, ""で, "", tex2(Q), if sP=sQ then ""も"" else ""は"", sQ, ""であるとき, 真の命題を __SELTYPE__."")"
+"qtextL","cas","fr","sconcat(__SELTYPE__, "" propositions vraies lorsque la proposition "", tex2(P), "" est "", sP, "" et "", tex2(Q), if sP=sQ then "" est aussi "" else "" est "", sQ, ""."")"
+"qtextL","cas","de","sconcat(__SELTYPE__, "" wahre Aussagen, wenn die Aussage "", tex2(P), "" "", sP, "" ist und "", tex2(Q), if sP=sQ then "" ebenfalls "" else "" "", sQ, "" ist."")"
+"qvar","cas","n/a","/*********************** PropCompoundA (rb/cb) **********************/
+/* 001.MCB include file		                                    */
+/* Objective: To learn, basic logic                                 */
+/********************************************************************/
+/* c:[1, 3], w:[3, 1]; */
+if not numberp(%_MCQ_NUM_OPTS) then %_MCQ_NUM_OPTS:5;
+if not numberp(%_MCQ_NUM_COPTS) then %_MCQ_NUM_COPTS:rand([1, 2, 2, 3]);
+/********************************************************************/
+
+/*** for 000.MCQ-rb.xml ***/
+/* key parameters(e.g. which control the only level of the question) here if required */
+/* The truth values of compound propositions. */
+texput(""NOT"", ""\\lnot"");
+texput(""AND"", ""\\land"");
+texput(""OR"", ""\\lor"");
+texput(""THEN"", ""\\rightarrow"");
+tex2(m):=sconcat(""\\("", tex1(m), ""\\)"");
+tex2L(L):=block([s:""\\("", k], for k:1 thru length(L) do s:sconcat(s, if stringp(L[k]) then L[k] else tex1(L[k]), "" ""), s:sconcat(s, ""\\)""), return(s));
+
+/* 1:false, 2:true */
+vP:rand([1, 2]); vQ:rand([1, 2]);
+tfP:[false, true][vP];
+tfQ:[false, true][vQ];
+TrueS:%__mcq_lang([[""en"", ""True""], [""ja"", ""真""], [""fr"", ""Vrai""], [""de"", ""Wahr""]], %_STACK_LANG);
+FalseS:%__mcq_lang([[""en"", ""False""], [""ja"", ""偽""], [""fr"", ""Faux""], [""de"", ""Falsch""]], %_STACK_LANG);
+sP:[FalseS, TrueS][vP];
+sQ:[FalseS, TrueS][vQ];
+
+/* and : 1 true one and 3 false ones */
+andList:[];
+andList:append(andList, [[tfP and tfQ, tex2L([P, AND, Q])]]);
+andList:append(andList, [[(not tfP) and tfQ, tex2L([NOT, P, AND, Q])]]);
+andList:append(andList, [[tfP and (not tfQ), tex2L([P, AND, NOT, Q])]]);
+andList:append(andList, [[(not tfP) and (not tfQ), tex2L([NOT, P, AND, NOT, Q])]]);
+/* or : 3 true ones and 1 false one */
+orList:[];
+orList:append(orList, [[tfP or tfQ, tex2L([P, OR, Q])]]);
+orList:append(orList, [[(not tfP) or tfQ, tex2L([NOT, P, OR, Q])]]);
+orList:append(orList, [[tfP or (not tfQ), tex2L([P, OR, NOT, Q])]]);
+orList:append(orList, [[(not tfP) or (not tfQ), tex2L([NOT, P, OR, NOT, Q])]]);
+/* then: 3 true ones and 1 false one */
+thList:[];
+thList:append(thList, [[tfP or tfQ, tex2L([NOT, P, THEN, Q])]]);
+thList:append(thList, [[(not tfP) or tfQ, tex2L([P, THEN, Q])]]);
+thList:append(thList, [[tfP or (not tfQ), tex2L([NOT, P, THEN, NOT, Q])]]);
+thList:append(thList, [[(not tfP) or (not tfQ), tex2L([P, THEN, NOT, Q])]]);
+allList:append(andList, orList);
+/* allTF:maplist(first, allList);*/
+TList:[];
+FList:[];
+for k:1 thru length(allList) do if allList[k][1] then TList:append(TList, [allList[k][2]]) else FList:append(FList, [allList[k][2]]);
+/********************************** Question text ****************************************/
+/* %__mcq_qtextL : question text language list                                           */
+/* NOTE: In the question text, string ""__SELTYPE__"" is replaced automatically.           */
+/*****************************************************************************************/
+/* if not depend on locale, define '%__mcq_qtext'(may include __SELTYPE__) or 'qtext' directly */
+/* MCQ_WEBAPP_SLOT:qtext */
+/******************************** List of patterns/feedbacks *****************************/
+/*  This template assumes the lists %__Copt?L, %__Wopt?L does not depend on the locale.  */
+/*  If it depends on the locale, please set up the list using %_STACK_LANG.              */
+/*****************************************************************************************/
+/* Correct pattern 1 */
+/* MCQ_WEBAPP_SLOT:Copt1 */
+/* MCQ_WEBAPP_SLOT:Cmsg1 */
+/* Correct pattern 2 */
+/* MCQ_WEBAPP_SLOT:Copt2 */
+/* MCQ_WEBAPP_SLOT:Cmsg2 */
+/* MCQ_WEBAPP_SLOT:Wopt1 */
+/* MCQ_WEBAPP_SLOT:Wmsg1 */
+/* Correct pattern 2 */
+/* MCQ_WEBAPP_SLOT:Wopt2 */
+/* MCQ_WEBAPP_SLOT:Wmsg2 */
+
+/********** EOF **********/"
+"option1C","list","n/a","[""{@TList[1]@}""]"
+"option1W","list","n/a","[""{@FList[1]@}"", ""{@FList[2]@}"", ""{@FList[3]@}""]"
+"feedback1C","string","en","Correct. The conjunction is true when both are true."
+"feedback1C","string","ja","正解です。論理積は、どちらも真のときに真になるのでしたね."
+"feedback1C","string","fr","Correct. La conjonction est vraie lorsque les deux sont vrais."
+"feedback1C","string","de","Richtig. Die Konjunktion ist wahr, wenn beide wahr sind."
+"feedback1W","string","en","The conjunction \(P\land Q\) is true when both \(P\) and \(Q\) are true."
+"feedback1W","string","ja","論理積 \(Pland Q\)は, \(P, Q\)がどちらも真のとき真ですね."
+"feedback1W","string","fr","La conjonction \(P\land Q\) est vraie lorsque \(P\) et \(Q\) sont tous deux vrais."
+"feedback1W","string","de","Die Konjunktion \(P\land Q\) ist wahr, wenn sowohl \(P\) als auch \(Q\) wahr sind."
+"option2C","list","n/a","[""{@TList[2]@}"", ""{@TList[3]@}"", ""{@TList[4]@}""]"
+"option2W","list","n/a","[""{@FList[4]@}""]"
+"feedback2C","string","en","Correct. The disjunction is true when at least one of them is true."
+"feedback2C","string","ja","正解です。論理和は、少なくともどちらか一方が真のときに真になるのでしたね。"
+"feedback2C","string","fr","Correct. La disjonction est vraie lorsqu’au moins l’un des deux est vrai."
+"feedback2C","string","de","Richtig. Die Disjunktion ist wahr, wenn mindestens eine der beiden wahr ist."
+"feedback2W","string","en","The disjunction \(P\lor Q\) is true when at least one of \(P\) or \(Q\) is true."
+"feedback2W","string","ja","論理和 \(P\lor Q\) は, \(P, Q\) の少なくともどちらかが真のとき真です."
+"feedback2W","string","fr","La disjonction \(P\lor Q\) est vraie lorsque au moins l’un de \(P\) ou \(Q\) est vrai."
+"feedback2W","string","de","Die Disjunktion \(P\lor Q\) ist wahr, wenn mindestens eine von \(P\) oder \(Q\) wahr ist."

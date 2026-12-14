@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <quiz>
-<!-- question: 115488  -->
+<!-- question: 129649  -->
   <question type="stack">
     <name>
       <text>001.GaussElimRowReducedCheck-B-3x4rk2-rb</text>
     </name>
     <questiontext format="moodle_auto_format">
-      <text><![CDATA[[[lang code="en"]][[/lang]][[lang code="ja"]][[/lang]][[lang code="fr"]][[/lang]][[lang code="it"]][[/lang]][[lang code="de"]][[/lang]][[lang code="pt"]][[/lang]][[lang code="zh"]][[/lang]][[lang code="ko"]][[/lang]][[lang code="ru"]][[/lang]][[lang code="sv"]][[/lang]][[lang code="es"]][[/lang]]{@%__mcq_langcode@}
+      <text><![CDATA[[[lang code="en"]][[/lang]][[lang code="ja"]][[/lang]][[lang code="fr"]][[/lang]][[lang code="it"]][[/lang]][[lang code="de"]][[/lang]][[lang code="pt"]][[/lang]][[lang code="zh"]][[/lang]][[lang code="ko"]][[/lang]][[lang code="ru"]][[/lang]][[lang code="sv"]][[/lang]][[lang code="es"]][[/lang]]
 <p>{@qtext@}</p>
 <p>[[input:ans1]] [[validation:ans1]]</p>]]></text>
     </questiontext>
@@ -18,11 +18,12 @@
     <hidden>0</hidden>
     <idnumber></idnumber>
     <stackversion>
-      <text>2026010500</text>
+      <text>2026062900</text>
     </stackversion>
     <questionvariables>
-      <text><![CDATA[/************** You can find latest version in github/yositomi-opu/stack_question ***********/
-stack_include("https://yositomi-opu.github.io/stack_questions/ky_linear_algebra.mac");
+      <text><![CDATA[stack_include("https://yositomi-opu.github.io/stack_questions/ky_linear_algebra.mac");
+/************** You can find latest version in github/yositomi-opu/stack_question ***********/
+
 /* The difference of -cb and -rb is only type of ans1(checkbox or radio button) and this setting */
 %__mcq_rb_cb:"rb";
 /*************** some usual fuctions I use. Feel free to customize here **********************/
@@ -39,13 +40,323 @@ stack_include("https://yositomi-opu.github.io/stack_questions/tex_library.mac");
 
 /* NOTE: If the number of correct/incorrect answer patterns exceeds 5/9, increase the number of PRT nodes */
 /*       and adjust the following constants. */
-%__mcq_max_cp:5;
-%__mcq_max_wp:9;
+/* MCQ_TEMPLATE_LIMITS_BEGIN: editor pattern capacities */
+%__mcq_max_cp:15;
+%__mcq_max_wp:15;
+/* MCQ_TEMPLATE_LIMITS_END */
 
 /********************************* DO NOT EDIT HERE **************************************/
 stack_include("https://yositomi-opu.github.io/stack_questions/mcq_template_pre_cas.mac");
 /*****************************************************************************************/
-/* MCQ_WEBAPP_DATA_BASE64:eyJ2ZXJzaW9uIjoxLCJxdWVzdGlvbklkIjoiR2F1c3NFbGltUm93UmVkdWNlZENoZWNrLUItM3g0cmsyIiwibW9kZSI6InJiIiwiYmFzZUxhbmd1YWdlIjoiamEiLCJhY3RpdmVMYW5ndWFnZXMiOlsiZW4iLCJqYSIsImZyIiwiaXQiLCJkZSIsInB0IiwiemgiLCJrbyIsInJ1Iiwic3YiLCJlcyJdLCJxdWVzdGlvbkxhbmd1YWdlSW5kZXBlbmRlbnQiOmZhbHNlLCJxdWVzdGlvbnMiOnsiZW4iOnsidmFsdWUiOiJBcHBseWluZyBlbGVtZW50YXJ5IHJvdyBvcGVyYXRpb25zIHRvIHRoZSB7QCVfbnJAfVxcdGltZXN7JV9uY30gbWF0cml4IFxcKEE9XFwpIHtAbWF0QXBAfSB5aWVsZHMge0BtYXRGcUB9LiBTZWxlY3QgdGhlIGNvcnJlY3QgcGFpciBvZiB2YWx1ZXMgZm9yIFxcKHAsIHFcXCkuIiwidHlwZSI6ImNhc3RleHQifSwiamEiOnsidmFsdWUiOiJ7QCVfbnJAfVxcdGltZXN7JV9uY30g6KGM5YiXXFwoQT1cXCkge0BtYXRBcEB9IOOCkuihjOOBq+mWouOBl+OBpuWfuuacrOWkieW9ouOBmeOCi+OBqCwge0BtYXRGcUB9IOOBq+OBquOCiy4g44GT44Gu44Go44GNLCBcXChwLCBxXFwp44Gu5YCk44Gu57WE44Go44GX44Gm5q2j44GX44GE44KC44Gu44KS6YG444G577yOIiwidHlwZSI6ImNhc3RleHQifSwiZnIiOnsidmFsdWUiOiJMJ2FwcGxpY2F0aW9uIGQnb3DDqXJhdGlvbnMgw6lsw6ltZW50YWlyZXMgc3VyIGxlcyBsaWduZXMgZGUgbGEgbWF0cmljZSB7QCVfbnJAfVxcdGltZXN7JV9uY30gXFwoQT1cXCkge0BtYXRBcEB9IGRvbm5lIHtAbWF0RnFAfS4gU8OpbGVjdGlvbm5leiBsZSBjb3VwbGUgY29ycmVjdCBkZSB2YWxldXJzIGRlIFxcKHAsIHFcXCkuIiwidHlwZSI6ImNhc3RleHQifSwiaXQiOnsidmFsdWUiOiJBcHBsaWNhbmRvIG9wZXJhemlvbmkgZWxlbWVudGFyaSBzdWxsZSByaWdoZSBhbGxhIG1hdHJpY2Uge0AlX25yQH1cXHRpbWVzeyVfbmN9IFxcKEE9XFwpIHtAbWF0QXBAfSwgc2kgb3R0aWVuZSB7QG1hdEZxQH0uIFNlbGV6aW9uYSBsYSBjb3BwaWEgY29ycmV0dGEgZGkgdmFsb3JpIGRpIFxcKHAsIHFcXCkuIiwidHlwZSI6ImNhc3RleHQifSwiZGUiOnsidmFsdWUiOiJEdXJjaCBlbGVtZW50YXJlIFplaWxlbnVtZm9ybXVuZ2VuIHdpcmQgZGllIHtAJV9uckB9XFx0aW1lc3slX25jfS1NYXRyaXggXFwoQT1cXCkge0BtYXRBcEB9IGluIHtAbWF0RnFAfSDDvGJlcmbDvGhydC4gV8OkaGxlbiBTaWUgZGFzIHJpY2h0aWdlIFdlcnRlcGFhciBmw7xyIFxcKHAsIHFcXCkgYXVzLiIsInR5cGUiOiJjYXN0ZXh0In0sInB0Ijp7InZhbHVlIjoiQXBsaWNhbmRvIG9wZXJhw6fDtWVzIGVsZW1lbnRhcmVzIHNvYnJlIGFzIGxpbmhhcyDDoCBtYXRyaXoge0AlX25yQH1cXHRpbWVzeyVfbmN9IFxcKEE9XFwpIHtAbWF0QXBAfSwgb2J0w6ltLXNlIHtAbWF0RnFAfS4gU2VsZWNpb25lIG8gcGFyIGNvcnJldG8gZGUgdmFsb3JlcyBkZSBcXChwLCBxXFwpLiIsInR5cGUiOiJjYXN0ZXh0In0sInpoIjp7InZhbHVlIjoi5a+5e0AlX25yQH1cXHRpbWVzeyVfbmN955+p6Zi1XFwoQT1cXCkge0BtYXRBcEB96L+b6KGM5Yid562J6KGM5Y+Y5o2i5ZCO77yM5b6X5Yiwe0BtYXRGcUB944CC6K+36YCJ5oupXFwocCwgcVxcKeeahOato+ehruWPluWAvOe7hOWQiOOAgiIsInR5cGUiOiJjYXN0ZXh0In0sImtvIjp7InZhbHVlIjoie0AlX25yQH1cXHRpbWVzeyVfbmN9IO2WieugrCBcXChBPVxcKSB7QG1hdEFwQH3sl5Ag6riw67O4IO2WiSDsl7DsgrDsnYQg7KCB7Jqp7ZWY66m0IHtAbWF0RnFAfeqwgCDrkJzri6QuIOydtOuVjCBcXChwLCBxXFwp7J2YIOqwkuycvOuhnCDsmKzrsJTrpbgg7Iic7ISc7IyN7J2EIOqzoOultOyLnOyYpC4iLCJ0eXBlIjoiY2FzdGV4dCJ9LCJydSI6eyJ2YWx1ZSI6ItCf0L7RgdC70LUg0Y3Qu9C10LzQtdC90YLQsNGA0L3Ri9GFINC/0YDQtdC+0LHRgNCw0LfQvtCy0LDQvdC40Lkg0YHRgtGA0L7QuiDQvNCw0YLRgNC40YbQsCDRgNCw0LfQvNC10YDQsCB7QCVfbnJAfVxcdGltZXN7JV9uY30gXFwoQT1cXCkge0BtYXRBcEB9INC/0YDQuNC90LjQvNCw0LXRgiDQstC40LQge0BtYXRGcUB9LiDQktGL0LHQtdGA0LjRgtC1INC/0YDQsNCy0LjQu9GM0L3Rg9GOINC/0LDRgNGDINC30L3QsNGH0LXQvdC40LkgXFwocCwgcVxcKS4iLCJ0eXBlIjoiY2FzdGV4dCJ9LCJzdiI6eyJ2YWx1ZSI6Ik7DpHIgZWxlbWVudMOkcmEgcmFkb3BlcmF0aW9uZXIgdXRmw7ZycyBww6Uge0AlX25yQH1cXHRpbWVzeyVfbmN9LW1hdHJpc2VuIFxcKEE9XFwpIHtAbWF0QXBAfSwgZXJow6VsbHMge0BtYXRGcUB9LiBWw6RsaiBkZXQga29ycmVrdGEgdsOkcmRlcGFyZXQgZsO2ciBcXChwLCBxXFwpLiIsInR5cGUiOiJjYXN0ZXh0In0sImVzIjp7InZhbHVlIjoiQWwgYXBsaWNhciBvcGVyYWNpb25lcyBlbGVtZW50YWxlcyBwb3IgZmlsYXMgYSBsYSBtYXRyaXoge0AlX25yQH1cXHRpbWVzeyVfbmN9IFxcKEE9XFwpIHtAbWF0QXBAfSwgc2Ugb2J0aWVuZSB7QG1hdEZxQH0uIFNlbGVjY2lvbmEgZWwgcGFyIGNvcnJlY3RvIGRlIHZhbG9yZXMgZGUgXFwocCwgcVxcKS4iLCJ0eXBlIjoiY2FzdGV4dCJ9fSwicm93cyI6W3sicGF0dGVybiI6IjAxIiwidHJ1dGgiOiJDIiwiY2hvaWNlX2VuIjoiTGlzdEFMMSIsImNob2ljZV90eXBlX2VuIjoiY2FzIiwiY2hvaWNlX2xpc3RfZXhwcl9lbiI6dHJ1ZSwiY2hvaWNlX2xhbmd1YWdlX2luZGVwZW5kZW50Ijp0cnVlLCJjaG9pY2VfZnIiOiJMaXN0QUwxIiwiY2hvaWNlX3R5cGVfZnIiOiJjYXMiLCJjaG9pY2VfbGlzdF9leHByX2ZyIjp0cnVlLCJjaG9pY2VfZGUiOiJMaXN0QUwxIiwiY2hvaWNlX3R5cGVfZGUiOiJjYXMiLCJjaG9pY2VfbGlzdF9leHByX2RlIjp0cnVlLCJjaG9pY2VfaXQiOiJMaXN0QUwxIiwiY2hvaWNlX3R5cGVfaXQiOiJjYXMiLCJjaG9pY2VfbGlzdF9leHByX2l0Ijp0cnVlLCJjaG9pY2VfamEiOiJMaXN0QUwxIiwiY2hvaWNlX3R5cGVfamEiOiJjYXMiLCJjaG9pY2VfbGlzdF9leHByX2phIjp0cnVlLCJmZWVkYmFja19lbiI6IkNvcnJlY3QuIFlvdSBzZWVtIHRvIHVuZGVyc3RhbmQgdGhlIHByb3BlcnRpZXMgb2YgcmVkdWNlZCByb3cgZWNoZWxvbiBtYXRyaWNlcy4iLCJmZWVkYmFja190eXBlX2VuIjoidGV4dCIsImZlZWRiYWNrX2ZyIjoiQ29ycmVjdC4gVm91cyBzZW1ibGV6IGNvbXByZW5kcmUgbGVzIHByb3ByacOpdMOpcyBkZXMgbWF0cmljZXMgc291cyBmb3JtZSDDqWNoZWxvbm7DqWUgcsOpZHVpdGUuIiwiZmVlZGJhY2tfdHlwZV9mciI6InRleHQiLCJmZWVkYmFja19kZSI6IlJpY2h0aWcuIFNpZSBzY2hlaW5lbiBkaWUgRWlnZW5zY2hhZnRlbiB2b24gTWF0cml6ZW4gaW4gcmVkdXppZXJ0ZXIgWmVpbGVuc3R1ZmVuZm9ybSB2ZXJzdGFuZGVuIHp1IGhhYmVuLiIsImZlZWRiYWNrX3R5cGVfZGUiOiJ0ZXh0IiwiZmVlZGJhY2tfaXQiOiJDb3JyZXR0by4gU2VtYnJhIGNoZSB0dSBhYmJpYSBjb21wcmVzbyBsZSBwcm9wcmlldMOgIGRlbGxlIG1hdHJpY2kgaW4gZm9ybWEgYSBzY2FsYSByaWRvdHRhIHBlciByaWdoZS4iLCJmZWVkYmFja190eXBlX2l0IjoidGV4dCIsImZlZWRiYWNrX2phIjoi5q2j6Kej44Gn44GZLiDooqvntITpmo7mrrXooYzliJco6KGM57Ch57SE6KGM5YiXKeOBruaAp+izquOCkueQhuino+OBl+OBpuOBhOOCi+OCiOOBhuOBp+OBmS4iLCJmZWVkYmFja190eXBlX2phIjoidGV4dCIsImZlZWRiYWNrX2J5X3RydXRoIjp0cnVlLCJjaG9pY2VfcHQiOiJMaXN0QUwxIiwiY2hvaWNlX3R5cGVfcHQiOiJjYXMiLCJjaG9pY2VfbGlzdF9leHByX3B0Ijp0cnVlLCJjaG9pY2VfemgiOiJMaXN0QUwxIiwiY2hvaWNlX3R5cGVfemgiOiJjYXMiLCJjaG9pY2VfbGlzdF9leHByX3poIjp0cnVlLCJjaG9pY2Vfa28iOiJMaXN0QUwxIiwiY2hvaWNlX3R5cGVfa28iOiJjYXMiLCJjaG9pY2VfbGlzdF9leHByX2tvIjp0cnVlLCJjaG9pY2VfcnUiOiJMaXN0QUwxIiwiY2hvaWNlX3R5cGVfcnUiOiJjYXMiLCJjaG9pY2VfbGlzdF9leHByX3J1Ijp0cnVlLCJjaG9pY2Vfc3YiOiJMaXN0QUwxIiwiY2hvaWNlX3R5cGVfc3YiOiJjYXMiLCJjaG9pY2VfbGlzdF9leHByX3N2Ijp0cnVlLCJjaG9pY2VfZXMiOiJMaXN0QUwxIiwiY2hvaWNlX3R5cGVfZXMiOiJjYXMiLCJjaG9pY2VfbGlzdF9leHByX2VzIjp0cnVlLCJmZWVkYmFja19wdCI6IkNvcnJldG8uIFBhcmVjZSBxdWUgY29tcHJlZW5kZSBhcyBwcm9wcmllZGFkZXMgZGFzIG1hdHJpemVzIG5hIGZvcm1hIGVzY2Fsb25hZGEgcmVkdXppZGEgcG9yIGxpbmhhcy4iLCJmZWVkYmFja190eXBlX3B0IjoidGV4dCIsImZlZWRiYWNrX3poIjoi5Zue562U5q2j56Gu44CC55yL5p2l5L2g5bey57uP55CG6Kej5LqG566A5YyW6KGM6Zi25qKv5b2i55+p6Zi155qE5oCn6LSo44CCIiwiZmVlZGJhY2tfdHlwZV96aCI6InRleHQiLCJmZWVkYmFja19rbyI6IuygleuLteyeheuLiOuLpC4g6riw7JW9IO2WiSDsgqzri6TrpqzqvLQg7ZaJ66Cs7J2YIOyEseyniOydhCDsnpgg7J207ZW07ZWY6rOgIOyeiOuKlCDqsoMg6rCZ7Iq164uI64ukLiIsImZlZWRiYWNrX3R5cGVfa28iOiJ0ZXh0IiwiZmVlZGJhY2tfcnUiOiLQktC10YDQvdC+LiDQn9C+LdCy0LjQtNC40LzQvtC80YMsINCy0Ysg0L/QvtC90LjQvNCw0LXRgtC1INGB0LLQvtC50YHRgtCy0LAg0LzQsNGC0YDQuNGGINCyINC/0YDQuNCy0LXQtNGR0L3QvdC+0Lkg0YHRgtGD0L/QtdC90YfQsNGC0L7QuSDRhNC+0YDQvNC1LiIsImZlZWRiYWNrX3R5cGVfcnUiOiJ0ZXh0IiwiZmVlZGJhY2tfc3YiOiJSw6R0dC4gRHUgdmVya2FyIGbDtnJzdMOlIGVnZW5za2FwZXJuYSBob3MgbWF0cmlzZXIgcMOlIHJlZHVjZXJhZCB0cmFwcHN0ZWdzZm9ybS4iLCJmZWVkYmFja190eXBlX3N2IjoidGV4dCIsImZlZWRiYWNrX2VzIjoiQ29ycmVjdG8uIFBhcmVjZSBxdWUgY29tcHJlbmRlcyBsYXMgcHJvcGllZGFkZXMgZGUgbGFzIG1hdHJpY2VzIGVuIGZvcm1hIGVzY2Fsb25hZGEgcmVkdWNpZGEgcG9yIGZpbGFzLiIsImZlZWRiYWNrX3R5cGVfZXMiOiJ0ZXh0In0seyJwYXR0ZXJuIjoiMDEiLCJ0cnV0aCI6IlciLCJjaG9pY2VfZW4iOiJMaXN0QkwxIiwiY2hvaWNlX3R5cGVfZW4iOiJjYXMiLCJjaG9pY2VfbGlzdF9leHByX2VuIjp0cnVlLCJjaG9pY2VfbGFuZ3VhZ2VfaW5kZXBlbmRlbnQiOnRydWUsImNob2ljZV9mciI6Ikxpc3RCTDEiLCJjaG9pY2VfdHlwZV9mciI6ImNhcyIsImNob2ljZV9saXN0X2V4cHJfZnIiOnRydWUsImNob2ljZV9kZSI6Ikxpc3RCTDEiLCJjaG9pY2VfdHlwZV9kZSI6ImNhcyIsImNob2ljZV9saXN0X2V4cHJfZGUiOnRydWUsImNob2ljZV9pdCI6Ikxpc3RCTDEiLCJjaG9pY2VfdHlwZV9pdCI6ImNhcyIsImNob2ljZV9saXN0X2V4cHJfaXQiOnRydWUsImNob2ljZV9qYSI6Ikxpc3RCTDEiLCJjaG9pY2VfdHlwZV9qYSI6ImNhcyIsImNob2ljZV9saXN0X2V4cHJfamEiOnRydWUsImZlZWRiYWNrX2VuIjoiT25lIG9mIHRoZSB2YWx1ZXMgaXMgY29ycmVjdCwgYnV0IHRoZSBvdGhlciBhcHBlYXJzIHRvIGJlIGluY29ycmVjdC4iLCJmZWVkYmFja190eXBlX2VuIjoidGV4dCIsImZlZWRiYWNrX2ZyIjoiTCd1bmUgZGVzIHZhbGV1cnMgZXN0IGNvcnJlY3RlLCBtYWlzIGwnYXV0cmUgc2VtYmxlIGluY29ycmVjdGUuIiwiZmVlZGJhY2tfdHlwZV9mciI6InRleHQiLCJmZWVkYmFja19kZSI6IkVpbmVyIGRlciBXZXJ0ZSBpc3QgcmljaHRpZywgYWJlciBkZXIgYW5kZXJlIHNjaGVpbnQgZmFsc2NoIHp1IHNlaW4uIiwiZmVlZGJhY2tfdHlwZV9kZSI6InRleHQiLCJmZWVkYmFja19pdCI6IlVubyBkZWkgdmFsb3JpIMOoIGNvcnJldHRvLCBtYSBsJ2FsdHJvIHNlbWJyYSBlc3NlcmUgZXJyYXRvLiIsImZlZWRiYWNrX3R5cGVfaXQiOiJ0ZXh0IiwiZmVlZGJhY2tfamEiOiLkuIDmlrnjga7lgKTjga/mraPjgZfjgYTjga7jgafjgZnjgYwsIOOCguOBhuS4gOaWueOBjOmBleOBhuOCiOOBhuOBp+OBmS4iLCJmZWVkYmFja190eXBlX2phIjoidGV4dCIsImZlZWRiYWNrX2J5X3RydXRoIjp0cnVlLCJjaG9pY2VfcHQiOiJMaXN0QkwxIiwiY2hvaWNlX3R5cGVfcHQiOiJjYXMiLCJjaG9pY2VfbGlzdF9leHByX3B0Ijp0cnVlLCJjaG9pY2VfemgiOiJMaXN0QkwxIiwiY2hvaWNlX3R5cGVfemgiOiJjYXMiLCJjaG9pY2VfbGlzdF9leHByX3poIjp0cnVlLCJjaG9pY2Vfa28iOiJMaXN0QkwxIiwiY2hvaWNlX3R5cGVfa28iOiJjYXMiLCJjaG9pY2VfbGlzdF9leHByX2tvIjp0cnVlLCJjaG9pY2VfcnUiOiJMaXN0QkwxIiwiY2hvaWNlX3R5cGVfcnUiOiJjYXMiLCJjaG9pY2VfbGlzdF9leHByX3J1Ijp0cnVlLCJjaG9pY2Vfc3YiOiJMaXN0QkwxIiwiY2hvaWNlX3R5cGVfc3YiOiJjYXMiLCJjaG9pY2VfbGlzdF9leHByX3N2Ijp0cnVlLCJjaG9pY2VfZXMiOiJMaXN0QkwxIiwiY2hvaWNlX3R5cGVfZXMiOiJjYXMiLCJjaG9pY2VfbGlzdF9leHByX2VzIjp0cnVlLCJmZWVkYmFja19wdCI6IlVtIGRvcyB2YWxvcmVzIGVzdMOhIGNvcnJldG8sIG1hcyBvIG91dHJvIHBhcmVjZSBlc3RhciBpbmNvcnJldG8uIiwiZmVlZGJhY2tfdHlwZV9wdCI6InRleHQiLCJmZWVkYmFja196aCI6IuWFtuS4reS4gOS4quWAvOaYr+ato+ehrueahO+8jOS9huWPpuS4gOS4quWAvOS8vOS5juS4jeato+ehruOAgiIsImZlZWRiYWNrX3R5cGVfemgiOiJ0ZXh0IiwiZmVlZGJhY2tfa28iOiLtlZwg6rCS7J2AIOunnuyngOunjCDri6Trpbgg6rCS7J2AIO2LgOumsCDqsoMg6rCZ7Iq164uI64ukLiIsImZlZWRiYWNrX3R5cGVfa28iOiJ0ZXh0IiwiZmVlZGJhY2tfcnUiOiLQntC00L3QviDQuNC3INC30L3QsNGH0LXQvdC40Lkg0LLQtdGA0L3Qviwg0L3QviDQtNGA0YPQs9C+0LUsINC/0L4t0LLQuNC00LjQvNC+0LzRgywg0L3QtdCy0LXRgNC90L4uIiwiZmVlZGJhY2tfdHlwZV9ydSI6InRleHQiLCJmZWVkYmFja19zdiI6IkRldCBlbmEgdsOkcmRldCDDpHIga29ycmVrdCwgbWVuIGRldCBhbmRyYSB2ZXJrYXIgdmFyYSBmZWxha3RpZ3QuIiwiZmVlZGJhY2tfdHlwZV9zdiI6InRleHQiLCJmZWVkYmFja19lcyI6IlVubyBkZSBsb3MgdmFsb3JlcyBlcyBjb3JyZWN0bywgcGVybyBlbCBvdHJvIHBhcmVjZSBzZXIgaW5jb3JyZWN0by4iLCJmZWVkYmFja190eXBlX2VzIjoidGV4dCJ9LHsicGF0dGVybiI6IjAyIiwidHJ1dGgiOiJXIiwiY2hvaWNlX2VuIjoiTGlzdEJMMiIsImNob2ljZV90eXBlX2VuIjoiY2FzIiwiY2hvaWNlX2xpc3RfZXhwcl9lbiI6dHJ1ZSwiY2hvaWNlX2xhbmd1YWdlX2luZGVwZW5kZW50Ijp0cnVlLCJjaG9pY2VfZnIiOiJMaXN0QkwyIiwiY2hvaWNlX3R5cGVfZnIiOiJjYXMiLCJjaG9pY2VfbGlzdF9leHByX2ZyIjp0cnVlLCJjaG9pY2VfZGUiOiJMaXN0QkwyIiwiY2hvaWNlX3R5cGVfZGUiOiJjYXMiLCJjaG9pY2VfbGlzdF9leHByX2RlIjp0cnVlLCJjaG9pY2VfaXQiOiJMaXN0QkwyIiwiY2hvaWNlX3R5cGVfaXQiOiJjYXMiLCJjaG9pY2VfbGlzdF9leHByX2l0Ijp0cnVlLCJjaG9pY2VfamEiOiJMaXN0QkwyIiwiY2hvaWNlX3R5cGVfamEiOiJjYXMiLCJjaG9pY2VfbGlzdF9leHByX2phIjp0cnVlLCJmZWVkYmFja19lbiI6Ik9uZSBvZiB0aGUgdmFsdWVzIGlzIGNvcnJlY3QsIGJ1dCB0aGUgb3RoZXIgYXBwZWFycyB0byBiZSBpbmNvcnJlY3QuIiwiZmVlZGJhY2tfdHlwZV9lbiI6InRleHQiLCJmZWVkYmFja19mciI6IkwndW5lIGRlcyB2YWxldXJzIGVzdCBjb3JyZWN0ZSwgbWFpcyBsJ2F1dHJlIHNlbWJsZSBpbmNvcnJlY3RlLiIsImZlZWRiYWNrX3R5cGVfZnIiOiJ0ZXh0IiwiZmVlZGJhY2tfZGUiOiJFaW5lciBkZXIgV2VydGUgaXN0IHJpY2h0aWcsIGFiZXIgZGVyIGFuZGVyZSBzY2hlaW50IGZhbHNjaCB6dSBzZWluLiIsImZlZWRiYWNrX3R5cGVfZGUiOiJ0ZXh0IiwiZmVlZGJhY2tfaXQiOiJVbm8gZGVpIHZhbG9yaSDDqCBjb3JyZXR0bywgbWEgbCdhbHRybyBzZW1icmEgZXNzZXJlIGVycmF0by4iLCJmZWVkYmFja190eXBlX2l0IjoidGV4dCIsImZlZWRiYWNrX2phIjoi5LiA5pa544Gu5YCk44Gv5q2j44GX44GE44Gu44Gn44GZ44GMLCDjgoLjgYbkuIDmlrnjgYzpgZXjgYbjgojjgYbjgafjgZkuIiwiZmVlZGJhY2tfdHlwZV9qYSI6InRleHQiLCJmZWVkYmFja19ieV90cnV0aCI6dHJ1ZSwiY2hvaWNlX3B0IjoiTGlzdEJMMiIsImNob2ljZV90eXBlX3B0IjoiY2FzIiwiY2hvaWNlX2xpc3RfZXhwcl9wdCI6dHJ1ZSwiY2hvaWNlX3poIjoiTGlzdEJMMiIsImNob2ljZV90eXBlX3poIjoiY2FzIiwiY2hvaWNlX2xpc3RfZXhwcl96aCI6dHJ1ZSwiY2hvaWNlX2tvIjoiTGlzdEJMMiIsImNob2ljZV90eXBlX2tvIjoiY2FzIiwiY2hvaWNlX2xpc3RfZXhwcl9rbyI6dHJ1ZSwiY2hvaWNlX3J1IjoiTGlzdEJMMiIsImNob2ljZV90eXBlX3J1IjoiY2FzIiwiY2hvaWNlX2xpc3RfZXhwcl9ydSI6dHJ1ZSwiY2hvaWNlX3N2IjoiTGlzdEJMMiIsImNob2ljZV90eXBlX3N2IjoiY2FzIiwiY2hvaWNlX2xpc3RfZXhwcl9zdiI6dHJ1ZSwiY2hvaWNlX2VzIjoiTGlzdEJMMiIsImNob2ljZV90eXBlX2VzIjoiY2FzIiwiY2hvaWNlX2xpc3RfZXhwcl9lcyI6dHJ1ZSwiZmVlZGJhY2tfcHQiOiJVbSBkb3MgdmFsb3JlcyBlc3TDoSBjb3JyZXRvLCBtYXMgbyBvdXRybyBwYXJlY2UgZXN0YXIgaW5jb3JyZXRvLiIsImZlZWRiYWNrX3R5cGVfcHQiOiJ0ZXh0IiwiZmVlZGJhY2tfemgiOiLlhbbkuK3kuIDkuKrlgLzmmK/mraPnoa7nmoTvvIzkvYblj6bkuIDkuKrlgLzkvLzkuY7kuI3mraPnoa7jgIIiLCJmZWVkYmFja190eXBlX3poIjoidGV4dCIsImZlZWRiYWNrX2tvIjoi7ZWcIOqwkuydgCDrp57sp4Drp4wg64uk66W4IOqwkuydgCDti4DrprAg6rKDIOqwmeyKteuLiOuLpC4iLCJmZWVkYmFja190eXBlX2tvIjoidGV4dCIsImZlZWRiYWNrX3J1Ijoi0J7QtNC90L4g0LjQtyDQt9C90LDRh9C10L3QuNC5INCy0LXRgNC90L4sINC90L4g0LTRgNGD0LPQvtC1LCDQv9C+LdCy0LjQtNC40LzQvtC80YMsINC90LXQstC10YDQvdC+LiIsImZlZWRiYWNrX3R5cGVfcnUiOiJ0ZXh0IiwiZmVlZGJhY2tfc3YiOiJEZXQgZW5hIHbDpHJkZXQgw6RyIGtvcnJla3QsIG1lbiBkZXQgYW5kcmEgdmVya2FyIHZhcmEgZmVsYWt0aWd0LiIsImZlZWRiYWNrX3R5cGVfc3YiOiJ0ZXh0IiwiZmVlZGJhY2tfZXMiOiJVbm8gZGUgbG9zIHZhbG9yZXMgZXMgY29ycmVjdG8sIHBlcm8gZWwgb3RybyBwYXJlY2Ugc2VyIGluY29ycmVjdG8uIiwiZmVlZGJhY2tfdHlwZV9lcyI6InRleHQifSx7InBhdHRlcm4iOiIwMyIsInRydXRoIjoiVyIsImNob2ljZV9lbiI6Ikxpc3RCTDMiLCJjaG9pY2VfdHlwZV9lbiI6ImNhcyIsImNob2ljZV9saXN0X2V4cHJfZW4iOnRydWUsImNob2ljZV9sYW5ndWFnZV9pbmRlcGVuZGVudCI6dHJ1ZSwiY2hvaWNlX2ZyIjoiTGlzdEJMMyIsImNob2ljZV90eXBlX2ZyIjoiY2FzIiwiY2hvaWNlX2xpc3RfZXhwcl9mciI6dHJ1ZSwiY2hvaWNlX2RlIjoiTGlzdEJMMyIsImNob2ljZV90eXBlX2RlIjoiY2FzIiwiY2hvaWNlX2xpc3RfZXhwcl9kZSI6dHJ1ZSwiY2hvaWNlX2l0IjoiTGlzdEJMMyIsImNob2ljZV90eXBlX2l0IjoiY2FzIiwiY2hvaWNlX2xpc3RfZXhwcl9pdCI6dHJ1ZSwiY2hvaWNlX2phIjoiTGlzdEJMMyIsImNob2ljZV90eXBlX2phIjoiY2FzIiwiY2hvaWNlX2xpc3RfZXhwcl9qYSI6dHJ1ZSwiZmVlZGJhY2tfZW4iOiJCb3RoIHZhbHVlcyBhcHBlYXIgdG8gYmUgaW5jb3JyZWN0LiIsImZlZWRiYWNrX3R5cGVfZW4iOiJ0ZXh0IiwiZmVlZGJhY2tfZnIiOiJMZXMgZGV1eCB2YWxldXJzIHNlbWJsZW50IGluY29ycmVjdGVzLiIsImZlZWRiYWNrX3R5cGVfZnIiOiJ0ZXh0IiwiZmVlZGJhY2tfZGUiOiJCZWlkZSBXZXJ0ZSBzY2hlaW5lbiBmYWxzY2ggenUgc2Vpbi4iLCJmZWVkYmFja190eXBlX2RlIjoidGV4dCIsImZlZWRiYWNrX2l0IjoiRW50cmFtYmkgaSB2YWxvcmkgc2VtYnJhbm8gZXNzZXJlIGVycmF0aS4iLCJmZWVkYmFja190eXBlX2l0IjoidGV4dCIsImZlZWRiYWNrX2phIjoi44Gp44Gh44KJ44Gu5YCk44KC6YGV44GG44KI44GG44Gn44GZLiIsImZlZWRiYWNrX3R5cGVfamEiOiJ0ZXh0IiwiZmVlZGJhY2tfYnlfdHJ1dGgiOnRydWUsImNob2ljZV9wdCI6Ikxpc3RCTDMiLCJjaG9pY2VfdHlwZV9wdCI6ImNhcyIsImNob2ljZV9saXN0X2V4cHJfcHQiOnRydWUsImNob2ljZV96aCI6Ikxpc3RCTDMiLCJjaG9pY2VfdHlwZV96aCI6ImNhcyIsImNob2ljZV9saXN0X2V4cHJfemgiOnRydWUsImNob2ljZV9rbyI6Ikxpc3RCTDMiLCJjaG9pY2VfdHlwZV9rbyI6ImNhcyIsImNob2ljZV9saXN0X2V4cHJfa28iOnRydWUsImNob2ljZV9ydSI6Ikxpc3RCTDMiLCJjaG9pY2VfdHlwZV9ydSI6ImNhcyIsImNob2ljZV9saXN0X2V4cHJfcnUiOnRydWUsImNob2ljZV9zdiI6Ikxpc3RCTDMiLCJjaG9pY2VfdHlwZV9zdiI6ImNhcyIsImNob2ljZV9saXN0X2V4cHJfc3YiOnRydWUsImNob2ljZV9lcyI6Ikxpc3RCTDMiLCJjaG9pY2VfdHlwZV9lcyI6ImNhcyIsImNob2ljZV9saXN0X2V4cHJfZXMiOnRydWUsImZlZWRiYWNrX3B0IjoiQW1ib3Mgb3MgdmFsb3JlcyBwYXJlY2VtIGVzdGFyIGluY29ycmV0b3MuIiwiZmVlZGJhY2tfdHlwZV9wdCI6InRleHQiLCJmZWVkYmFja196aCI6IuS4pOS4quWAvOS8vOS5jumDveS4jeato+ehruOAgiIsImZlZWRiYWNrX3R5cGVfemgiOiJ0ZXh0IiwiZmVlZGJhY2tfa28iOiLrkZAg6rCSIOuqqOuRkCDti4DrprAg6rKDIOqwmeyKteuLiOuLpC4iLCJmZWVkYmFja190eXBlX2tvIjoidGV4dCIsImZlZWRiYWNrX3J1Ijoi0J7QsdCwINC30L3QsNGH0LXQvdC40Y8sINC/0L4t0LLQuNC00LjQvNC+0LzRgywg0L3QtdCy0LXRgNC90YsuIiwiZmVlZGJhY2tfdHlwZV9ydSI6InRleHQiLCJmZWVkYmFja19zdiI6IkLDpWRhIHbDpHJkZW5hIHZlcmthciB2YXJhIGZlbGFrdGlnYS4iLCJmZWVkYmFja190eXBlX3N2IjoidGV4dCIsImZlZWRiYWNrX2VzIjoiQW1ib3MgdmFsb3JlcyBwYXJlY2VuIHNlciBpbmNvcnJlY3Rvcy4iLCJmZWVkYmFja190eXBlX2VzIjoidGV4dCJ9XSwicXZhcnMiOiIvKioqKioqKioqKioqKiogR2F1c3NFbGltUm93UmVkdWNlZENoZWNrLUEgKHJiKSAqKioqKioqKioqKioqKiovXG4vKiAwMDEuTUNCIGluY2x1ZGUgZmlsZVx0XHQgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAqL1xuLyogT2JqZWN0aXZlOiBUbyBsZWFybi9jaGVjayBob3cgdG8gY2hlY2sgcm93IHJlZHVjZWQgZWNoZWxvbiAqL1xuLyogICAgICAgICAgICByYW5rOjMgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAqL1xuLyoqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqL1xuLyogYzpbMV0sIHc6WzQsIDQsIDRdOyAqL1xuaWYgbm90IG51bWJlcnAoJV9NQ1FfTlVNX09QVFMpIG9yICVfTUNRX05VTV9PUFRTPjEzIHRoZW4gJV9NQ1FfTlVNX09QVFM6NztcbiVfTUNRX05VTV9DT1BUUzoxO1xuLyoqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqL1xuJV9ycChMKTo9cmFuZG9tX3Blcm11dGF0aW9uKEwpO1xudGV4MkwoTCk6PWJsb2NrKFtzOlwiXFxcXChcIiwga10sIGZvciBrOjEgdGhydSBsZW5ndGgoTCkgZG8gczpzY29uY2F0KHMsIGlmIHN0cmluZ3AoTFtrXSkgdGhlbiBMW2tdIGVsc2UgdGV4MShMW2tdKSwgXCIgXCIpLCBzOnNjb25jYXQocywgXCJcXFxcKVwiKSwgcmV0dXJuKHMpKTtcbmFMOm1ha2VfcmFuZG9tX2Rpc3RyaWJ1dGlvbl9wbShbWzEsIDRdLCBbMiwgM10sIFszLCAyXSwgWzQsIDFdLCBbNSwgMV1dKTtcbiVfbWttYXQociwgYyk6PWdlbm1hdHJpeChsYW1iZGEoW2ksIGpdLCByYW5kKGFMKSksIHIsIGMpO1xuJV9ubWtfYWxsOiVfcnAobGlzdGlmeShjYXJ0ZXNpYW5fcHJvZHVjdCh7MSwgMiwgMywgNCwgNX0sIHsxLCAyLCAzLCA0LCA1fSkpKTtcbm5tTDpbMSwgMiwgMywgNCwgNV07XG4lX19sYW5nKEwpOj0lX19tY3FfbGFuZyhMLCAlX1NUQUNLX0xBTkcpO1xuXG5pZiBub3QgbnVtYmVycCglX25yKSB0aGVuICVfbnI6NDtcbmlmIG5vdCBudW1iZXJwKCVfbmMpIHRoZW4gJV9uYzo1O1xuaWYgbm90IGxpc3RwKCVfcHYpIHRoZW4gJV9wdjpyYW5kKFtbMSwgMiwgM10sIFsxLCAzLCA0XSwgWzEsIDIsIDRdXSk7XG5cbiVfcHZDOmxpc3RpZnkoc2V0ZGlmZmVyZW5jZShzZXRpZnkobWFrZWxpc3QoaywgaywgJV9uYykpLCBzZXRpZnkoJV9wdikpKTtcblxubWF0RjpyYW5kZWNoZWxvbiglX25yLCAlX25jLCAlX3B2LCBbLTMsIC0yLCAtMSwgMSwgMiwgM10pO1xucEw6bWFrZV9yYW5kb21fZGlzdHJpYnV0aW9uX3BtKFtbMywgMV0sIFsyLCAzXSwgWzEsIDEwXSwgWzAsIDNdXSk7XG5tYXRQOnJhbmRvbV9tYXRyaXhfZGV0X2xpc3QoJV9uciwgcEwsIFstMSwgMV0pO1xubWF0QTptYXRQLm1hdEY7XG5wcDptYXRBWzIsICVfcHZDWzJdXTtcbnFxOm1hdEZbMSwgJV9wdkNbMV1dO1xuXG5tYXRGcTpnZW5tYXRyaXgobGFtYmRhKFtpLCBqXSwgaWYgW2ksIGpdPVsxLCAlX3B2Q1sxXV0gdGhlbiBxIGVsc2UgbWF0RltpLCBqXSksICVfbnIsICVfbmMpO1xubWF0QXA6Z2VubWF0cml4KGxhbWJkYShbaSwgal0sIGlmIFtpLCBqXT1bMiwgJV9wdkNbMl1dIHRoZW4gcCBlbHNlIG1hdEFbaSwgal0pLCAlX25yLCAlX25jKTtcblxuJV9ta29wKHAsIHEpOj1jYXN0ZXh0KFwiXFwocD17QHBAfSwgcT17QHFAfVxcKVwiKTtcbkxpc3RBTDE6WyVfbWtvcChwcCwgcXEpXTtcblxuLyogd3JvbmcgbXVsdGlwbGljYXRpb24gKi9cbkxpc3RCTDE6WyVfbWtvcChwcCsxLCBxcSldO1xuTGlzdEJMMTplbmRjb25zKCVfbWtvcChwcC0xLCBxcSksIExpc3RCTDEpO1xuTGlzdEJMMTplbmRjb25zKCVfbWtvcChwcC0yLCBxcSksIExpc3RCTDEpO1xuTGlzdEJMMTplbmRjb25zKCVfbWtvcChwcCsyLCBxcSksIExpc3RCTDEpO1xuXG5MaXN0QkwyOlslX21rb3AocHAsIHFxKzEpXTtcbkxpc3RCTDI6ZW5kY29ucyglX21rb3AocHAsIHFxLTEpLCBMaXN0QkwyKTtcbkxpc3RCTDI6ZW5kY29ucyglX21rb3AocHAsIHFxKzIpLCBMaXN0QkwyKTtcbkxpc3RCTDI6ZW5kY29ucyglX21rb3AocHAsIHFxLTIpLCBMaXN0QkwyKTtcblxuTGlzdEJMMzpbJV9ta29wKHBwKzEsIHFxLTEpXTtcbkxpc3RCTDM6ZW5kY29ucyglX21rb3AocHAtMSwgcXErMSksIExpc3RCTDMpO1xuTGlzdEJMMzplbmRjb25zKCVfbWtvcChwcC0yLCBxcStyYW5kKFsxLCAyXSkpLCBMaXN0QkwzKTtcbkxpc3RCTDM6ZW5kY29ucyglX21rb3AocHArMiwgcXEtcmFuZChbMSwgMl0pKSwgTGlzdEJMMyk7XG5cbi8qKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqIFF1ZXN0aW9uIHRleHQgKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKi9cbi8qICVfX21jcV9xdGV4dEwgOiBxdWVzdGlvbiB0ZXh0IGxhbmd1YWdlIGxpc3QgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKi9cbi8qIE5PVEU6IEluIHRoZSBxdWVzdGlvbiB0ZXh0LCBzdHJpbmcgXCJfX1NFTFRZUEVfX1wiIGlzIHJlcGxhY2VkIGF1dG9tYXRpY2FsbHkuICAgICAgICAgICAqL1xuLyoqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqL1xuLyogaWYgbm90IGRlcGVuZCBvbiBsb2NhbGUsIGRlZmluZSAnJV9fbWNxX3F0ZXh0JyhtYXkgaW5jbHVkZSBfX1NFTFRZUEVfXykgb3IgJ3F0ZXh0JyBkaXJlY3RseSAqL1xuLyogTUNRX1dFQkFQUF9TTE9UOnF0ZXh0ICovXG5cbi8qKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKiBMaXN0IG9mIHBhdHRlcm5zL2ZlZWRiYWNrcyAqKioqKioqKioqKioqKioqKioqKioqKioqKioqKi9cbi8qICBUaGlzIHRlbXBsYXRlIGFzc3VtZXMgdGhlIGxpc3RzICVfX0NvcHQ/TCwgJV9fV29wdD9MIGRvZXMgbm90IGRlcGVuZCBvbiB0aGUgbG9jYWxlLiAgKi9cbi8qICBJZiBpdCBkZXBlbmRzIG9uIHRoZSBsb2NhbGUsIHBsZWFzZSBzZXQgdXAgdGhlIGxpc3QgdXNpbmcgJV9TVEFDS19MQU5HLiAgICAgICAgICAgICAgKi9cbi8qKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKi9cbi8qIENvcnJlY3QgcGF0dGVybiAxICovXG4vKiBNQ1FfV0VCQVBQX1NMT1Q6Q29wdDEgKi9cbi8qIE1DUV9XRUJBUFBfU0xPVDpDbXNnMSAqL1xuXG4vKiBXcm9uZyBhbnN3ZXIgcGF0dGVybiAxICovXG4vKiBNQ1FfV0VCQVBQX1NMT1Q6V29wdDEgKi9cbi8qIE1DUV9XRUJBUFBfU0xPVDpXbXNnMSAqL1xuXG4vKiBXcm9uZyBhbnN3ZXIgcGF0dGVybiAxICovXG4vKiBNQ1FfV0VCQVBQX1NMT1Q6V29wdDIgKi9cbi8qIE1DUV9XRUJBUFBfU0xPVDpXbXNnMiAqL1xuXG4vKiBXcm9uZyBhbnN3ZXIgcGF0dGVybiAxICovXG4vKiBNQ1FfV0VCQVBQX1NMT1Q6V29wdDMgKi9cbi8qIE1DUV9XRUJBUFBfU0xPVDpXbXNnMyAqL1xuXG5cbi8qKioqKioqKioqIEVPRiAqKioqKioqKioqL1xuIiwicGFyYW1ldGVycyI6IiVfbnI6MztcbiVfbmM6NDtcbiVfcHY6cmFuZChbWzEsIDJdLCBbMSwgM11dKTsiLCJzZXR0aW5ncyI6eyJub0NvcnJlY3RPcHRpb24iOmZhbHNlLCJub0lkZWFPcHRpb24iOmZhbHNlLCJyYWRpb011bHRpcGxlUHJvbXB0IjpmYWxzZSwiY2FzdGV4dFRlbXBsYXRlIjp0cnVlLCJzY29yaW5nTWV0aG9kIjoiMSIsIm51bU9wdGlvbnMiOiI3IiwibnVtQ29ycmVjdCI6IjEiLCJyYW5kb21Db3JyZWN0IjpmYWxzZSwiY29ycmVjdENvdW50cyI6IjEsIDIiLCJyZXF1aXJlUGFpcnMiOmZhbHNlLCJmZWVkYmFja0J5VHJ1dGgiOmZhbHNlLCJmZWVkYmFja01vZGUiOiJ0cnVlIn0sImxlZ2FjeVF1ZXN0aW9uSW5wdXRzIjp7ImVuIjp7Im9yaWdpbmFsIjoic2NvbmNhdChcIlRoZSBcIiwgdGV4MkwoWyVfbnIsIFwiXFxcXHRpbWVzXCIsICVfbmNdKSwgXCIgbWF0cml4IFxcXFwoQT1cXFxcKVwiLCB0ZXgyKG1hdEEpLCBcIiBpcyB0cmFuc2Zvcm1lZCBpbnRvIFwiLCB0ZXgyKG1hdEZRKSwgXCIgYnkgZWxlbWVudGFyeSByb3cgb3BlcmF0aW9ucy4gQ2hvb3NlIHRoZSBjb3JyZWN0IHBhaXIgb2YgdmFsdWVzIG9mIFxcXFwocCwgcVxcXFwpLlwiKSIsImNvbnZlcnRlZCI6IlRoZSBcXCh7QCVfbnJAfSBcXHRpbWVzIHtAJV9uY0B9XFwpIG1hdHJpeCBcXChBPVxcKXtAbWF0QUB9IGlzIHRyYW5zZm9ybWVkIGludG8ge0BtYXRGUUB9IGJ5IGVsZW1lbnRhcnkgcm93IG9wZXJhdGlvbnMuIENob29zZSB0aGUgY29ycmVjdCBwYWlyIG9mIHZhbHVlcyBvZiBcXChwLCBxXFwpLiJ9LCJmciI6eyJvcmlnaW5hbCI6InNjb25jYXQoXCJMYSBtYXRyaWNlIFwiLCB0ZXgyTChbJV9uciwgXCJcXFxcdGltZXNcIiwgJV9uY10pLCBcIiBcXFxcKEE9XFxcXClcIiwgdGV4MihtYXRBKSwgXCIgZXN0IHRyYW5zZm9ybcOpZSBlbiBcIiwgdGV4MihtYXRGUSksIFwiIHBhciBkZXMgb3DDqXJhdGlvbnMgw6lsw6ltZW50YWlyZXMgc3VyIGxlcyBsaWduZXMuIENob2lzaXNzZXogbGUgY291cGxlIGNvcnJlY3QgZGUgdmFsZXVycyBkZSBcXFxcKHAsIHFcXFxcKS5cIikiLCJjb252ZXJ0ZWQiOiJMYSBtYXRyaWNlIFxcKHtAJV9uckB9IFxcdGltZXMge0AlX25jQH1cXCkgXFwoQT1cXCl7QG1hdEFAfSBlc3QgdHJhbnNmb3Jtw6llIGVuIHtAbWF0RlFAfSBwYXIgZGVzIG9ww6lyYXRpb25zIMOpbMOpbWVudGFpcmVzIHN1ciBsZXMgbGlnbmVzLiBDaG9pc2lzc2V6IGxlIGNvdXBsZSBjb3JyZWN0IGRlIHZhbGV1cnMgZGUgXFwocCwgcVxcKS4ifSwiaXQiOnsib3JpZ2luYWwiOiJzY29uY2F0KFwiTGEgbWF0cmljZSBcIiwgdGV4MkwoWyVfbnIsIFwiXFxcXHRpbWVzXCIsICVfbmNdKSwgXCIgXFxcXChBPVxcXFwpXCIsIHRleDIobWF0QSksIFwiIHZpZW5lIHRyYXNmb3JtYXRhIGluIFwiLCB0ZXgyKG1hdEZRKSwgXCIgbWVkaWFudGUgb3BlcmF6aW9uaSBlbGVtZW50YXJpIGRpIHJpZ2EuIFNjZWdsaSBsYSBjb3BwaWEgY29ycmV0dGEgZGkgdmFsb3JpIGRpIFxcXFwocCwgcVxcXFwpLlwiKSIsImNvbnZlcnRlZCI6IkxhIG1hdHJpY2UgXFwoe0AlX25yQH0gXFx0aW1lcyB7QCVfbmNAfVxcKSBcXChBPVxcKXtAbWF0QUB9IHZpZW5lIHRyYXNmb3JtYXRhIGluIHtAbWF0RlFAfSBtZWRpYW50ZSBvcGVyYXppb25pIGVsZW1lbnRhcmkgZGkgcmlnYS4gU2NlZ2xpIGxhIGNvcHBpYSBjb3JyZXR0YSBkaSB2YWxvcmkgZGkgXFwocCwgcVxcKS4ifSwiZGUiOnsib3JpZ2luYWwiOiJzY29uY2F0KFwiRGllIFwiLCB0ZXgyTChbJV9uciwgXCJcXFxcdGltZXNcIiwgJV9uY10pLCBcIi1NYXRyaXggXFxcXChBPVxcXFwpXCIsIHRleDIobWF0QSksIFwiIHdpcmQgZHVyY2ggZWxlbWVudGFyZSBaZWlsZW51bWZvcm11bmdlbiBpbiBcIiwgdGV4MihtYXRGUSksIFwiIHVtZ2Vmb3JtdC4gV8OkaGxlbiBTaWUgZGFzIHJpY2h0aWdlIFdlcnRlcGFhciBmw7xyIFxcXFwocCwgcVxcXFwpLlwiKSIsImNvbnZlcnRlZCI6IkRpZSBcXCh7QCVfbnJAfSBcXHRpbWVzIHtAJV9uY0B9XFwpLU1hdHJpeCBcXChBPVxcKXtAbWF0QUB9IHdpcmQgZHVyY2ggZWxlbWVudGFyZSBaZWlsZW51bWZvcm11bmdlbiBpbiB7QG1hdEZRQH0gdW1nZWZvcm10LiBXw6RobGVuIFNpZSBkYXMgcmljaHRpZ2UgV2VydGVwYWFyIGbDvHIgXFwocCwgcVxcKS4ifX0sImluY2x1ZGVGaWxlbmFtZSI6IkdhdXNzRWxpbVJvd1JlZHVjZWRDaGVjay1BLnR4dCIsImluY2x1ZGVTb3VyY2UiOm51bGx9 */
+/* MCQ_WEBAPP_EDITOR_V1
+{
+  "schema": "mcq-webapp-editor-v1",
+  "version": 1,
+  "libraryIncludes": {
+    "ky_linear_algebra": "https:\u002f\u002fyositomi-opu.github.io\u002fstack_questions\u002fky_linear_algebra.mac"
+  },
+  "questionId": "GaussElimRowReducedCheck-B-3x4rk2",
+  "mode": "rb",
+  "baseLanguage": "ja",
+  "activeLanguages": [
+    "en",
+    "ja",
+    "fr",
+    "it",
+    "de",
+    "pt",
+    "zh",
+    "ko",
+    "ru",
+    "sv",
+    "es"
+  ],
+  "questionLanguageIndependent": false,
+  "questions": {
+    "en": {
+      "type": "castext"
+    },
+    "ja": {
+      "type": "castext"
+    },
+    "fr": {
+      "type": "castext"
+    },
+    "it": {
+      "type": "castext"
+    },
+    "de": {
+      "type": "castext"
+    },
+    "pt": {
+      "type": "castext"
+    },
+    "zh": {
+      "type": "castext"
+    },
+    "ko": {
+      "type": "castext"
+    },
+    "ru": {
+      "type": "castext"
+    },
+    "sv": {
+      "type": "castext"
+    },
+    "es": {
+      "type": "castext"
+    }
+  },
+  "parameters": "%_nr:3;\n%_nc:4;\n%_pv:rand([[1, 2], [1, 3]]);",
+  "settings": {
+    "noCorrectOption": false,
+    "noIdeaOption": false,
+    "radioMultiplePrompt": false,
+    "castextTemplate": true,
+    "scoringMethod": "1",
+    "numOptions": "7",
+    "numCorrect": "1",
+    "randomCorrect": false,
+    "correctCounts": "1, 2",
+    "requirePairs": false,
+    "feedbackByTruth": true,
+    "feedbackMode": "true"
+  },
+  "xmlFilename": "",
+  "includeFilename": "GaussElimRowReducedCheck-A.txt",
+  "includeSource": null,
+  "options": {
+    "option1C": [
+      {
+        "pattern": "01",
+        "candidate_id": "",
+        "choice_verbatim": true,
+        "feedback_verbatim": false,
+        "choice_language_independent": true,
+        "feedback_language_independent": false,
+        "feedback_by_truth": true,
+        "languages": {
+          "en": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "ja": {
+            "input_type": "cas_list",
+            "feedback_type": "string"
+          },
+          "fr": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "it": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "de": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "pt": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "zh": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "ko": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "ru": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "sv": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "es": {
+            "input_type": "string",
+            "feedback_type": "string"
+          }
+        }
+      }
+    ],
+    "option1W": [
+      {
+        "pattern": "01",
+        "candidate_id": "",
+        "choice_verbatim": true,
+        "feedback_verbatim": false,
+        "choice_language_independent": true,
+        "feedback_language_independent": false,
+        "feedback_by_truth": true,
+        "languages": {
+          "en": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "ja": {
+            "input_type": "cas_list",
+            "feedback_type": "string"
+          },
+          "fr": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "it": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "de": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "pt": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "zh": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "ko": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "ru": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "sv": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "es": {
+            "input_type": "string",
+            "feedback_type": "string"
+          }
+        }
+      }
+    ],
+    "option2W": [
+      {
+        "pattern": "02",
+        "candidate_id": "",
+        "choice_verbatim": true,
+        "feedback_verbatim": false,
+        "choice_language_independent": true,
+        "feedback_language_independent": false,
+        "feedback_by_truth": true,
+        "languages": {
+          "en": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "ja": {
+            "input_type": "cas_list",
+            "feedback_type": "string"
+          },
+          "fr": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "it": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "de": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "pt": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "zh": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "ko": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "ru": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "sv": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "es": {
+            "input_type": "string",
+            "feedback_type": "string"
+          }
+        }
+      }
+    ],
+    "option3W": [
+      {
+        "pattern": "03",
+        "candidate_id": "",
+        "choice_verbatim": true,
+        "feedback_verbatim": false,
+        "choice_language_independent": true,
+        "feedback_language_independent": false,
+        "feedback_by_truth": true,
+        "languages": {
+          "en": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "ja": {
+            "input_type": "cas_list",
+            "feedback_type": "string"
+          },
+          "fr": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "it": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "de": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "pt": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "zh": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "ko": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "ru": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "sv": {
+            "input_type": "string",
+            "feedback_type": "string"
+          },
+          "es": {
+            "input_type": "string",
+            "feedback_type": "string"
+          }
+        }
+      }
+    ]
+  }
+}
+*/
 
 /******************************** MAIN QUESTION VARIABLES ********************************/
 
@@ -155,9 +466,10 @@ ListBL3:endcons(%_mkop(pp+2, qq-rand([1, 2])), ListBL3);
  ["es", castext("Al aplicar operaciones elementales por filas a la matriz {@%_nr@}\\times{@%_nc@} \\(A=\\) {@matAp@}, se obtiene {@matFq@}. Selecciona el par correcto de valores de \\(p, q\\).")]];
 
 /* Fixed true/false patterns (pair requirement disabled). */
+/* MCQ_FIXED_CHOICES_BEGIN */
 
-%__CoptL1:ListAL1;
-%__Cmsg1L:[["en", castext("Correct. You seem to understand the properties of reduced row echelon matrices.")],
+opt1C:ListAL1;
+msg1C:%__mcq_lang([["en", castext("Correct. You seem to understand the properties of reduced row echelon matrices.")],
  ["ja", castext("正解です. 被約階段行列(行簡約行列)の性質を理解しているようです.")],
  ["fr", castext("Correct. Vous semblez comprendre les propriétés des matrices sous forme échelonnée réduite.")],
  ["it", castext("Corretto. Sembra che tu abbia compreso le proprietà delle matrici in forma a scala ridotta per righe.")],
@@ -167,10 +479,11 @@ ListBL3:endcons(%_mkop(pp+2, qq-rand([1, 2])), ListBL3);
  ["ko", castext("정답입니다. 기약 행 사다리꼴 행렬의 성질을 잘 이해하고 있는 것 같습니다.")],
  ["ru", castext("Верно. По-видимому, вы понимаете свойства матриц в приведённой ступенчатой форме.")],
  ["sv", castext("Rätt. Du verkar förstå egenskaperna hos matriser på reducerad trappstegsform.")],
- ["es", castext("Correcto. Parece que comprendes las propiedades de las matrices en forma escalonada reducida por filas.")]];
-
-%__WoptL1:ListBL1;
-%__Wmsg1L:[["en", castext("One of the values is correct, but the other appears to be incorrect.")],
+ ["es", castext("Correcto. Parece que comprendes las propiedades de las matrices en forma escalonada reducida por filas.")]], %_STACK_LANG);
+%__CoptL1:opt1C;
+%__Cmsg1:msg1C;
+opt1W:ListBL1;
+msg1W:%__mcq_lang([["en", castext("One of the values is correct, but the other appears to be incorrect.")],
  ["ja", castext("一方の値は正しいのですが, もう一方が違うようです.")],
  ["fr", castext("L'une des valeurs est correcte, mais l'autre semble incorrecte.")],
  ["it", castext("Uno dei valori è corretto, ma l'altro sembra essere errato.")],
@@ -180,10 +493,11 @@ ListBL3:endcons(%_mkop(pp+2, qq-rand([1, 2])), ListBL3);
  ["ko", castext("한 값은 맞지만 다른 값은 틀린 것 같습니다.")],
  ["ru", castext("Одно из значений верно, но другое, по-видимому, неверно.")],
  ["sv", castext("Det ena värdet är korrekt, men det andra verkar vara felaktigt.")],
- ["es", castext("Uno de los valores es correcto, pero el otro parece ser incorrecto.")]];
-
-%__WoptL2:ListBL2;
-%__Wmsg2L:[["en", castext("One of the values is correct, but the other appears to be incorrect.")],
+ ["es", castext("Uno de los valores es correcto, pero el otro parece ser incorrecto.")]], %_STACK_LANG);
+%__WoptL1:opt1W;
+%__Wmsg1:msg1W;
+opt2W:ListBL2;
+msg2W:%__mcq_lang([["en", castext("One of the values is correct, but the other appears to be incorrect.")],
  ["ja", castext("一方の値は正しいのですが, もう一方が違うようです.")],
  ["fr", castext("L'une des valeurs est correcte, mais l'autre semble incorrecte.")],
  ["it", castext("Uno dei valori è corretto, ma l'altro sembra essere errato.")],
@@ -193,10 +507,11 @@ ListBL3:endcons(%_mkop(pp+2, qq-rand([1, 2])), ListBL3);
  ["ko", castext("한 값은 맞지만 다른 값은 틀린 것 같습니다.")],
  ["ru", castext("Одно из значений верно, но другое, по-видимому, неверно.")],
  ["sv", castext("Det ena värdet är korrekt, men det andra verkar vara felaktigt.")],
- ["es", castext("Uno de los valores es correcto, pero el otro parece ser incorrecto.")]];
-
-%__WoptL3:ListBL3;
-%__Wmsg3L:[["en", castext("Both values appear to be incorrect.")],
+ ["es", castext("Uno de los valores es correcto, pero el otro parece ser incorrecto.")]], %_STACK_LANG);
+%__WoptL2:opt2W;
+%__Wmsg2:msg2W;
+opt3W:ListBL3;
+msg3W:%__mcq_lang([["en", castext("Both values appear to be incorrect.")],
  ["ja", castext("どちらの値も違うようです.")],
  ["fr", castext("Les deux valeurs semblent incorrectes.")],
  ["it", castext("Entrambi i valori sembrano essere errati.")],
@@ -206,8 +521,10 @@ ListBL3:endcons(%_mkop(pp+2, qq-rand([1, 2])), ListBL3);
  ["ko", castext("두 값 모두 틀린 것 같습니다.")],
  ["ru", castext("Оба значения, по-видимому, неверны.")],
  ["sv", castext("Båda värdena verkar vara felaktiga.")],
- ["es", castext("Ambos valores parecen ser incorrectos.")]];
-
+ ["es", castext("Ambos valores parecen ser incorrectos.")]], %_STACK_LANG);
+%__WoptL3:opt3W;
+%__Wmsg3:msg3W;
+/* MCQ_FIXED_CHOICES_END */
 /**************** End of generated variables ****************/
 
 /***************************** END OF MAIN QUESTION VARIABLES ****************************/
@@ -216,7 +533,6 @@ ListBL3:endcons(%_mkop(pp+2, qq-rand([1, 2])), ListBL3);
 /*************** patterns is automatically generate by the post template *****************/
 stack_include("https://yositomi-opu.github.io/stack_questions/mcq_template_post_cas.mac");
 /*****************************************************************************************/
-
 %__mcq_langcode:castext("[[lang code=\"en\"]][[/lang]][[lang code=\"ja\"]][[/lang]][[lang code=\"fr\"]][[/lang]][[lang code=\"it\"]][[/lang]][[lang code=\"de\"]][[/lang]][[lang code=\"pt\"]][[/lang]][[lang code=\"zh\"]][[/lang]][[lang code=\"ko\"]][[/lang]][[lang code=\"ru\"]][[/lang]][[lang code=\"sv\"]][[/lang]][[lang code=\"es\"]][[/lang]]");
 ]]></text>
     </questionvariables>
@@ -224,7 +540,7 @@ stack_include("https://yositomi-opu.github.io/stack_questions/mcq_template_post_
       <text>[[feedback:prt1]]</text>
     </specificfeedback>
     <questionnote format="html">
-      <text>001.GaussElimRowReducedCheck-B-3x4rk2-rb</text>
+      <text>{@map(first,ta1)@}:{@ta1@}</text>
     </questionnote>
     <questiondescription format="html">
       <text></text>
@@ -233,46 +549,13 @@ stack_include("https://yositomi-opu.github.io/stack_questions/mcq_template_post_
     <assumepositive>0</assumepositive>
     <assumereal>0</assumereal>
     <prtcorrect format="html">
-      <text><![CDATA[<span style="font-size: 1.5em; color:green;"><i class="fa fa-check"></i></span>
-<span lang="ja" class="multilang">よくできました。正解です！</span>
-<span lang="en" class="multilang">Well done! Spot on!</span>
-<span lang="es" class="multilang">¡Muy bien! ¡Respuesta correcta!</span>
-<span lang="fr" class="multilang">Bravo ! Bonne réponse !</span>
-<span lang="it" class="multilang">Ben fatto! Risposta corretta!</span>
-<span lang="de" class="multilang">Gut gemacht! Richtig!</span>
-<span lang="pt" class="multilang">Muito bem! Resposta correta!</span>
-<span lang="zh" class="multilang">做得很好！回答正确！</span>
-<span lang="ko" class="multilang">잘했습니다! 정답입니다!</span>
-<span lang="ru" class="multilang">Отлично! Верно!</span>
-<span lang="sv" class="multilang">Bra gjort! Rätt svar!</span>]]></text>
+      <text><![CDATA[[[commonstring key="symbolicprtcorrectfeedback"/]] [[commonstring key="defaultprtcorrectfeedback"/]]]]></text>
     </prtcorrect>
     <prtpartiallycorrect format="html">
-      <text><![CDATA[<span style="font-size: 1.5em; color:orange;"><i class="fa fa-adjust"></i></span>
-<span lang="ja" class="multilang">部分的に正解です。</span>
-<span lang="en" class="multilang">Partially correct!</span>
-<span lang="es" class="multilang">Parcialmente correcto.</span>
-<span lang="fr" class="multilang">Partiellement correct.</span>
-<span lang="it" class="multilang">Parzialmente corretto.</span>
-<span lang="de" class="multilang">Teilweise richtig.</span>
-<span lang="pt" class="multilang">Parcialmente correto.</span>
-<span lang="zh" class="multilang">部分正确。</span>
-<span lang="ko" class="multilang">부분적으로 맞았습니다.</span>
-<span lang="ru" class="multilang">Частично верно.</span>
-<span lang="sv" class="multilang">Delvis rätt.</span>]]></text>
+      <text><![CDATA[[[commonstring key="symbolicprtpartiallycorrectfeedback"/]] [[commonstring key="defaultprtpartiallycorrectfeedback"/]]]]></text>
     </prtpartiallycorrect>
     <prtincorrect format="html">
-      <text><![CDATA[<span style="font-size: 1.5em; color:red;"><i class="fa fa-times"></i></span>
-<span lang="ja" class="multilang">間違いです。</span>
-<span lang="en" class="multilang">Incorrect!</span>
-<span lang="es" class="multilang">Respuesta incorrecta.</span>
-<span lang="fr" class="multilang">Incorrect.</span>
-<span lang="it" class="multilang">Errato.</span>
-<span lang="de" class="multilang">Falsch.</span>
-<span lang="pt" class="multilang">Incorreto.</span>
-<span lang="zh" class="multilang">回答错误。</span>
-<span lang="ko" class="multilang">오답입니다.</span>
-<span lang="ru" class="multilang">Неверно.</span>
-<span lang="sv" class="multilang">Felaktigt.</span>]]></text>
+      <text><![CDATA[[[commonstring key="symbolicprtincorrectfeedback"/]] [[commonstring key="defaultprtincorrectfeedback"/]]]]></text>
     </prtincorrect>
     <decimals>.</decimals>
     <scientificnotation>*10</scientificnotation>
@@ -308,8 +591,7 @@ stack_include("https://yositomi-opu.github.io/stack_questions/mcq_template_post_
       <autosimplify>1</autosimplify>
       <feedbackstyle>1</feedbackstyle>
       <feedbackvariables>
-        <text><![CDATA[stack_include("https://yositomi-opu.github.io/stack_questions/mcq_template_fvar_cas.mac");
-]]></text>
+        <text><![CDATA[stack_include("https://yositomi-opu.github.io/stack_questions/mcq_template_fvar_cas.mac");]]></text>
       </feedbackvariables>
       <node>
         <name>0</name>
@@ -325,7 +607,7 @@ stack_include("https://yositomi-opu.github.io/stack_questions/mcq_template_post_
         <truenextnode>-1</truenextnode>
         <trueanswernote>prt1-1-T</trueanswernote>
         <truefeedback format="html">
-          <text><![CDATA[{@%__mcq_langcode@}
+          <text><![CDATA[[[lang code="en"]][[/lang]][[lang code="ja"]][[/lang]][[lang code="fr"]][[/lang]][[lang code="it"]][[/lang]][[lang code="de"]][[/lang]][[lang code="pt"]][[/lang]][[lang code="zh"]][[/lang]][[lang code="ko"]][[/lang]][[lang code="ru"]][[/lang]][[lang code="sv"]][[/lang]][[lang code="es"]][[/lang]]
 <p>{@%__mcq_noidea_checked@}</p>]]></text>
         </truefeedback>
         <falsescoremode>-</falsescoremode>
@@ -351,8 +633,8 @@ stack_include("https://yositomi-opu.github.io/stack_questions/mcq_template_post_
         <truenextnode>2</truenextnode>
         <trueanswernote>prt1-2-T</trueanswernote>
         <truefeedback format="html">
-          <text><![CDATA[<!-- ラジオボタンで正解オプションが 2個以上ある場合に対応 -->
-{@%__mcq_langcode@}
+          <text><![CDATA[[[lang code="en"]][[/lang]][[lang code="ja"]][[/lang]][[lang code="fr"]][[/lang]][[lang code="it"]][[/lang]][[lang code="de"]][[/lang]][[lang code="pt"]][[/lang]][[lang code="zh"]][[/lang]][[lang code="ko"]][[/lang]][[lang code="ru"]][[/lang]][[lang code="sv"]][[/lang]][[lang code="es"]][[/lang]]<!-- ラジオボタンで正解オプションが 2個以上ある場合に対応 -->
+
 <p>{@msg@}</p>]]></text>
         </truefeedback>
         <falsescoremode>=</falsescoremode>
@@ -361,20 +643,20 @@ stack_include("https://yositomi-opu.github.io/stack_questions/mcq_template_post_
         <falsenextnode>2</falsenextnode>
         <falseanswernote>prt1-2-F</falseanswernote>
         <falsefeedback format="html">
-          <text><![CDATA[<!-- general error / 一般の誤り -->
-{@%__mcq_langcode@}
+          <text><![CDATA[[[lang code="en"]][[/lang]][[lang code="ja"]][[/lang]][[lang code="fr"]][[/lang]][[lang code="it"]][[/lang]][[lang code="de"]][[/lang]][[lang code="pt"]][[/lang]][[lang code="zh"]][[/lang]][[lang code="ko"]][[/lang]][[lang code="ru"]][[/lang]][[lang code="sv"]][[/lang]][[lang code="es"]][[/lang]]<!-- general error / 一般の誤り -->
+
 <p>{@msg@}. </p>
 <p>Score: {@sc@}</p>]]></text>
         </falsefeedback>
       </node>
       <node>
         <name>10</name>
-        <description>Wrong(Incorrect) Pattern 4</description>
+        <description>Correct Pattern 9</description>
         <answertest>AlgEquiv</answertest>
-        <sans>flgWL[4]</sans>
+        <sans>flgCL[9]</sans>
         <tans>true</tans>
         <testoptions></testoptions>
-        <quiet>1</quiet>
+        <quiet>0</quiet>
         <truescoremode>+</truescoremode>
         <truescore>0</truescore>
         <truepenalty></truepenalty>
@@ -394,12 +676,12 @@ stack_include("https://yositomi-opu.github.io/stack_questions/mcq_template_post_
       </node>
       <node>
         <name>11</name>
-        <description>Wrong(Incorrect) Pattern 5</description>
+        <description>Correct Pattern 10</description>
         <answertest>AlgEquiv</answertest>
-        <sans>flgWL[5]</sans>
+        <sans>flgCL[10]</sans>
         <tans>true</tans>
         <testoptions></testoptions>
-        <quiet>1</quiet>
+        <quiet>0</quiet>
         <truescoremode>+</truescoremode>
         <truescore>0</truescore>
         <truepenalty></truepenalty>
@@ -419,12 +701,12 @@ stack_include("https://yositomi-opu.github.io/stack_questions/mcq_template_post_
       </node>
       <node>
         <name>12</name>
-        <description>Wrong(Incorrect) Pattern 6</description>
+        <description>Correct Pattern 11</description>
         <answertest>AlgEquiv</answertest>
-        <sans>flgWL[6]</sans>
+        <sans>flgCL[11]</sans>
         <tans>true</tans>
         <testoptions></testoptions>
-        <quiet>1</quiet>
+        <quiet>0</quiet>
         <truescoremode>+</truescoremode>
         <truescore>0</truescore>
         <truepenalty></truepenalty>
@@ -444,12 +726,12 @@ stack_include("https://yositomi-opu.github.io/stack_questions/mcq_template_post_
       </node>
       <node>
         <name>13</name>
-        <description>Wrong(Incorrect) Pattern 7</description>
+        <description>Correct Pattern 12</description>
         <answertest>AlgEquiv</answertest>
-        <sans>flgWL[7]</sans>
+        <sans>flgCL[12]</sans>
         <tans>true</tans>
         <testoptions></testoptions>
-        <quiet>1</quiet>
+        <quiet>0</quiet>
         <truescoremode>+</truescoremode>
         <truescore>0</truescore>
         <truepenalty></truepenalty>
@@ -469,12 +751,12 @@ stack_include("https://yositomi-opu.github.io/stack_questions/mcq_template_post_
       </node>
       <node>
         <name>14</name>
-        <description>Wrong(Incorrect) Pattern 8</description>
+        <description>Correct Pattern 13</description>
         <answertest>AlgEquiv</answertest>
-        <sans>flgWL[8]</sans>
+        <sans>flgCL[13]</sans>
         <tans>true</tans>
         <testoptions></testoptions>
-        <quiet>1</quiet>
+        <quiet>0</quiet>
         <truescoremode>+</truescoremode>
         <truescore>0</truescore>
         <truepenalty></truepenalty>
@@ -494,16 +776,16 @@ stack_include("https://yositomi-opu.github.io/stack_questions/mcq_template_post_
       </node>
       <node>
         <name>15</name>
-        <description>Wrong(Incorrect) Pattern 9</description>
+        <description>Correct Pattern 14</description>
         <answertest>AlgEquiv</answertest>
-        <sans>flgWL[9]</sans>
+        <sans>flgCL[14]</sans>
         <tans>true</tans>
         <testoptions></testoptions>
         <quiet>0</quiet>
         <truescoremode>+</truescoremode>
         <truescore>0</truescore>
         <truepenalty></truepenalty>
-        <truenextnode>-1</truenextnode>
+        <truenextnode>16</truenextnode>
         <trueanswernote>prt1-16-T</trueanswernote>
         <truefeedback format="html">
           <text></text>
@@ -511,8 +793,108 @@ stack_include("https://yositomi-opu.github.io/stack_questions/mcq_template_post_
         <falsescoremode>-</falsescoremode>
         <falsescore>0</falsescore>
         <falsepenalty></falsepenalty>
-        <falsenextnode>-1</falsenextnode>
+        <falsenextnode>16</falsenextnode>
         <falseanswernote>prt1-16-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
+        <name>16</name>
+        <description>Correct Pattern 15</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgCL[15]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>0</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>17</truenextnode>
+        <trueanswernote>prt1-17-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>17</falsenextnode>
+        <falseanswernote>prt1-17-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
+        <name>17</name>
+        <description>Wrong(Incorrect) Pattern 1</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgWL[1]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>1</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>18</truenextnode>
+        <trueanswernote>prt1-18-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>18</falsenextnode>
+        <falseanswernote>prt1-18-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
+        <name>18</name>
+        <description>Wrong(Incorrect) Pattern 2</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgWL[2]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>1</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>19</truenextnode>
+        <trueanswernote>prt1-19-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>19</falsenextnode>
+        <falseanswernote>prt1-19-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
+        <name>19</name>
+        <description>Wrong(Incorrect) Pattern 3</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgWL[3]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>1</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>20</truenextnode>
+        <trueanswernote>prt1-20-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>20</falsenextnode>
+        <falseanswernote>prt1-20-F</falseanswernote>
         <falsefeedback format="html">
           <text></text>
         </falsefeedback>
@@ -543,6 +925,256 @@ stack_include("https://yositomi-opu.github.io/stack_questions/mcq_template_post_
         </falsefeedback>
       </node>
       <node>
+        <name>20</name>
+        <description>Wrong(Incorrect) Pattern 4</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgWL[4]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>1</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>21</truenextnode>
+        <trueanswernote>prt1-21-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>21</falsenextnode>
+        <falseanswernote>prt1-21-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
+        <name>21</name>
+        <description>Wrong(Incorrect) Pattern 5</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgWL[5]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>1</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>22</truenextnode>
+        <trueanswernote>prt1-22-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>22</falsenextnode>
+        <falseanswernote>prt1-22-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
+        <name>22</name>
+        <description>Wrong(Incorrect) Pattern 6</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgWL[6]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>1</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>23</truenextnode>
+        <trueanswernote>prt1-23-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>23</falsenextnode>
+        <falseanswernote>prt1-23-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
+        <name>23</name>
+        <description>Wrong(Incorrect) Pattern 7</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgWL[7]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>1</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>24</truenextnode>
+        <trueanswernote>prt1-24-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>24</falsenextnode>
+        <falseanswernote>prt1-24-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
+        <name>24</name>
+        <description>Wrong(Incorrect) Pattern 8</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgWL[8]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>1</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>25</truenextnode>
+        <trueanswernote>prt1-25-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>25</falsenextnode>
+        <falseanswernote>prt1-25-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
+        <name>25</name>
+        <description>Wrong(Incorrect) Pattern 9</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgWL[9]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>0</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>26</truenextnode>
+        <trueanswernote>prt1-26-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>26</falsenextnode>
+        <falseanswernote>prt1-26-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
+        <name>26</name>
+        <description>Wrong(Incorrect) Pattern 10</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgWL[10]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>0</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>27</truenextnode>
+        <trueanswernote>prt1-27-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>27</falsenextnode>
+        <falseanswernote>prt1-27-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
+        <name>27</name>
+        <description>Wrong(Incorrect) Pattern 11</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgWL[11]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>0</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>28</truenextnode>
+        <trueanswernote>prt1-28-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>28</falsenextnode>
+        <falseanswernote>prt1-28-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
+        <name>28</name>
+        <description>Wrong(Incorrect) Pattern 12</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgWL[12]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>0</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>29</truenextnode>
+        <trueanswernote>prt1-29-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>29</falsenextnode>
+        <falseanswernote>prt1-29-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
+        <name>29</name>
+        <description>Wrong(Incorrect) Pattern 13</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgWL[13]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>0</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>30</truenextnode>
+        <trueanswernote>prt1-30-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>30</falsenextnode>
+        <falseanswernote>prt1-30-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
         <name>3</name>
         <description>Correct Pattern 2</description>
         <answertest>AlgEquiv</answertest>
@@ -563,6 +1195,56 @@ stack_include("https://yositomi-opu.github.io/stack_questions/mcq_template_post_
         <falsepenalty></falsepenalty>
         <falsenextnode>4</falsenextnode>
         <falseanswernote>prt1-4-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
+        <name>30</name>
+        <description>Wrong(Incorrect) Pattern 14</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgWL[14]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>0</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>31</truenextnode>
+        <trueanswernote>prt1-31-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>31</falsenextnode>
+        <falseanswernote>prt1-31-F</falseanswernote>
+        <falsefeedback format="html">
+          <text></text>
+        </falsefeedback>
+      </node>
+      <node>
+        <name>31</name>
+        <description>Wrong(Incorrect) Pattern 15</description>
+        <answertest>AlgEquiv</answertest>
+        <sans>flgWL[15]</sans>
+        <tans>true</tans>
+        <testoptions></testoptions>
+        <quiet>0</quiet>
+        <truescoremode>+</truescoremode>
+        <truescore>0</truescore>
+        <truepenalty></truepenalty>
+        <truenextnode>-1</truenextnode>
+        <trueanswernote>prt1-32-T</trueanswernote>
+        <truefeedback format="html">
+          <text></text>
+        </truefeedback>
+        <falsescoremode>-</falsescoremode>
+        <falsescore>0</falsescore>
+        <falsepenalty></falsepenalty>
+        <falsenextnode>-1</falsenextnode>
+        <falseanswernote>prt1-32-F</falseanswernote>
         <falsefeedback format="html">
           <text></text>
         </falsefeedback>
@@ -644,12 +1326,12 @@ stack_include("https://yositomi-opu.github.io/stack_questions/mcq_template_post_
       </node>
       <node>
         <name>7</name>
-        <description>Wrong(Incorrect) Pattern 1</description>
+        <description>Correct Pattern 6</description>
         <answertest>AlgEquiv</answertest>
-        <sans>flgWL[1]</sans>
+        <sans>flgCL[6]</sans>
         <tans>true</tans>
         <testoptions></testoptions>
-        <quiet>1</quiet>
+        <quiet>0</quiet>
         <truescoremode>+</truescoremode>
         <truescore>0</truescore>
         <truepenalty></truepenalty>
@@ -669,12 +1351,12 @@ stack_include("https://yositomi-opu.github.io/stack_questions/mcq_template_post_
       </node>
       <node>
         <name>8</name>
-        <description>Wrong(Incorrect) Pattern 2</description>
+        <description>Correct Pattern 7</description>
         <answertest>AlgEquiv</answertest>
-        <sans>flgWL[2]</sans>
+        <sans>flgCL[7]</sans>
         <tans>true</tans>
         <testoptions></testoptions>
-        <quiet>1</quiet>
+        <quiet>0</quiet>
         <truescoremode>+</truescoremode>
         <truescore>0</truescore>
         <truepenalty></truepenalty>
@@ -694,12 +1376,12 @@ stack_include("https://yositomi-opu.github.io/stack_questions/mcq_template_post_
       </node>
       <node>
         <name>9</name>
-        <description>Wrong(Incorrect) Pattern 3</description>
+        <description>Correct Pattern 8</description>
         <answertest>AlgEquiv</answertest>
-        <sans>flgWL[3]</sans>
+        <sans>flgCL[8]</sans>
         <tans>true</tans>
         <testoptions></testoptions>
-        <quiet>1</quiet>
+        <quiet>0</quiet>
         <truescoremode>+</truescoremode>
         <truescore>0</truescore>
         <truepenalty></truepenalty>

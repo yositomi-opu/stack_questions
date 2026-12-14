@@ -1,0 +1,165 @@
+﻿"config","csv_schema","3"
+"config","title","SpacePlaneParaParaNum-cb"
+"config","mode","cb"
+"config","num_options","8"
+"config","num_correct","1"
+"config","random_correct","true"
+"config","correct_counts","1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4"
+"config","nocorrectopt","false"
+"config","legacy_question_inputs","{}"
+"config","radio_multiple_prompt","false"
+"config","noidea","false"
+"config","include_filename","SpacePlaneParaParaNum.txt"
+"config","include_libraries","{""ky_linear_algebra"":""https://yositomi-opu.github.io/stack_questions/ky_linear_algebra.mac""}"
+"config","xml_filename",""
+"config","castext_template","true"
+"config","scmethod","1"
+"config","require_pairs","false"
+"config","feedback_by_truth","true"
+"config","base_language","ja"
+"config","languages","en,ja,fr,it,de"
+"config","parameters","/* c:[5], w:[5, 5, 4, 4]; */"
+"qtextL","cas","en","sconcat(__SELTYPE__, "" correct alternative parametric representations of a plane not passing through the origin with parametric representation "", _tmpEq)"
+"qtextL","cas","ja","sconcat(""ある原点を通らない平面がパラメータ表示"", _tmpEq, ""を持つとき, この平面の別のパラメータ表示として正しいものを__SELTYPE__"")"
+"qtextL","cas","fr","sconcat(__SELTYPE__, "" représentations paramétriques alternatives correctes d’un plan ne passant pas par l’origine ayant pour représentation paramétrique "", _tmpEq)"
+"qtextL","cas","it","sconcat(__SELTYPE__, "" rappresentazioni parametriche alternative corrette di un piano che non passa per l’origine e che ha rappresentazione parametrica "", _tmpEq)"
+"qtextL","cas","de","sconcat(__SELTYPE__, "" korrekte alternative Parameterdarstellungen einer Ebene, die nicht durch den Ursprung geht und die Parameterdarstellung "", _tmpEq, "" hat"")"
+"qvar","cas","n/a","/*********************** SpacePlaneParaPara (cb/rb)  ***********************/
+/* 001.MCB include file		                                           */
+/* Objective: To learn/check whieh parametric representations are correct  */
+/*              for the plane given by parametric representation           */
+/***************************************************************************/
+/* c:[5], w:[5, 5, 4, 4]; */
+if not numberp(%_MCQ_NUM_OPTS) then %_MCQ_NUM_OPTS:6;
+if not numberp(%_MCQ_NUM_COPTS) then %_MCQ_NUM_COPTS:rand([1, 2, 2, 2, 2, 3, 3, 4]);
+/* sc:cAN/(cN+wAN): 全部選択したときの得点は, 正解選択肢の割合と一致 */
+/*******************************************/
+%_rp(L):=random_permutation(L);
+tex2(m):=sconcat(""\\("", tex1(m), ""\\)"");
+tex2L(L):=block([s:""\\("", k], for k:1 thru length(L) do s:sconcat(s, if stringp(L[k]) then L[k] else tex1(L[k]), "" ""), s:sconcat(s, ""\\)""), return(s));
+pL:make_random_distribution_pm([[1, 5], [2, 2], [3, 2], [4, 2], [5, 2], [0, 1]]);
+matP2L:[matrix([1, 1], [1, -1])];
+while length(matP2L)<5 do matP2L:cons(random_matrix_det_list(2, pL, [-1, 1]), matP2L);
+cfL:%_rp(makelist(expand([Wu, Wv].matP2L[k].matrix([p], [q])), k, 1, 5));
+matX2L:[];
+while length(matX2L)<5 do matX2L:cons(random_matrix_det_list(2, pL, [0]), matX2L);
+wfL:%_rp(makelist(expand([Wu, Wv].matX2L[k].matrix([p], [q])), k, 1, 5));
+
+aL:makelist(k, k, -9, 9);
+matA3:random_invertible_matrix(3, aL);
+%_Wa:tex1(col(matA3, 1));
+%_Wu:tex1(col(matA3, 2));
+%_Wv:tex1(col(matA3, 3));
+
+ParaEq:tex2L([Xa, ""+p"", Xu, ""+q"", Xv, "", (p, q \\in "", WR, "")""]);
+%_disp_pq(px):=display_polynomial_varlist_tex1(px, [Wu, Wv]);
+%_disp_a(pa):=display_polynomial_varlist_tex1(pa, [Wa, Wu, Wv]);
+
+%_texPQ(pqx):=block([s:"""", pp, qq],
+  pp:coeff(pqx, p), qq:coeff(pqx, q),
+  if not pp=0 then (
+    s:sconcat(s, ""+p""),
+    if pp=Wu or pp=Wv
+      then s:sconcat(s, tex1(pp))
+      else s:sconcat(s, ""("", %_disp_pq(pp), "")"")),
+  if not qq=0 then (
+    s:sconcat(s, ""+q""),
+    if qq=Wu or qq=Wv
+      then s:sconcat(s, tex1(qq))
+      else s:sconcat(s, ""("", %_disp_pq(qq), "")"")),
+  return(s));
+%_ss(s):=ssubst(%_Wv, ""\\boldsymbol{v}"", ssubst(%_Wu, ""\\boldsymbol{u}"", ssubst(%_Wa, ""\\boldsymbol{a}"", s)));
+
+/* correct pu+qv */
+CL1a:tex2L([""("", %_disp_a(Wa+Wu), "")"", %_texPQ(cfL[1])]);
+CL1b:tex2L([""("", %_disp_a(Wa-Wu), "")"", %_texPQ(cfL[2])]);
+CL1c:tex2L([""("", %_disp_a(Wa+Wv), "")"", %_texPQ(cfL[3])]);
+CL1d:tex2L([""("", %_disp_a(Wa-Wv), "")"", %_texPQ(cfL[4])]);
+CL1e:tex2L([Wa, %_texPQ(cfL[5])]);
+/* Point OK, paralle vectors NG */
+WL1a:tex2L([""("", %_disp_a(Wa+Wu), "")"", %_texPQ(wfL[1])]);
+WL1b:tex2L([""("", %_disp_a(Wa-Wu), "")"", %_texPQ(wfL[2])]);
+WL1c:tex2L([""("", %_disp_a(Wa+Wv), "")"", %_texPQ(wfL[3])]);
+WL1d:tex2L([""("", %_disp_a(Wa-Wv), "")"", %_texPQ(wfL[4])]);
+WL1e:tex2L([Wa, %_texPQ(wfL[5])]);
+/* Point OK, 1 para */
+WL2a:tex2L([""("", %_disp_a(Wa+Wu), "")+p"", tex1(rand([Wu, Wv]))]);
+WL2b:tex2L([""("", %_disp_a(Wa-Wu), "")+q("", tex1(rand([2, 3])*Wu+rand([-1, 1])*Wv), "")""]);
+WL2c:tex2L([""("", %_disp_a(Wa+Wv), "")+p("", tex1(rand([-1, 1])*Wu+rand([-2, 2, 3])*Wv), "")""]);
+WL2d:tex2L([""("", %_disp_a(Wa-Wv), "")+q"", tex1(rand([Wu, Wv]))]);
+WL2e:tex2L([Wa, ""+p("", tex1(rand([-1, 1, 2])*Wu+rand([-2, -1, 1])*Wv), "")""]);
+/* Point NG, parallel vectors ok */
+WL3a:tex2L([tex1(rand([2, 3, 4])), Wa, %_texPQ(cfL[1])]);
+WL3b:tex2L([""-"", Wa, %_texPQ(cfL[2])]);
+WL3c:tex2L([""("", %_disp_a(Wu+Wv), "")"", %_texPQ(cfL[3])]);
+WL3d:tex2L([""("", %_disp_a(rand([2, 3, 4])*Wa+rand([-1, 1])*rand([Wu, Wv])), "")"", %_texPQ(cfL[4])]);
+/* Point NG, parallel vectors NG */
+WL4a:tex2L([tex1(rand([2, 3, 4])), Wa, %_texPQ(wfL[1])]);
+WL4b:tex2L([""-"", Wa, %_texPQ(wfL[2])]);
+WL4c:tex2L([""("", %_disp_a(Wu+Wv), "")"", %_texPQ(wfL[3])]);
+WL4d:tex2L([""("", %_disp_a(rand([2, 3, 4])*Wa+rand([-1, 1])*rand([Wu, Wv])), "")"", %_texPQ(wfL[4])]);
+
+_tmpEq:%_ss(tex2L([Wa, ""+s"", Wu, ""+t"", Wv]));
+
+/********************************** Question text ****************************************/
+/* %__mcq_qtextL : question text language list                                           */
+/* NOTE: In the question text, string ""__SELTYPE__"" is replaced automatically.           */
+/*****************************************************************************************/
+/* if not depend on locale, define '%__mcq_qtext'(may include __SELTYPE__) or 'qtext' directly */
+/* MCQ_WEBAPP_SLOT:qtext */
+/******************************** List of patterns/feedbacks *****************************/
+/*  This template assumes the lists %__Copt?L, %__Wopt?L does not depend on the locale.  */
+/*  If it depends on the locale, please set up the list using %_STACK_LANG.              */
+/*****************************************************************************************/
+
+/* Correct answer pattern 1 */
+/* MCQ_WEBAPP_SLOT:Copt1 */
+/* MCQ_WEBAPP_SLOT:Cmsg1 */
+
+/* Wrong answer pattern 1 */
+/* MCQ_WEBAPP_SLOT:Wopt1 */
+/* MCQ_WEBAPP_SLOT:Wmsg1 */
+
+/* Wrong answer pattern 2 */
+/* MCQ_WEBAPP_SLOT:Wopt2 */
+/* MCQ_WEBAPP_SLOT:Wmsg2 */
+
+/* Wrong answer pattern 3 */
+/* MCQ_WEBAPP_SLOT:Wopt3 */
+/* MCQ_WEBAPP_SLOT:Wmsg3 */
+
+/* Wrong answer pattern 4 */
+/* MCQ_WEBAPP_SLOT:Wopt4 */
+/* MCQ_WEBAPP_SLOT:Wmsg4 */
+
+/********** EOF **********/"
+"option1C","list","n/a","map(%_ss, [CL1a, CL1b, CL1c, CL1d, CL1e])"
+"option1W","list","n/a","map(%_ss, [WL1a, WL1b, WL1c, WL1d, WL1e])"
+"feedback1C","string","en","Correct. You understand the conditions for the point on the line and the direction vectors."
+"feedback1C","string","ja","正解です. 通る点と方向ベクトルの条件が理解できています."
+"feedback1C","string","fr","Correct. Vous comprenez les conditions concernant le point de passage et les vecteurs directeurs."
+"feedback1C","string","it","Corretto. Comprendi le condizioni relative al punto di passaggio e ai vettori direttori."
+"feedback1C","string","de","Richtig. Sie verstehen die Bedingungen für den Punkt auf der Geraden und die Richtungsvektoren."
+"feedback1W","string","en","What properties are required for {@Wu@} and {@Wv@} in {@ssubst(%__SELPROMPT, ""__SELPROMPT__"", ssubst(%__SELTYPE, ""__SELTYPE__"", sconcat(_tmpEQ)))@}?"
+"feedback1W","string","ja","{@ssubst(%__SELPROMPT, ""__SELPROMPT__"", ssubst(%__SELTYPE, ""__SELTYPE__"", sconcat(_tmpEQ)))@}における{@Wu@}, {@Wv@} はどのような性質が必要でしょうか."
+"feedback1W","string","fr","Quelles propriétés sont requises pour {@Wu@} et {@Wv@} dans {@ssubst(%__SELPROMPT, ""__SELPROMPT__"", ssubst(%__SELTYPE, ""__SELTYPE__"", sconcat(_tmpEQ)))@} ?"
+"feedback1W","string","it","Quali proprietà devono avere {@Wu@} e {@Wv@} in {@ssubst(%__SELPROMPT, ""__SELPROMPT__"", ssubst(%__SELTYPE, ""__SELTYPE__"", sconcat(_tmpEQ)))@}?"
+"feedback1W","string","de","Welche Eigenschaften müssen {@Wu@} und {@Wv@} in {@ssubst(%__SELPROMPT, ""__SELPROMPT__"", ssubst(%__SELTYPE, ""__SELTYPE__"", sconcat(_tmpEQ)))@} haben?"
+"option2W","list","n/a","map(%_ss, [WL2a, WL2b, WL2c, WL2d, WL2e])"
+"feedback2W","string","en","How many parameters are needed?"
+"feedback2W","string","ja","パラメータはいくつ必要ですか？"
+"feedback2W","string","fr","Combien de paramètres sont nécessaires ?"
+"feedback2W","string","it","Quanti parametri sono necessari?"
+"feedback2W","string","de","Wie viele Parameter werden benötigt?"
+"option3W","list","n/a","map(%_ss, [WL3a, WL3b, WL3c, WL3d])"
+"feedback3W","string","en","In {@ssubst(%__SELPROMPT, ""__SELPROMPT__"", ssubst(%__SELTYPE, ""__SELTYPE__"", sconcat(_tmpEq)))@}, {@Wa@} (that is, the point on the plane) is not correct. Since the plane does not pass through the origin, {@-Wa@} and {@2*Wa+Wu@} are not on the plane."
+"feedback3W","string","ja","{@ssubst(%__SELPROMPT, ""__SELPROMPT__"", ssubst(%__SELTYPE, ""__SELTYPE__"", sconcat(_tmpEq)))@}における{@Wa@}つまり, 通る点が正しくありません. 原点を通らないことから, {@-Wa@}や{@2*Wa+Wu@}などは平面上にありません."
+"feedback3W","string","fr","Dans {@ssubst(%__SELPROMPT, ""__SELPROMPT__"", ssubst(%__SELTYPE, ""__SELTYPE__"", sconcat(_tmpEq)))@}, {@Wa@} (c’est-à-dire le point de passage) n’est pas correct. Comme le plan ne passe pas par l’origine, {@-Wa@} et {@2*Wa+Wu@} ne sont pas sur le plan."
+"feedback3W","string","it","In {@ssubst(%__SELPROMPT, ""__SELPROMPT__"", ssubst(%__SELTYPE, ""__SELTYPE__"", sconcat(_tmpEq)))@}, {@Wa@} (cioè il punto del piano) non è corretto. Poiché il piano non passa per l’origine, {@-Wa@} e {@2*Wa+Wu@} non appartengono al piano."
+"feedback3W","string","de","In {@ssubst(%__SELPROMPT, ""__SELPROMPT__"", ssubst(%__SELTYPE, ""__SELTYPE__"", sconcat(_tmpEq)))@} ist {@Wa@} (also der Punkt auf der Ebene) nicht korrekt. Da die Ebene nicht durch den Ursprung verläuft, liegen {@-Wa@} und {@2*Wa+Wu@} nicht auf der Ebene."
+"option4W","list","n/a","map(%_ss, [WL4a, WL4b, WL4c, WL4d])"
+"feedback4W","string","en","Both the point on the line and the direction vector seem to be incorrect. The position vector of a point serves as a direction vector only when the line passes through the origin (which is not the case here)."
+"feedback4W","string","ja","通る点, 方向ベクトルともに違うようです. 通る点の位置ベクトルが方向ベクトルになるのは原点を通るときだけです(今の場合通りません)."
+"feedback4W","string","fr","Le point de passage et le vecteur directeur semblent tous deux incorrects. Le vecteur de position d’un point ne sert de vecteur directeur que lorsque la droite passe par l’origine (ce qui n’est pas le cas ici)."
+"feedback4W","string","it","Sia il punto di passaggio sia il vettore direttore sembrano essere errati. Il vettore posizione di un punto funge da vettore direttore solo quando la retta passa per l’origine (cosa che in questo caso non avviene)."
+"feedback4W","string","de","Sowohl der Punkt auf der Geraden als auch der Richtungsvektor scheinen falsch zu sein. Der Ortsvektor eines Punktes ist nur dann ein Richtungsvektor, wenn die Gerade durch den Ursprung verläuft (was hier nicht der Fall ist)."

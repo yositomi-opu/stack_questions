@@ -1,0 +1,163 @@
+﻿"config","csv_schema","3"
+"config","title","GaussElimRowReducedCheck-B-3x4rk2-rb"
+"config","mode","rb"
+"config","num_options","7"
+"config","num_correct","1"
+"config","random_correct","false"
+"config","correct_counts","1, 2"
+"config","nocorrectopt","false"
+"config","legacy_question_inputs","{}"
+"config","radio_multiple_prompt","false"
+"config","noidea","false"
+"config","include_filename","GaussElimRowReducedCheck-A.txt"
+"config","include_libraries","{""ky_linear_algebra"":""https://yositomi-opu.github.io/stack_questions/ky_linear_algebra.mac""}"
+"config","xml_filename",""
+"config","castext_template","true"
+"config","scmethod","1"
+"config","require_pairs","false"
+"config","feedback_by_truth","true"
+"config","base_language","ja"
+"config","languages","en,ja,fr,it,de,pt,zh,ko,ru,sv,es"
+"config","parameters","%_nr:3;
+%_nc:4;
+%_pv:rand([[1, 2], [1, 3]]);"
+"qtextL","castext","en","Applying elementary row operations to the {@%_nr@}\times{@%_nc@} matrix \(A=\) {@matAp@} yields {@matFq@}. Select the correct pair of values for \(p, q\)."
+"qtextL","castext","ja","{@%_nr@}\times{@%_nc@} 行列\(A=\) {@matAp@} を行に関して基本変形すると, {@matFq@} になる. このとき, \(p, q\)の値の組として正しいものを選べ．"
+"qtextL","castext","fr","L'application d'opérations élémentaires sur les lignes de la matrice {@%_nr@}\times{@%_nc@} \(A=\) {@matAp@} donne {@matFq@}. Sélectionnez le couple correct de valeurs de \(p, q\)."
+"qtextL","castext","it","Applicando operazioni elementari sulle righe alla matrice {@%_nr@}\times{@%_nc@} \(A=\) {@matAp@}, si ottiene {@matFq@}. Seleziona la coppia corretta di valori di \(p, q\)."
+"qtextL","castext","de","Durch elementare Zeilenumformungen wird die {@%_nr@}\times{@%_nc@}-Matrix \(A=\) {@matAp@} in {@matFq@} überführt. Wählen Sie das richtige Wertepaar für \(p, q\) aus."
+"qtextL","castext","pt","Aplicando operações elementares sobre as linhas à matriz {@%_nr@}\times{@%_nc@} \(A=\) {@matAp@}, obtém-se {@matFq@}. Selecione o par correto de valores de \(p, q\)."
+"qtextL","castext","zh","对{@%_nr@}\times{@%_nc@}矩阵\(A=\) {@matAp@}进行初等行变换后，得到{@matFq@}。请选择\(p, q\)的正确取值组合。"
+"qtextL","castext","ko","{@%_nr@}\times{@%_nc@} 행렬 \(A=\) {@matAp@}에 기본 행 연산을 적용하면 {@matFq@}가 된다. 이때 \(p, q\)의 값으로 올바른 순서쌍을 고르시오."
+"qtextL","castext","ru","После элементарных преобразований строк матрица размера {@%_nr@}\times{@%_nc@} \(A=\) {@matAp@} принимает вид {@matFq@}. Выберите правильную пару значений \(p, q\)."
+"qtextL","castext","sv","När elementära radoperationer utförs på {@%_nr@}\times{@%_nc@}-matrisen \(A=\) {@matAp@}, erhålls {@matFq@}. Välj det korrekta värdeparet för \(p, q\)."
+"qtextL","castext","es","Al aplicar operaciones elementales por filas a la matriz {@%_nr@}\times{@%_nc@} \(A=\) {@matAp@}, se obtiene {@matFq@}. Selecciona el par correcto de valores de \(p, q\)."
+"qvar","cas","n/a","/************** GaussElimRowReducedCheck-A (rb) ***************/
+/* 001.MCB include file		                              */
+/* Objective: To learn/check how to check row reduced echelon */
+/*            rank:3                                          */
+/**************************************************************/
+/* c:[1], w:[4, 4, 4]; */
+if not numberp(%_MCQ_NUM_OPTS) or %_MCQ_NUM_OPTS>13 then %_MCQ_NUM_OPTS:7;
+%_MCQ_NUM_COPTS:1;
+/********************************************************************/
+%_rp(L):=random_permutation(L);
+tex2L(L):=block([s:""\\("", k], for k:1 thru length(L) do s:sconcat(s, if stringp(L[k]) then L[k] else tex1(L[k]), "" ""), s:sconcat(s, ""\\)""), return(s));
+aL:make_random_distribution_pm([[1, 4], [2, 3], [3, 2], [4, 1], [5, 1]]);
+%_mkmat(r, c):=genmatrix(lambda([i, j], rand(aL)), r, c);
+%_nmk_all:%_rp(listify(cartesian_product({1, 2, 3, 4, 5}, {1, 2, 3, 4, 5})));
+nmL:[1, 2, 3, 4, 5];
+%__lang(L):=%__mcq_lang(L, %_STACK_LANG);
+
+if not numberp(%_nr) then %_nr:4;
+if not numberp(%_nc) then %_nc:5;
+if not listp(%_pv) then %_pv:rand([[1, 2, 3], [1, 3, 4], [1, 2, 4]]);
+
+%_pvC:listify(setdifference(setify(makelist(k, k, %_nc)), setify(%_pv)));
+
+matF:randechelon(%_nr, %_nc, %_pv, [-3, -2, -1, 1, 2, 3]);
+pL:make_random_distribution_pm([[3, 1], [2, 3], [1, 10], [0, 3]]);
+matP:random_matrix_det_list(%_nr, pL, [-1, 1]);
+matA:matP.matF;
+pp:matA[2, %_pvC[2]];
+qq:matF[1, %_pvC[1]];
+
+matFq:genmatrix(lambda([i, j], if [i, j]=[1, %_pvC[1]] then q else matF[i, j]), %_nr, %_nc);
+matAp:genmatrix(lambda([i, j], if [i, j]=[2, %_pvC[2]] then p else matA[i, j]), %_nr, %_nc);
+
+%_mkop(p, q):=castext(""\(p={@p@}, q={@q@}\)"");
+ListAL1:[%_mkop(pp, qq)];
+
+/* wrong multiplication */
+ListBL1:[%_mkop(pp+1, qq)];
+ListBL1:endcons(%_mkop(pp-1, qq), ListBL1);
+ListBL1:endcons(%_mkop(pp-2, qq), ListBL1);
+ListBL1:endcons(%_mkop(pp+2, qq), ListBL1);
+
+ListBL2:[%_mkop(pp, qq+1)];
+ListBL2:endcons(%_mkop(pp, qq-1), ListBL2);
+ListBL2:endcons(%_mkop(pp, qq+2), ListBL2);
+ListBL2:endcons(%_mkop(pp, qq-2), ListBL2);
+
+ListBL3:[%_mkop(pp+1, qq-1)];
+ListBL3:endcons(%_mkop(pp-1, qq+1), ListBL3);
+ListBL3:endcons(%_mkop(pp-2, qq+rand([1, 2])), ListBL3);
+ListBL3:endcons(%_mkop(pp+2, qq-rand([1, 2])), ListBL3);
+
+/********************************** Question text ****************************************/
+/* %__mcq_qtextL : question text language list                                           */
+/* NOTE: In the question text, string ""__SELTYPE__"" is replaced automatically.           */
+/*****************************************************************************************/
+/* if not depend on locale, define '%__mcq_qtext'(may include __SELTYPE__) or 'qtext' directly */
+/* MCQ_WEBAPP_SLOT:qtext */
+
+/******************************** List of patterns/feedbacks *****************************/
+/*  This template assumes the lists %__Copt?L, %__Wopt?L does not depend on the locale.  */
+/*  If it depends on the locale, please set up the list using %_STACK_LANG.              */
+/*****************************************************************************************/
+/* Correct pattern 1 */
+/* MCQ_WEBAPP_SLOT:Copt1 */
+/* MCQ_WEBAPP_SLOT:Cmsg1 */
+
+/* Wrong answer pattern 1 */
+/* MCQ_WEBAPP_SLOT:Wopt1 */
+/* MCQ_WEBAPP_SLOT:Wmsg1 */
+
+/* Wrong answer pattern 1 */
+/* MCQ_WEBAPP_SLOT:Wopt2 */
+/* MCQ_WEBAPP_SLOT:Wmsg2 */
+
+/* Wrong answer pattern 1 */
+/* MCQ_WEBAPP_SLOT:Wopt3 */
+/* MCQ_WEBAPP_SLOT:Wmsg3 */
+
+
+/********** EOF **********/"
+"option1C","list","n/a","ListAL1"
+"option1W","list","n/a","ListBL1"
+"feedback1C","string","en","Correct. You seem to understand the properties of reduced row echelon matrices."
+"feedback1C","string","ja","正解です. 被約階段行列(行簡約行列)の性質を理解しているようです."
+"feedback1C","string","fr","Correct. Vous semblez comprendre les propriétés des matrices sous forme échelonnée réduite."
+"feedback1C","string","it","Corretto. Sembra che tu abbia compreso le proprietà delle matrici in forma a scala ridotta per righe."
+"feedback1C","string","de","Richtig. Sie scheinen die Eigenschaften von Matrizen in reduzierter Zeilenstufenform verstanden zu haben."
+"feedback1C","string","pt","Correto. Parece que compreende as propriedades das matrizes na forma escalonada reduzida por linhas."
+"feedback1C","string","zh","回答正确。看来你已经理解了简化行阶梯形矩阵的性质。"
+"feedback1C","string","ko","정답입니다. 기약 행 사다리꼴 행렬의 성질을 잘 이해하고 있는 것 같습니다."
+"feedback1C","string","ru","Верно. По-видимому, вы понимаете свойства матриц в приведённой ступенчатой форме."
+"feedback1C","string","sv","Rätt. Du verkar förstå egenskaperna hos matriser på reducerad trappstegsform."
+"feedback1C","string","es","Correcto. Parece que comprendes las propiedades de las matrices en forma escalonada reducida por filas."
+"feedback1W","string","en","One of the values is correct, but the other appears to be incorrect."
+"feedback1W","string","ja","一方の値は正しいのですが, もう一方が違うようです."
+"feedback1W","string","fr","L'une des valeurs est correcte, mais l'autre semble incorrecte."
+"feedback1W","string","it","Uno dei valori è corretto, ma l'altro sembra essere errato."
+"feedback1W","string","de","Einer der Werte ist richtig, aber der andere scheint falsch zu sein."
+"feedback1W","string","pt","Um dos valores está correto, mas o outro parece estar incorreto."
+"feedback1W","string","zh","其中一个值是正确的，但另一个值似乎不正确。"
+"feedback1W","string","ko","한 값은 맞지만 다른 값은 틀린 것 같습니다."
+"feedback1W","string","ru","Одно из значений верно, но другое, по-видимому, неверно."
+"feedback1W","string","sv","Det ena värdet är korrekt, men det andra verkar vara felaktigt."
+"feedback1W","string","es","Uno de los valores es correcto, pero el otro parece ser incorrecto."
+"option2W","list","n/a","ListBL2"
+"feedback2W","string","en","One of the values is correct, but the other appears to be incorrect."
+"feedback2W","string","ja","一方の値は正しいのですが, もう一方が違うようです."
+"feedback2W","string","fr","L'une des valeurs est correcte, mais l'autre semble incorrecte."
+"feedback2W","string","it","Uno dei valori è corretto, ma l'altro sembra essere errato."
+"feedback2W","string","de","Einer der Werte ist richtig, aber der andere scheint falsch zu sein."
+"feedback2W","string","pt","Um dos valores está correto, mas o outro parece estar incorreto."
+"feedback2W","string","zh","其中一个值是正确的，但另一个值似乎不正确。"
+"feedback2W","string","ko","한 값은 맞지만 다른 값은 틀린 것 같습니다."
+"feedback2W","string","ru","Одно из значений верно, но другое, по-видимому, неверно."
+"feedback2W","string","sv","Det ena värdet är korrekt, men det andra verkar vara felaktigt."
+"feedback2W","string","es","Uno de los valores es correcto, pero el otro parece ser incorrecto."
+"option3W","list","n/a","ListBL3"
+"feedback3W","string","en","Both values appear to be incorrect."
+"feedback3W","string","ja","どちらの値も違うようです."
+"feedback3W","string","fr","Les deux valeurs semblent incorrectes."
+"feedback3W","string","it","Entrambi i valori sembrano essere errati."
+"feedback3W","string","de","Beide Werte scheinen falsch zu sein."
+"feedback3W","string","pt","Ambos os valores parecem estar incorretos."
+"feedback3W","string","zh","两个值似乎都不正确。"
+"feedback3W","string","ko","두 값 모두 틀린 것 같습니다."
+"feedback3W","string","ru","Оба значения, по-видимому, неверны."
+"feedback3W","string","sv","Båda värdena verkar vara felaktiga."
+"feedback3W","string","es","Ambos valores parecen ser incorrectos."
