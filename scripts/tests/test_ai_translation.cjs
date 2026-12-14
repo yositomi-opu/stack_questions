@@ -50,7 +50,7 @@ function harness(hostname = "localhost") {
  assert.equal(stopped.nodes['#aiTranslateStop'].hidden,true);
  assert.equal(stopped.state.aiTranslationRunning,false);
  const app=fs.readFileSync(path.resolve(__dirname,'../../app/mcq-webapp/app.js'),'utf8');
- const muted={state:{aiTranslationRunning:true},el:{xmlOutput:{value:'old XML'}}};
+ const muted={window:{},state:{aiTranslationRunning:true},el:{xmlOutput:{value:'old XML'}}};
  vm.runInNewContext(app.match(/^function updateOutput\(\) \{[^]*?^}/m)[0]+'; updateOutput();',muted);
  assert.equal(muted.el.xmlOutput.value,'');
  console.log('Passed: batch limits, language-atomic apply, resume without overwrite, source change rejection, cancellation and UI cleanup.');

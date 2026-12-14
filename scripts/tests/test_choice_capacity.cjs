@@ -20,7 +20,7 @@ const el = {numOptions:{value:'6', max:'99', removeAttribute(key){delete this[ke
 const context = vm.createContext({state,el});
 vm.runInContext(`function baseLang(){return 'ja';} function activeLangs(){return ['ja'];}
 function baseVariableLines(n,counts){return [String(n), counts.join(',')];}
-function appendFixedPattern(lines,truth,slot,pattern){lines.push(truth+slot);}
+function appendNamedPattern(lines,pattern,truth){return {option:'opt'+pattern.id+truth,message:'msg'+pattern.id+truth};}
 ${functions}`, context);
 context.updateOptionLimit();
 assert.equal(el.numOptions.value,'6','import must not shrink 6 to 2 before evaluation');

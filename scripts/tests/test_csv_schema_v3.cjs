@@ -191,3 +191,39 @@ assert.equal(candidates.length,3);assert.equal(candidates[2].candidate_id,'3');
 assert.equal(candidates[2].choice_ja,'');assert.equal(candidates[2].choice_en,'');
 context.compactCandidatesForSave();assert.equal(state.rows.filter(r=>r.truth==='C').length,2);
 console.log('Passed: candidate addition, empty-only deletion, multilingual compaction, multiline text and shared feedback.');
+
+// Explicit display variables travel separately from opaque STACK expressions.
+context.applyRecords(records);
+state.textVariables=[
+ {name:'MapType',type:'list',items:[{ja:'全単射'},{ja:'全射でも単射でもない'}]},
+ {name:'Caption',type:'string',items:[{ja:'説明<br>'}]}
+];
+el.questions.ja.value='次の {@MapType[Flag]@} {@Caption@}';
+const partialVars=context.currentCsvRecords('variables');
+assert.throws(()=>context.generateXml(),/翻訳が不足/);
+context.applyRecords(partialVars);
+assert.equal(state.textVariables[0].items.length,2);
+const requestVars=context.translationPayload();
+const responseVars={translations:{en:{question_text:'Choose {@MapType[Flag]@} {@Caption@}',rows:
+  requestVars.rows.map(({id,choice,feedback})=>({id,choice:({var_MapType_1:'bijective',var_MapType_2:'neither',var_Caption_1:'Explanation<br>'})[id]??choice,feedback})).reverse()}}};
+const invalidVars=structuredClone(responseVars);
+invalidVars.translations.en.rows.shift();
+assert.throws(()=>context.validateTranslationFile(invalidVars),/不足/);
+const modifiedVars=structuredClone(responseVars);
+modifiedVars.translations.en.question_text='Choose {@MapType[flag]@} {@Caption@}';
+assert.throws(()=>context.validateTranslationFile(modifiedVars),/変更/);
+assert.notDeepEqual(context.translationProtectedParts('{@["日本語"][Flag]@}'),context.translationProtectedParts('{@["English"][Flag]@}'));
+vm.runInContext('function setTranslationStatus(){}',context);
+assert.equal(context.applyTranslationResult(responseVars),true);
+assert.equal(state.textVariables[0].items[1].en,'neither');
+const varXml=context.generateXml();
+assert.ok(varXml.includes('MapType:%__mcq_lang([["en", ["bijective", "neither"]]'));
+assert.ok(varXml.indexOf('MapType:%__mcq_lang')<varXml.indexOf('%__mcq_qtextL:'));
+context.importXmlText(varXml);
+assert.equal(state.textVariables[1].items[0].en,'Explanation<br>');
+assert.equal(context.generateXml().split('MapType:%__mcq_lang').length,2);
+state.textVariables[1].name='MapType';
+assert.throws(()=>context.generateXml(),/重複/);
+context.applyRecords(records);
+assert.equal(state.textVariables.length,0);
+console.log('Passed: text variables, protected references, partial CSV, translation by ID and XML round trip.');

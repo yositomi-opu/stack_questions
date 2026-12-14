@@ -23,6 +23,7 @@ const SAMPLE_ROWS = [
 const state = {
   mode: "rb",
   rows: structuredClone(SAMPLE_ROWS),
+  textVariables: [],
   qvars: [],
   templates: { rb: "", cb: "" },
   translationsStale: false,
@@ -64,6 +65,7 @@ const el = {
   xmlFileButton: document.querySelector("#xmlFileButton"),
   dataFileInput: document.querySelector("#dataFileInput"),
   xmlFileInput: document.querySelector("#xmlFileInput"),
+  textVariables: document.querySelector("#textVariables"),
   qvars: document.querySelector("#qvars"),
   parameters: document.querySelector("#parameters"),
   evaluateCasButton: document.querySelector("#evaluateCasButton"),
@@ -152,6 +154,12 @@ function updateCorrectCountControls() {
 }
 
 function bindEvents() {
+  document.querySelector("#addTextVariable").addEventListener("click", () => {
+    state.textVariables.push({name: "", type: "string", items: [{}]});
+    renderTextVariables();
+    el.textVariables.lastElementChild.querySelector("input").focus();
+    updateOutput();
+  });
   document.querySelectorAll("[data-question-insert]").forEach(button => {
     button.addEventListener("click", () => insertQuestionPlaceholder(button.dataset.questionInsert));
   });
@@ -581,7 +589,7 @@ function setMode(mode, update = true) {
 }
 
 function insertQuestionPlaceholder(token) {
-  if (!["__SELTYPE__", "__SELPROMPT__"].includes(token)) return;
+  if (!["__SELTYPE__", "__SELPROMPT__"].includes(token) && !/^\{@[A-Za-z]\w*(?:\[1\])?@\}$/.test(token)) return;
   const textarea = el.questions[baseLang()];
   // Textarea selection survives focus moving to the insertion menu.
   const start = textarea.selectionStart;
@@ -792,7 +800,116 @@ function ensureOneLanguage(changed) {
   setStatus("少なくとも1言語を選択してください", true);
 }
 
+function readTextVariables(value) {
+  if (!Array.isArray(value) || !value.every(v =>
+    typeof v?.name === "string" && ["string", "list"].includes(v.type)
+    && Array.isArray(v.items) && v.items.length && (v.type === "list" || v.items.length === 1)
+    && v.items.every(item => item && typeof item === "object" && !Array.isArray(item)
+      && Object.entries(item).every(([lang, text]) => LANGS.includes(lang) && typeof text === "string")))) {
+    throw new Error(uiText("問題文用変数の形式が不正です"));
+  }
+  return structuredClone(value);
+}
+
+function checkTextVariables(langs) {
+  if (!state.textVariables?.length) return;
+  const names = new Set(["qtext", "true", "false", "ans1", "ta1"]);
+  const code = maskMaximaCommentsAndStrings([el.parameters.value, el.qvars.value].join("\n"));
+  for (const {name, items} of state.textVariables) {
+    if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(name) || names.has(name)
+        || /^(?:opt|msg)\d+[CW](?:_\d+)?$/.test(name)
+        || new RegExp("(?:^|[^%\\w])" + name + "\\s*(?:\\([^;]*?\\)\\s*)?:").test(code)) {
+      throw new Error(uiText("問題文用変数名が不正または重複しています") + ": " + name);
+    }
+    names.add(name);
+    items.forEach((item, i) => {
+      for (const lang of langs) {
+        if (!item[lang]?.trim()) throw new Error(uiText("翻訳が不足しています") + ": " + name + "[" + (i+1) + "] " + lang);
+      }
+    });
+  }
+}
+
+function textVariableLines() {
+  if (!state.textVariables?.length) return [];
+  checkTextVariables(activeLangs());
+  return ["/* MCQ_TEXT_VARIABLES_BEGIN */", ...state.textVariables.map(({name, type, items}) => {
+    const entries = activeLangs().map(lang => {
+      const strings = items.map(item => maximaString(item[lang]));
+      const value = type === "list" ? "[" + strings.join(", ") + "]" : strings[0];
+      return '["' + lang + '", ' + value + ']';
+    });
+    return name + ":%__mcq_lang(" + maximaAssociation(entries) + ", %_STACK_LANG);";
+  }), "/* MCQ_TEXT_VARIABLES_END */"];
+}
+
+function textVariableRows() {
+  return (state.textVariables || []).flatMap(({name, items}) => items.map((item, i) => ({
+    id: "var_" + name + "_" + (i+1), choice_type: "text", choice: item[baseLang()] || "",
+    feedback_type: "text", feedback: null
+  })));
+}
+
+function renderTextVariables() {
+  const panel = el.textVariables;
+  if (!panel || window.MCQ_HEADLESS) return;
+  panel.replaceChildren();
+  const lang = baseLang();
+  const button = (label, action) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = uiText(label);
+    b.onclick = action;
+    return b;
+  };
+  const refresh = () => { renderTextVariables(); updateOutput(); };
+  state.textVariables.forEach((v, index) => {
+    const box = document.createElement("div");
+    box.className = "text-variable";
+    const header = document.createElement("div");
+    header.className = "row-actions";
+    const name = document.createElement("input");
+    name.value = v.name;
+    name.placeholder = uiText("変数名");
+    name.setAttribute("aria-label", name.placeholder);
+    name.oninput = () => { v.name = name.value.trim(); updateOutput(); };
+    const type = document.createElement("select");
+    type.setAttribute("aria-label", uiText("変数の型"));
+    type.append(new Option(uiText("文字列"), "string"), new Option(uiText("文字列リスト"), "list"));
+    type.value = v.type;
+    type.disabled = v.items.length > 1;
+    type.onchange = () => { v.type = type.value; refresh(); };
+    header.append(name, type, button("問題文に挿入", () => {
+      try { checkTextVariables([]); } catch (error) { setStatus(error.message, true); return; }
+      insertQuestionPlaceholder("{@" + v.name + (v.type === "list" ? "[1]" : "") + "@}");
+    }), button("変数を削除", () => {
+      if (!window.confirm(uiText("全言語からこの変数を削除しますか？"))) return;
+      state.textVariables.splice(index, 1);
+      refresh();
+    }));
+    box.append(header);
+    v.items.forEach((item, i) => {
+      const row = document.createElement("label");
+      row.textContent = lang + (v.type === "list" ? " [" + (i+1) + "]" : "");
+      const text = document.createElement("textarea");
+      text.rows = 2;
+      text.value = item[lang] || "";
+      text.oninput = () => { item[lang] = text.value; updateOutput(); };
+      row.append(text);
+      if (v.items.length > 1) row.append(button("項目を削除", () => {
+        if (!window.confirm(uiText("全言語からこの項目を削除して添字を詰めますか？"))) return;
+        v.items.splice(i, 1);
+        refresh();
+      }));
+      box.append(row);
+    });
+    if (v.type === "list") box.append(button("＋ 項目", () => { v.items.push({}); refresh(); }));
+    panel.append(box);
+  });
+}
+
 function updateQuestionLanguageVisibility() {
+  renderTextVariables();
   document.querySelectorAll("[data-question-control-lang]").forEach(control => {
     control.hidden = control.dataset.questionControlLang !== baseLang();
   });
@@ -2068,6 +2185,7 @@ function baseVariableLines(numOptions, counts, includePreamble = true) {
     "",
     "/**************** Generated by mcq-webapp ****************/",
     ...normalizedQvars(),
+    ...textVariableLines(),
     ...(normalizedQvars().length ? [""] : []),
     `%__mcq_qtextL:${langAssocFromFields()};`,
     "",
@@ -2083,6 +2201,7 @@ function appStateSnapshot() {
     mode: state.mode,
     baseLanguage: baseLang(),
     activeLanguages: activeLangs(),
+    ...(state.textVariables?.length ? {textVariables: state.textVariables} : {}),
     questionLanguageIndependent: state.questionLanguageIndependent,
     questions: Object.fromEntries(LANGS.map((lang) => [lang, {
       value: el.questions[lang].value,
@@ -2817,7 +2936,7 @@ function translationPayload() {
       feedback: !row.feedback_verbatim && !feedbackLanguageIndependent(row)
         ? String(row[`feedback_${source}`] || "")
         : null,
-    })),
+    })).concat(textVariableRows()),
   };
 }
 
@@ -2837,6 +2956,8 @@ function prepareTranslationRequest() {
     return;
   }
   copyLanguageIndependentValuesToTargets();
+  try { checkTextVariables([baseLang()]); }
+  catch (error) { setTranslationStatus(error.message, "error"); return; }
   const target = syncTranslationTarget();
   const payload = translationPayload();
   payload.target_languages = target === "all" ? translationTargets() : [target];
@@ -2844,6 +2965,7 @@ function prepareTranslationRequest() {
     uiText("次のSTACK MCQ教材を target_languages に翻訳してください。"),
     uiText("数式、変数、__SELPROMPT__、__SELTYPE__、{@...@}、HTMLタグは変更しないでください。"),
     uiText("HTMLタグは文字どおり保持してください。例えば <br> は改行や空行に置き換えず、JSON文字列の中にそのまま残してください。"),
+    ...(state.textVariables?.length ? [uiText("var_ で始まる行は問題文用変数です。choiceを項目ごとに翻訳し、idと添字を保持してください。feedbackはnullです。")] : []),
     uiText("CAS式は文字列内の文章だけを翻訳し、変数名・関数名・演算子・引用符を保持した式全体を返してください。nullの項目は翻訳不要です。"),
     uiText("数式の区切りと中身は一体として保持してください。括弧を外す、数式を分割する、数式内に訳文を入れることは禁止です。以下のJavaScript関数で原文と訳文の各項目を比較し、全言語で一致するまで修正してからファイルを保存してください。"),
     uiText("原文JSONは検証の基準です。最初にJSONとして解析して保持し、原文・候補ID・検査関数・期待値を変更したり、検査を省略したりしないでください。原文を手入力で再構成して検証に使わないでください。"),
@@ -2912,6 +3034,7 @@ function normalizeTranslationResult(result) {
 }
 
 function validateTranslationFile(result) {
+  checkTextVariables([baseLang()]);
   const source = translationPayload();
   if (!result?.translations || typeof result.translations !== "object" || Array.isArray(result.translations)
       || !Object.keys(result.translations).length) throw new Error(uiText("翻訳データがありません"));
@@ -2944,7 +3067,7 @@ function validateTranslationFile(result) {
       if (!item || !["string", "number"].includes(typeof item.id)) throw new Error(uiText("候補IDが不正です"));
       const id = String(item.id);
       // Accept old numeric IDs for files created by earlier versions.
-      const entry = expected.get(id) || (/^\d+$/.test(id) && source.rows[Number(id)] ? {row: source.rows[Number(id)]} : null);
+      const entry = expected.get(id) || (/^\d+$/.test(id) && Number(id) < state.rows.length && source.rows[Number(id)] ? {row: source.rows[Number(id)]} : null);
       if (!entry || seen.has(entry.row.id)) throw new Error(`${lang} ${id}: ${uiText("候補IDが不正または重複しています")}`);
       seen.add(entry.row.id);
       for (const field of ["choice", "feedback"]) check(entry.row[field], item[field], `${lang} ${id} ${field}`);
@@ -2988,8 +3111,10 @@ function parseTranslationResponse(input) {
   const text = String(input).trim().replace(/^\uFEFF/, "");
   const candidates = [];
   let depth = 0, start = -1, quoted = false, escaped = false;
-  // Extract complete JSON objects without modifying any string contents.
-  for (let i = 0; i < text.length; i++) {
+  // Skip the request's sample translations when parsing an appended response.
+  const request = text.startsWith(uiText("次のSTACK MCQ教材を target_languages に翻訳してください。"));
+  const payloadStart = request ? Math.max(0, text.search(/\n\{\s*"schema"\s*:/)) : 0;
+  for (let i = payloadStart; i < text.length; i++) {
     const ch = text[i];
     if (!depth) {
       if (ch === "{") { start = i; depth = 1; quoted = false; escaped = false; }
@@ -3012,7 +3137,7 @@ function parseTranslationResponse(input) {
   }
   if (candidates.length === 1) return candidates[0];
   if (candidates.length > 1) throw new Error(uiText("翻訳JSONが複数あります。適用する回答を1つだけ貼り付けてください。"));
-  if (text.startsWith(uiText("次のSTACK MCQ教材を target_languages に翻訳してください。")) && !/"translations"\s*:/.test(text)) {
+  if (request && !/"translations"\s*:/.test(text.slice(payloadStart))) {
     throw new Error(uiText("翻訳依頼文が残っています。この欄をChatGPTから返された翻訳JSONに置き換えてから「結果を反映」を押してください。"));
   }
   throw new Error(uiText("translationsを含む有効なJSONが見つかりません。回答を末尾までコピーしてください。引用符やバックスラッシュの不備は、ChatGPTに有効なJSONとして出し直すよう依頼してください。"));
@@ -3024,6 +3149,7 @@ function applyTranslationResult(data) {
     if (!result.translations || typeof result.translations !== "object") {
       throw new Error("translations が見つかりません");
     }
+    if (state.textVariables?.length) validateTranslationFile(result);
     let applied = 0;
     Object.entries(result.translations).forEach(([rawLang, translation]) => {
       const lang = normalizeLang(rawLang);
@@ -3037,6 +3163,12 @@ function applyTranslationResult(data) {
       if (Array.isArray(translation.rows)) {
         translation.rows.forEach((translatedRow) => {
           const id=String(translatedRow.id);
+          const variable = id.match(/^var_([A-Za-z]\w*)_(\d+)$/);
+          if (variable) {
+            const entry = state.textVariables.find(v => v.name === variable[1]);
+            entry.items[Number(variable[2])-1][lang] = translatedRow.choice;
+            return;
+          }
           const index = /^\d+$/.test(id) ? Number(id) : state.rows.findIndex(row=>`option${Number(row.pattern)}${normalizeTruth(row.truth)}_${row.candidate_id || "0"}`===id);
           if (!state.rows[index]) return;
           if (!state.rows[index].choice_verbatim && typeof translatedRow.choice === "string") {
@@ -3326,7 +3458,7 @@ function importXmlText(xmlText, filename = "", includeSource = null) {
         const body = main.slice(generated.index + generated[0].length);
         const boundary = findManagedAssignmentRanges(body)[0];
         if (boundary) {
-          el.qvars.value = body.slice(0, boundary.start).trim();
+          el.qvars.value = withoutTextVariables(body.slice(0, boundary.start)).trim();
           state.qvars = [el.qvars.value];
         }
       }
@@ -3339,6 +3471,7 @@ function importXmlText(xmlText, filename = "", includeSource = null) {
       syncIncludeControls();
     }
   } else {
+    state.textVariables = [];
     importLegacyQuestionVariables(includeSource?.content || variables, documentNode, filename, variables);
     if (el.castextTemplate) el.castextTemplate.checked = /mcq_template_pre_cas\.(?:mac|txt)/.test(variables);
     state.includeSource = includeSource;
@@ -3388,6 +3521,7 @@ function applyAppStateSnapshot(snapshot) {
     el.questionModes[lang].value = state.questionTypes[lang];
     el.questions[lang].closest(".question-language-field")?.classList.toggle("cas", state.questionTypes[lang] === "cas");
   });
+  state.textVariables = readTextVariables(snapshot.textVariables || []);
   state.questionLanguageIndependent = Boolean(snapshot.questionLanguageIndependent);
   state.rows = structuredClone(snapshot.rows);
   el.parameters.value = cleanParameterStatements(snapshot.parameters);
@@ -3698,7 +3832,12 @@ function managedCanonicalName(name) {
   return "";
 }
 
+function withoutTextVariables(source) {
+  return source.replace(/\/\* MCQ_TEXT_VARIABLES_BEGIN \*\/[\s\S]*?\/\* MCQ_TEXT_VARIABLES_END \*\//g, "");
+}
+
 function createIncludeEditSkeleton(source) {
+  source = withoutTextVariables(source);
   source = source.replace(/\/\* MCQ_CHOICES_BEGIN \*\/[\s\S]*?\/\* MCQ_CHOICES_END \*\//, "/* MCQ_WEBAPP_SLOT:choices */");
   let output = source;
   const ranges = findManagedAssignmentRanges(source);
@@ -4055,6 +4194,7 @@ function clearAllEntries() {
 }
 
 function resetCsvImportState() {
+  state.textVariables = [];
   state.libraryIncludes = {};
   syncLibraryControls();
   state.legacyQuestionInputs = {};
@@ -4440,6 +4580,7 @@ function applyLegacyRecords(records) {
 }
 
 function applyConfig(key, value) {
+  if (key === "text_variables") state.textVariables = readTextVariables(JSON.parse(value));
   if (key === "library_base_url") state.libraryBaseUrl = normalizedIncludeBaseUrl(value);
   if (key === "include_libraries") state.libraryIncludes = parseLibraryConfig(value);
   if (key === "xml_filename") state.xmlFilename = normalizedXmlFilename(value);
@@ -4589,6 +4730,7 @@ function csvSettingsAndFeedbackRecords(title) {
   const records = [
     ["config", "csv_schema", "3"],
     ["config", "title", title],
+    ...(state.textVariables?.length ? [["config", "text_variables", JSON.stringify(state.textVariables)]] : []),
     ["config", "mode", state.mode],
     ["config", "num_options", el.numOptions.value],
     ["config", "num_correct", el.numCorrect.value],
@@ -4748,6 +4890,9 @@ function generateIncludeFileContent() {
     if (canonical) managed.set(canonical, assignment.raw.trim());
   });
 
+  if (state.textVariables?.length && managed.has("qtext")) {
+    managed.set("qtext", [...textVariableLines(), managed.get("qtext")].join("\n"));
+  }
   let output = el.qvars.value;
 
   const used = new Set();

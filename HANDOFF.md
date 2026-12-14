@@ -1,8 +1,16 @@
 # 開発引き継ぎ
 
-更新日: 2026-10-28
+更新日: 2026-12-14
 
 この文書は、別のMac・別の開発者・新しいCodexタスクでも開発を再開するための現在地です。作業開始時に読み、作業終了時に更新してください。継続的な開発ルールは [AGENTS.md](AGENTS.md)、利用方法は [WebApp README](app/mcq-webapp/README.md) を参照してください。
+
+## MCQ問題文用変数と001教材の統合（2026-12-14）
+
+- 変換元 e0a999a の直下XML 51件を 121fa1d、対応CSV 51件を 45eb547 としてGitHub mainに通常pushし、git ls-remote で確認。backupは除外。PythonのElementTree・csv.readerで構文と対応名を確認し、git diff --exit-code e0a999a origin/main -- '001/001.*.xml' '001/001.*.csv' で一致。Macのmainは早送り済み。別環境の作業ツリーでも教材102件のSHA-256一致を確認。
+- app/mcq-webapp で埋込リストを解釈する実験を撤回。STACK埋込は全体を保護。問題文用変数を明示登録し、文字列・リストの各項目を var_ で始まるIDでファイル／API翻訳。CSVの任意設定 text_variables、XMLの編集メタデータ、問題文より前の %__mcq_lang 定義に対応。旧CSVの埋込表示文は自動変換しない。既存テストのwindowと関数スタブ、依頼文に続くJSONの抽出も修正。今回のmainへの反映対象はアプリ修正・テスト・利用案内・本メモ。送信状況はGit履歴を参照。
+- 検証成功: node scripts/tests/ 以下の test_translation_files.cjs、test_translation_cas.cjs、test_ai_translation.cjs、test_csv_schema_v3.cjs、test_choice_capacity.cjs、python3 -B scripts/tests/test_ai_translation.py（12件）。Macでさらに test_csv_cli.cjs、test_legacy_xml_import.cjs、test_startup_languages.cjs、test_pattern_editing.cjs、test_pair_swap.cjs、JS構文と git diff --check -- HANDOFF.md app scripts。別環境のChromiumで追加・リスト・挿入・言語切替を確認。
+- 写像教材は別ファイルで変数方式を試行。既存Dockerが作業ディレクトリを参照できず、ホストMaximaもメモリ確保失敗。設定は触らず一時Dockerで評価・XML生成し、生成定義をMaximaで5言語×4通り照合。外部AIの実通信・Moodle表示と採点は未確認。次はMoodleでの検証。
+- 開発環境の同期前に、変更・削除・未追跡の251件を非公開で保全。練習サイト管理、Synology向け配備、起動関連などの独自差分は今回の公開対象外。同期時はmainを早送りし、独自作業を未コミットで維持する。
 
 ## 現在の対象と状態
 

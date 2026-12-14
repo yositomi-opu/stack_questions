@@ -1421,3 +1421,10 @@ td:nth-child(5) {
 .choice-settings .special-options-settings .check-row { flex-shrink: 0; white-space: nowrap; font-size: 12px; }
 
 .common-library-base {display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}.common-library-base input {flex:1;min-width:200px;background:#f4f6f8}.library-base-dialog {max-width:650px;width:90%;border:1px solid #abb9c5;border-radius:10px;padding:1.5rem}.library-base-dialog input {display:block;width:100%;margin:.5rem 0}.library-base-dialog button {margin-right:.5rem}
+
+.text-variable { display: grid; gap: 8px; margin-top: 8px; padding: 10px; border: 1px solid #bacbd5; border-radius: 6px; }
+.text-variable .row-actions { flex-wrap: wrap; }
+.text-variable input { width: 12em; }
+.text-variable label { display: flex; align-items: center; gap: 8px; }
+.text-variable textarea { min-width: 0; flex: 1; }
+#textVariables:empty { display: none; }

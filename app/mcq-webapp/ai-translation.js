@@ -70,6 +70,9 @@
     const targets = translationTargets();
     if (!targets.length) { message('基本言語以外の展開先言語を1つ以上選択してください'); return; }
     copyLanguageIndependentValuesToTargets();
+    if (state.textVariables?.length) {
+      try { checkTextVariables([baseLang()]); } catch (error) { message(error.message); return; }
+    }
     const source = translationPayload();
     const currentSignature = signature(source);
     if (sourceSignature !== currentSignature) { sourceSignature = currentSignature; completed = new Set(); }

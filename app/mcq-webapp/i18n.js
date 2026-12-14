@@ -3,6 +3,19 @@
 
   const STORAGE_KEY = "mcq-webapp.ui-language";
   const translations = new Map(Object.entries({
+    "＋ 問題文用変数": "＋ Question text variable",
+    "変数名": "Variable name",
+    "変数の型": "Variable type",
+    "文字列リスト": "String list",
+    "問題文に挿入": "Insert into question",
+    "変数を削除": "Remove variable",
+    "項目を削除": "Remove item",
+    "＋ 項目": "＋ Item",
+    "全言語からこの変数を削除しますか？": "Remove this variable in all languages?",
+    "全言語からこの項目を削除して添字を詰めますか？": "Remove this item in all languages and renumber subsequent items?",
+    "問題文用変数の形式が不正です": "Invalid question text variable format",
+    "問題文用変数名が不正または重複しています": "Invalid or duplicate question text variable name",
+    "var_ で始まる行は問題文用変数です。choiceを項目ごとに翻訳し、idと添字を保持してください。feedbackはnullです。": "Rows starting with var_ contain question text variables. Translate each choice separately. Preserve the id and index. Keep feedback null.",
     "変更": "Change",
     "共通ライブラリ": "Shared libraries",
     "共通ライブラリについて": "About shared libraries",

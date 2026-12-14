@@ -241,7 +241,7 @@ def translate(payload):
         raise ValueError('Invalid question text / 問題文が不正です')
     ids = set()
     for row in rows:
-        if not isinstance(row, dict) or not isinstance(row.get('id'), str) or row['id'] in ids or not re.fullmatch(r'option\d+[CW]_\d+', row['id']):
+        if not isinstance(row, dict) or not isinstance(row.get('id'), str) or row['id'] in ids or not re.fullmatch(r'(?:option\d+[CW]_\d+|var_[A-Za-z][A-Za-z0-9_]*_[1-9]\d*)', row['id']):
             raise ValueError('Invalid candidate ID / 候補IDが不正です')
         ids.add(row['id'])
         if any(row.get(f) is not None and not isinstance(row[f], str) for f in ('choice', 'feedback')):

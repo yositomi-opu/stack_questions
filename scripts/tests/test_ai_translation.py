@@ -38,6 +38,18 @@ class TranslationTest(unittest.TestCase):
         os.environ['GEMINI_API_KEY'] = 'environment-secret'
         self.assertTrue(ai.public_settings()['profiles']['gemini']['configured'])
         self.assertNotIn('environment-secret', json.dumps(ai.public_settings()))
+    def test_variable_rows(self):
+        self.register()
+        self.source['question_text'] = '選べ {@Display[Flag]@}'
+        self.source['rows'] = [{'id': 'var_Display_1', 'choice': '全単射', 'feedback': None}]
+        slots, _, _ = ai.translation_slots(self.source)
+        translated = {k: v['text'].replace('選べ', 'Choose').replace('全単射', 'bijective') for k,v in slots.items()}
+        raw = {'status': 'completed', 'output': [{'content': [{'type': 'output_text', 'text': json.dumps(translated)}]}]}
+        with patch.object(ai, 'send_request', return_value=raw):
+            result = ai.translate({'target': 'en', 'source': self.source})['translations']['en']
+        self.assertEqual(result['question_text'], 'Choose {@Display[Flag]@}')
+        self.assertEqual(result['rows'], [{'id': 'var_Display_1', 'choice': 'bijective', 'feedback': None}])
+
     def test_all_providers(self):
         slots, fields, schema = ai.translation_slots(self.source)
         translated = {key: value['text'].replace('選べ', 'Choose').replace('数式','Formula') for key,value in slots.items()}
