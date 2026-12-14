@@ -1,0 +1,103 @@
+﻿"config","csv_schema","3"
+"config","title","SpaceLineParaPerpToPlane-rb"
+"config","mode","rb"
+"config","num_options","5"
+"config","num_correct","1"
+"config","random_correct","false"
+"config","correct_counts","1, 2"
+"config","nocorrectopt","false"
+"config","legacy_question_inputs","{}"
+"config","radio_multiple_prompt","false"
+"config","noidea","false"
+"config","include_filename","SpaceLineParaPerpToPlane.txt"
+"config","include_libraries","{""ky_linear_algebra"":""https://yositomi-opu.github.io/stack_questions/ky_linear_algebra.mac""}"
+"config","xml_filename",""
+"config","castext_template","true"
+"config","scmethod","1"
+"config","require_pairs","false"
+"config","feedback_by_truth","true"
+"config","base_language","ja"
+"config","languages","en,ja,fr,de"
+"qtextL","cas","en","sconcat(__SELTYPE__, "" correct parametric representations of the line passing through point A"", PtA, "" and perpendicular to the plane "", PlaneEq)"
+"qtextL","cas","ja","sconcat(""点A"", PtA, ""を通って, 平面 "", PlaneEq, ""に垂直な直線のパラメータ表示として正しいものを__SELTYPE__"")"
+"qtextL","cas","fr","sconcat(__SELTYPE__, "" représentations paramétriques correctes de la droite passant par le point A"", PtA, "" et perpendiculaire au plan "", PlaneEq)"
+"qtextL","cas","de","sconcat(__SELTYPE__, "" korrekte Parameterdarstellungen der Geraden durch den Punkt A"", PtA, "" und senkrecht zur Ebene "", PlaneEq)"
+"qvar","cas","n/a","/********************** SpaceLinePerpToPlane (rb)  *******************/
+/* 001.MCB include file		                                    */
+/* Objective: To learn paratrization of line perpendicular a plane  */
+/********************************************************************/
+/* c:[2], w:[2, 2, 2]; */
+if not numberp(%_MCQ_NUM_OPTS) then %_MCQ_NUM_OPTS:5;
+if not numberp(%_MCQ_NUM_COPTS) then %_MCQ_NUM_COPTS:1;
+/*******************************************/
+tex2(m):=sconcat(""\\("", tex1(m), ""\\)"");
+tex2L(L):=block([s:""\\("", k], for k:1 thru length(L) do s:sconcat(s, if stringp(L[k]) then L[k] else tex1(L[k]), "" ""), s:sconcat(s, ""\\)""), return(s));
+matP:random_invertible_matrix(3, [-2,-1,-1,-1,0,0,1,1,1,2]);
+pp:col(matP, 1);
+vv:col(matP, 2);
+ww:col(matP, 3);
+
+x0:pp[1, 1]; y0:pp[2, 1]; z0:pp[3, 1];
+aa:vv[1, 1]; bb:vv[2, 1]; cc:vv[3, 1];
+dd:rand([-4, -3, -2, -1, 0, 1, 2, 3, 4]);
+PlaneEq:sconcat(""\\("", display_polynomial_varlist_tex1(expand(aa*x+bb*y+cc*z), [x, y, z]), ""="", tex1(dd), ""\\)"");
+
+PtA:sconcat(""\\(("", tex1(sequenceify(list_matrix_entries(pp))), "")\\)"");
+Ceq1a:tex2L([pp+2*vv, ""+p"", rand([-2, -1, 2])*vv]);
+Ceq1b:tex2L([pp-rand([1, 2])*vv, ""+p"", rand([-2, -1, 2])*vv]);
+Weq1a:tex2L([pp+rand([-1, 1])*vv, ""+p"", rand([pp, pp-vv, pp+vv])]);
+Weq1b:tex2L([pp+rand([-1, 1])*vv, ""+p"", rand([pp, pp-vv, pp+vv])]);
+Weq2a:tex2L([rand([-2, -1, 2])*pp, ""+p"", rand([-2, -1, 1, 2])*vv]);
+Weq2b:tex2L([vv, ""+p"", rand([-2, -1, 1, 2])*vv]);
+Weq3a:tex2L([rand([-2, -1, 2])*vv, ""+p"", rand([ww, pp+vv, pp-vv])]);
+Weq3b:tex2L([rand([-2, -1, 2])*vv, ""+p"", rand([ww, pp+vv, pp-vv])]);
+
+/********************************** Question text ****************************************/
+/* %__mcq_qtextL : question text language list                                           */
+/* NOTE: In the question text, string ""__SELTYPE__"" is replaced automatically.           */
+/*****************************************************************************************/
+/* if not depend on locale, define '%__mcq_qtext'(may include __SELTYPE__) or 'qtext' directly */
+/* MCQ_WEBAPP_SLOT:qtext */
+
+/******************************** List of patterns/feedbacks *****************************/
+/*  This template assumes the lists %__Copt?L, %__Wopt?L does not depend on the locale.  */
+/*  If it depends on the locale, please set up the list using %_STACK_LANG.              */
+/*****************************************************************************************/
+
+/* Correct answer pattern 1 */
+/* MCQ_WEBAPP_SLOT:Copt1 */
+/* MCQ_WEBAPP_SLOT:Cmsg1 */
+
+/* Wrong pattern 1 */
+/* MCQ_WEBAPP_SLOT:Wopt1 */
+/* MCQ_WEBAPP_SLOT:Wmsg1 */
+
+/* Wrong answer pattern 2 */
+/* MCQ_WEBAPP_SLOT:Wopt2 */
+/* MCQ_WEBAPP_SLOT:Wmsg2 */
+
+/* Wrong answer pattern 3 */
+/* MCQ_WEBAPP_SLOT:Wopt3 */
+/* MCQ_WEBAPP_SLOT:Wmsg3 */
+
+/********** EOF **********/"
+"option1C","list","n/a","[""{@Ceq1a@}"", ""{@Ceq1b@}""]"
+"option1W","list","n/a","[""{@Weq1a@}"", ""{@Weq1b@}""]"
+"feedback1C","string","en","Correct. You seem to understand the point on the plane, the direction vectors, and the normal vector of the plane."
+"feedback1C","string","ja","正解です。通る点と方向ベクトル, 平面の法線ベクトルが理解できているようです."
+"feedback1C","string","fr","Correct. Vous semblez comprendre le point de passage, les vecteurs directeurs et le vecteur normal du plan."
+"feedback1C","string","de","Richtig. Sie scheinen den Punkt auf der Ebene, die Richtungsvektoren und den Normalenvektor der Ebene zu verstehen."
+"feedback1W","string","en","Is the direction vector correct? The position vector of a point on the line serves as a direction vector only when the line passes through the origin."
+"feedback1W","string","ja","方向ベクトルはあってるでしょうか？ 通る点の位置ベクトルが方向ベクトルになるのは原点を通るときだけです."
+"feedback1W","string","fr","Le vecteur directeur est-il correct ? Le vecteur de position d’un point de la droite ne sert de vecteur directeur que lorsque la droite passe par l’origine."
+"feedback1W","string","de","Ist der Richtungsvektor korrekt? Der Ortsvektor eines Punktes auf der Geraden ist nur dann ein Richtungsvektor, wenn die Gerade durch den Ursprung verläuft."
+"option2W","list","n/a","[""{@Weq2a@}"", ""{@Weq2b@}""]"
+"feedback2W","string","en","Is the point on the line correct? The direction vector seems to be correct. Also, the line does not pass through the origin."
+"feedback2W","string","ja","通る点はあっていますか？ 方向ベクトルはあっているようです. また, 原点は通りません."
+"feedback2W","string","fr","Le point de passage est-il correct ? Le vecteur directeur semble correct. De plus, la droite ne passe pas par l’origine."
+"feedback2W","string","de","Ist der Punkt auf der Geraden korrekt? Der Richtungsvektor scheint korrekt zu sein. Außerdem verläuft die Gerade nicht durch den Ursprung."
+"option3W","list","n/a","[""{@Weq3a@}"", ""{@Weq3b@}""]"
+"feedback3W","string","en","Both the point on the line and the direction vector seem to be incorrect. The position vector of a point serves as a direction vector only when the line passes through the origin (which is not the case here). Also, have you understood the normal vector of the plane?"
+"feedback3W","string","ja","通る点, 方向ベクトルともに違うようです. 通る点の位置ベクトルが方向ベクトルになるのは原点を通るときだけです(今の場合通りません). あるいは, 平面の法線ベクトルは理解できているでしょうか？"
+"feedback3W","string","fr","Le point de passage et le vecteur directeur semblent tous deux incorrects. Le vecteur de position d’un point ne sert de vecteur directeur que lorsque la droite passe par l’origine (ce qui n’est pas le cas ici). De plus, avez-vous bien compris le vecteur normal du plan ?"
+"feedback3W","string","de","Sowohl der Punkt auf der Geraden als auch der Richtungsvektor scheinen falsch zu sein. Der Ortsvektor eines Punktes ist nur dann ein Richtungsvektor, wenn die Gerade durch den Ursprung verläuft (was hier nicht der Fall ist). Außerdem: Haben Sie den Normalenvektor der Ebene verstanden?"

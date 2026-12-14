@@ -1,0 +1,86 @@
+﻿"config","csv_schema","3"
+"config","title","SetDescribe"
+"config","mode","rb"
+"config","num_options","4"
+"config","num_correct","1"
+"config","random_correct","false"
+"config","correct_counts","1, 2"
+"config","nocorrectopt","false"
+"config","legacy_question_inputs","{}"
+"config","radio_multiple_prompt","false"
+"config","noidea","false"
+"config","include_filename","SetDescribe.txt"
+"config","include_libraries","{""ky_linear_algebra"":""https://yositomi-opu.github.io/stack_questions/ky_linear_algebra.mac""}"
+"config","xml_filename",""
+"config","castext_template","true"
+"config","scmethod","1"
+"config","require_pairs","false"
+"config","feedback_by_truth","true"
+"config","base_language","ja"
+"config","languages","en,ja,fr,de"
+"config","parameters","l"
+"qtextL","cas","en","sconcat(__SELTYPE__, "" expressions equal to the set "", qS)"
+"qtextL","cas","ja","sconcat(""集合"", qS, ""と同じになるものを __SELTYPE__ "")"
+"qtextL","cas","fr","sconcat(__SELTYPE__, "" expressions égales à l’ensemble "", qS)"
+"qtextL","cas","de","sconcat(__SELTYPE__, "" Ausdrücke, die der Menge "", qS, "" entsprechen"")"
+"qvar","cas","n/a","/*********************** SetDescribe (rb) ***************************/
+/* 001-MCB include file		                                    */
+/* Objective: To learn, together with the corresponding notation,   */
+/*            the concepts of a set containing elements and         */
+/*            a set containing another set as a subset.             */
+/********************************************************************/
+/***** NOTE: c:[1], w:[2,1]                                         */
+%_MCQ_NUM_OPTS:4;
+%_MCQ_NUM_COPTS:1;
+/********************************************************************/
+
+/* For 001.MCQ-rb : Set description */
+/* appropriate number of options:cn=1, wn=3 */
+%_rp(L):=random_permutation(L);
+aa:rand(2)+2;
+bb:rand(3)+5;
+whole_list:makelist(i, i, aa, bb);
+Xaa:aa*aa-rand([1, 2]);
+Xbb:bb*bb+rand([2, 3, 4, 5]);
+
+/* do not use setify because we do not want to reorder!! */
+CtoS(L):=sconcat(""\\("", ssubst(""\\{"", ""["", ssubst(""\\}"", ""]"", tex1(L))), ""\\)"");
+C1:setify(append(makelist(i, i, -bb, -aa), makelist(i, i, aa, bb)));
+W1a:setify(append(makelist(i, i, aa-1, bb), makelist(i, i, -bb, -aa+1)));
+W1b:setify(append(makelist(i, i, aa, bb+1), makelist(i, i, -bb-1, -aa)));
+W2:setify(makelist(i, i, aa, bb));
+qS:sconcat(""\\(\\{x \\in \\mathbb Z\\,|\\,"", tex1(Xaa), "" \\leqq x^2 \\leqq "", tex1(Xbb), ""\\}\\)"");
+/********************************** Question text ****************************************/
+/* %__mcq_qtextL : question text language list                                           */
+/* NOTE: In the question text, string ""__SELTYPE__"" is replaced automatically.           */
+/*****************************************************************************************/
+/* if not depend on locale, define '%__mcq_qtext'(may include __SELTYPE__) or 'qtext' directly */
+/* MCQ_WEBAPP_SLOT:qtext */
+/******************************** List of patterns/feedbacks *****************************/
+/*  This template assumes the lists %__Copt?L, %__Wopt?L does not depend on the locale.  */
+/*  If it depends on the locale, please set up the list using %_STACK_LANG.              */
+/*****************************************************************************************/
+/* Correct pattern 1 */
+/* MCQ_WEBAPP_SLOT:Copt1 */
+/* MCQ_WEBAPP_SLOT:Cmsg1 */
+/* MCQ_WEBAPP_SLOT:Wopt1 */
+/* MCQ_WEBAPP_SLOT:Wmsg1 */
+/* MCQ_WEBAPP_SLOT:Wopt2 */
+/* MCQ_WEBAPP_SLOT:Wmsg2 */
+
+/********** EOF ***********/"
+"option1C","list","n/a","[""{@CtoS(C1)@}""]"
+"option1W","list","n/a","[""{@CtoS(W1a)@}"", ""{@CtoS(W1b)@}""]"
+"feedback1C","string","en","They match as sets when order and duplicates are ignored."
+"feedback1C","string","ja","整数には\(\pm \)があるのでそうなりますね."
+"feedback1C","string","fr","Ils correspondent en tant qu’ensembles lorsque l’ordre et les doublons sont ignorés."
+"feedback1C","string","de","Sie stimmen als Mengen überein, wenn Reihenfolge und Duplikate ignoriert werden."
+"feedback1W","string","en","The interval seems to be incorrect. Let's check the condition."
+"feedback1W","string","ja","範囲があっていないようです. 条件を確認してみましょう."
+"feedback1W","string","fr","L’intervalle semble incorrect. Vérifions la condition."
+"feedback1W","string","de","Der Bereich scheint nicht richtig zu sein. Überprüfen wir die Bedingung."
+"option2W","list","n/a","[""{@CtoS(W2)@}""]"
+"feedback2W","string","en","It is not necessarily a positive integer."
+"feedback2W","string","ja","正の整数とは限りません."
+"feedback2W","string","fr","Ce n’est pas nécessairement un entier positif."
+"feedback2W","string","de","Es ist nicht notwendigerweise eine positive ganze Zahl."

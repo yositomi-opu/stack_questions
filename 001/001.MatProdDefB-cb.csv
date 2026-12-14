@@ -1,0 +1,109 @@
+﻿"config","csv_schema","3"
+"config","title","MatProdDefB-cb"
+"config","mode","cb"
+"config","num_options","7"
+"config","num_correct","1"
+"config","random_correct","true"
+"config","correct_counts","1, 2, 2, 2, 2, 3, 3"
+"config","nocorrectopt","false"
+"config","legacy_question_inputs","{}"
+"config","radio_multiple_prompt","false"
+"config","noidea","false"
+"config","include_filename","MatProdDefB.txt"
+"config","include_libraries","{""ky_linear_algebra"":""https://yositomi-opu.github.io/stack_questions/ky_linear_algebra.mac""}"
+"config","xml_filename",""
+"config","castext_template","true"
+"config","scmethod","1"
+"config","require_pairs","false"
+"config","feedback_by_truth","true"
+"config","base_language","ja"
+"config","languages","en,ja,fr,it,de"
+"config","parameters","/***** See the Sample.txt file below for how to describe question variables here *********/
+/* c[3], w[3,3] */"
+"qtextL","cas","en","sconcat(""__SELTYPE__"", ""expressions of matrix products among the following for which the product is defined and equals "", TSqS)"
+"qtextL","cas","ja","sconcat(""次の行列の積の式のうち, 行列の積が定義されて, 積が"", TSqS, ""となるものを __SELTYPE__"")"
+"qtextL","cas","fr","sconcat(""__SELTYPE__ expressions de produits de matrices parmi les suivantes pour lesquelles le produit est défini et est égal à "", TSqS)"
+"qtextL","cas","it","sconcat(""__SELTYPE__ espressioni di prodotti di matrici tra le seguenti per cui il prodotto è definito ed è uguale a "", TSqS)"
+"qtextL","cas","de","sconcat(""__SELTYPE__ Ausdrücke von Matrixprodukten unter den folgenden, für die das Produkt definiert ist und gleich "", TSqS, "" ist"")"
+"qvar","cas","n/a","/********************** MatProdDefB (cb/rb) ******************/
+/* 001.MCB include file		                             */
+/* Objective: To learn/check matrix x matrix product         */
+/*              by checking requested size                   */
+/*************************************************************/
+/* c:[4], w:[4, 4]; */
+if not numberp(%_MCQ_NUM_OPTS) then %_MCQ_NUM_OPTS:6;
+if not numberp(%_MCQ_NUM_COPTS) then %_MCQ_NUM_COPTS:rand([1, 2, 2, 3, 4]);
+/********************************************************************/
+%_rp(L):=random_permutation(L);
+tex2(s):=sconcat(""\\("", tex1(s), ""\\)"");
+TargetSize:[rand([2, 3, 4, 5]), rand([2, 3, 4, 5])];
+TSr:TargetSize[1];
+TSc:TargetSize[2];
+TSqS:tex2L([TSr, ""\\times"", TSc]);
+
+aL:make_random_distribution_pm([[1, 4], [2, 3], [3, 2], [4, 1], [5, 1]]);
+%_mkmat(r, c):=genmatrix(lambda([i, j], rand(aL)), r, c);
+%_rc_all1:%_rp(listify(cartesian_product(setdifference({1, 2, 3, 4, 5}, {TSr}), setdifference({1, 2, 3, 4, 5}, {TSc}))));
+%_rc_all2:%_rp(listify(cartesian_product({1, 2, 3, 4, 5}, {1, 2, 3, 4, 5})));
+%_mkpair(A, B):=sconcat(tex2(A), tex2(B));
+
+nmL:%_rp([1, 2, 3, 4, 5]);
+CL1:[];
+for k:1 thru 4 do (aa:nmL[k],
+    CL1:cons(%_mkpair(%_mkmat(TSr, aa), %_mkmat(aa, TSc)), CL1));
+
+nmL:%_rp([1, 2, 3, 4, 5]);
+WL1:[];
+for k:1 thru 4 do (aa:nmL[k],
+    WL1:cons(%_mkpair(%_mkmat(%_rc_all1[k][1], aa), %_mkmat(aa, %_rc_all1[k][2])), WL1));
+
+nmL:%_rp([1, 2, 3, 4, 5]);
+WL2:[];
+for k:1 thru 4 do (aa:nmL[k], bb:rand_with_prohib(1, 5, [aa]),
+    WL2:cons(%_mkpair(%_mkmat(%_rc_all2[k][1], aa), %_mkmat(bb, %_rc_all2[k][2])), WL2));
+
+
+
+/********************************** Question text ****************************************/
+/* %__mcq_qtextL : question text language list                                           */
+/* NOTE: In the question text, string ""__SELTYPE__"" is replaced automatically.           */
+/*****************************************************************************************/
+/* if not depend on locale, define '%__mcq_qtext'(may include __SELTYPE__) or 'qtext' directly */
+/* MCQ_WEBAPP_SLOT:qtext */
+
+/******************************** List of patterns/feedbacks *****************************/
+/*  This template assumes the lists %__Copt?L, %__Wopt?L does not depend on the locale.  */
+/*  If it depends on the locale, please set up the list using %_STACK_LANG.              */
+/*****************************************************************************************/
+/* Correct pattern 1 */
+/* MCQ_WEBAPP_SLOT:Copt1 */
+/* MCQ_WEBAPP_SLOT:Cmsg1 */
+
+/* Wrong answer pattern 1 */
+/* MCQ_WEBAPP_SLOT:Wopt1 */
+/* MCQ_WEBAPP_SLOT:Wmsg1 */
+
+/* Wrong answer pattern 2 */
+/* MCQ_WEBAPP_SLOT:Wopt2 */
+/* MCQ_WEBAPP_SLOT:Wmsg2 */
+
+
+/********** EOF **********/"
+"option1C","list","n/a","CL1"
+"option1W","list","n/a","WL1"
+"feedback1C","string","en","Correct. You seem to understand the domain and image of the map defined by a matrix."
+"feedback1C","string","ja","積が定義されている行列式の積が選択されています."
+"feedback1C","string","fr","Correct. Vous semblez comprendre le domaine et l’image de l’application définie par une matrice."
+"feedback1C","string","it","Corretto. Sembra che tu comprenda il dominio e l’immagine dell’applicazione definita da una matrice."
+"feedback1C","string","de","Richtig. Sie scheinen den Definitionsbereich und das Bild der durch eine Matrix definierten Abbildung zu verstehen."
+"feedback1W","string","en","The product is defined, but you have selected those for which the result of the product does not match the specified one."
+"feedback1W","string","ja","積は定義されていますが, 積の結果が指定されたものにならないものを選んでいます."
+"feedback1W","string","fr","Le produit est défini, mais vous avez sélectionné des cas où le résultat du produit ne correspond pas à celui qui est spécifié."
+"feedback1W","string","it","Il prodotto è definito, ma sono stati selezionati casi in cui il risultato non corrisponde a quello specificato."
+"feedback1W","string","de","Das Produkt ist definiert, aber Sie haben diejenigen ausgewählt, bei denen das Ergebnis nicht dem angegebenen entspricht."
+"option2W","list","n/a","WL2"
+"feedback2W","string","en","You have selected ones for which the product is not defined."
+"feedback2W","string","ja","積が定義されていないものを選んでいます."
+"feedback2W","string","fr","Vous avez sélectionné des éléments pour lesquels le produit n’est pas défini."
+"feedback2W","string","it","Hai selezionato elementi per cui il prodotto non è definito."
+"feedback2W","string","de","Sie haben solche ausgewählt, für die das Produkt nicht definiert ist."

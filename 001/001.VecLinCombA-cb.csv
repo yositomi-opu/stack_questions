@@ -1,0 +1,93 @@
+﻿"config","csv_schema","3"
+"config","title","VecLinCombA-cb"
+"config","mode","cb"
+"config","num_options","5"
+"config","num_correct","1"
+"config","random_correct","true"
+"config","correct_counts","1, 2, 2, 3"
+"config","nocorrectopt","false"
+"config","legacy_question_inputs","{}"
+"config","radio_multiple_prompt","false"
+"config","noidea","false"
+"config","include_filename","VecLinCombA.txt"
+"config","include_libraries","{""ky_linear_algebra"":""https://stack.mathedu.jp/sc/ky_linear_algebra.mac""}"
+"config","xml_filename",""
+"config","castext_template","true"
+"config","scmethod","1"
+"config","require_pairs","false"
+"config","feedback_by_truth","true"
+"config","base_language","ja"
+"config","languages","en,ja,fr,it,de"
+"config","parameters","/***** See the Sample.txt file below for how to describe question variables here *********/"
+"qtextL","cas","en","sconcat(qtext1, "" satisfies the relation "", RelationEq, "". "", __SELTYPE__, "" linear combinations among the following that are equal to "", QuestionEq)"
+"qtextL","cas","ja","sconcat(qtext1, "" は関係式:"", RelationEq, ""を満たしている. 次の1次結合のうち, "", QuestionEq, ""と等しい1次結合を__SELTYPE__"")"
+"qtextL","cas","fr","sconcat(qtext1, "" satisfait la relation "", RelationEq, "". "", __SELTYPE__, "" combinaisons linéaires parmi les suivantes qui sont égales à "", QuestionEq)"
+"qtextL","cas","it","sconcat(qtext1, "" soddisfa la relazione "", RelationEq, "". "", __SELTYPE__, "" combinazioni lineari tra le seguenti che sono uguali a "", QuestionEq)"
+"qtextL","cas","de","sconcat(qtext1, "" erfüllt die Relation "", RelationEq, "". "", __SELTYPE__, "" Linearkombinationen unter den folgenden, die gleich "", QuestionEq, "" sind"")"
+"qvar","cas","n/a","/*************************** VecLinCombA (cb/rb) ******************/
+/* 001-MCB include file		                                  */
+/* Objective: To learn linear combination of numerical vectors    */
+/******************************************************************/
+/***** NOTE: c:[3], w:[6] *****/
+if not numberp(%_MCQ_NUM_OPTS) then %_MCQ_NUM_OPTS:5;
+if not numberp(%_MCQ_NUM_COPTS) then %_MCQ_NUM_COPTS:rand([1, 2, 2, 3]);
+/********************************************************************/
+%_rp(L):=random_permutation(L);
+/* au+bv+w=0が成り立っているときに, pu+qv と等しいものを選べ */
+matP:random_invertible_matrix(3, [-3, -2, -1, -1, 1, 1, 2, 3]);
+vu:col(matP, 1);
+vv:col(matP, 2);
+
+aa:rand([-2, -1, -1, 1, 1, 1, 1, 2, 2, 3]);
+bb:rand([-2, -1, -1, 1, 1, 1, 1, 2, 2, 3]);
+pp:rand([-1, -1, 1, 1, 1, 2, 3]);
+qq:rand([-2, -1, 1, 2]);
+vw:-aa*vu-bb*vv;
+%_dpv(eq):=sconcat(""\\("", display_polynomial_varlist_tex1(eq, [Wu, Wv, Ww]), ""\\)"");
+RelationEq:sconcat(%_dpv(aa*Wu+bb*Wv+Ww), ""\\(=\\boldsymbol{0}\\)"");
+QuestionEq:%_dpv(pp*Wu+qq*Wv);
+
+C1a:%_dpv(expand((aa*Wu+bb*Wv+Ww)+pp*Wu+qq*Wv));
+C1b:%_dpv(expand(2*(aa*Wu+bb*Wv+Ww)+pp*Wu+qq*Wv));
+C1c:%_dpv(expand(-(aa*Wu+bb*Wv+Ww)+pp*Wu+qq*Wv));
+W1a:%_dpv(expand((aa*Wu+bb*Wv-Ww)+pp*Wu+qq*Wv));
+W1b:%_dpv(expand(2*(aa*Wu+bb*Wv-Ww)+pp*Wu+qq*Wv));
+W1c:%_dpv(expand(-(aa*Wu+bb*Wv-Ww)+pp*Wu+qq*Wv));
+W1d:%_dpv(expand((aa*Wu+bb*Wv+Ww)+pp*Wu-qq*Wv));
+W1e:%_dpv(expand(2*(aa*Wu+bb*Wv+Ww)-pp*Wu+qq*Wv));
+W1f:%_dpv(expand(-(aa*Wu+bb*Wv+Ww)-pp*Wu-qq*Wv));
+
+qtext1:tex2L([Wu, ""="", vu, "", "", Wv, ""="", vv, "", "", Ww, ""="", vw]);
+
+
+/********************************** Question text ****************************************/
+/* %__mcq_qtextL : question text language list                                           */
+/* NOTE: In the question text, string ""__SELTYPE__"" is replaced automatically.           */
+/*****************************************************************************************/
+/* if not depend on locale, define '%__mcq_qtext'(may include __SELTYPE__) or 'qtext' directly */
+/* MCQ_WEBAPP_SLOT:qtext */
+/******************************** List of patterns/feedbacks *****************************/
+/*  This template assumes the lists %__Copt?L, %__Wopt?L does not depend on the locale.  */
+/*  If it depends on the locale, please set up the list using %_STACK_LANG.              */
+/*****************************************************************************************/
+/* Correct pattern 1 */
+/* MCQ_WEBAPP_SLOT:Copt1 */
+/* MCQ_WEBAPP_SLOT:Cmsg1 */
+
+/* Wrong answer pattern 1 */
+/* MCQ_WEBAPP_SLOT:Wopt1 */
+/* MCQ_WEBAPP_SLOT:Wmsg1 */
+
+/********** EOF ***********/"
+"option1C","list","n/a","[""{@C1a@}"", ""{@C1b@}"", ""{@C1c@}""]"
+"option1W","list","n/a","[""{@W1a@}"", ""{@W1b@}"", ""{@W1c@}"", ""{@W1d@}"", ""{@W1e@}"", ""{@W1f@}""]"
+"feedback1C","string","en","Correct."
+"feedback1C","string","ja","正解です."
+"feedback1C","string","fr","Correct."
+"feedback1C","string","it","Corretto."
+"feedback1C","string","de","Richtig."
+"feedback1W","string","en","You have selected incorrect ones. Any expression obtained by adding a scalar multiple of the linear relation {@ssubst(%__SELPROMPT, ""__SELPROMPT__"", ssubst(%__SELTYPE, ""__SELTYPE__"", sconcat(RelationEq)))@} to the given expression will be equal to it."
+"feedback1W","string","ja","正しくないのを選んでいます. 1次関係式{@ssubst(%__SELPROMPT, ""__SELPROMPT__"", ssubst(%__SELTYPE, ""__SELTYPE__"", sconcat(RelationEq)))@}の定数倍を与式に加えた式がすべて等しいことになります."
+"feedback1W","string","fr","Vous avez sélectionné des éléments incorrects. Toute expression obtenue en ajoutant à l’expression donnée un multiple scalaire de la relation linéaire {@ssubst(%__SELPROMPT, ""__SELPROMPT__"", ssubst(%__SELTYPE, ""__SELTYPE__"", sconcat(RelationEq)))@} lui sera égale."
+"feedback1W","string","it","Hai selezionato elementi non corretti. Qualsiasi espressione ottenuta aggiungendo all’espressione data un multiplo scalare della relazione lineare {@ssubst(%__SELPROMPT, ""__SELPROMPT__"", ssubst(%__SELTYPE, ""__SELTYPE__"", sconcat(RelationEq)))@} risulta uguale ad essa."
+"feedback1W","string","de","Sie haben falsche ausgewählt. Jeder Ausdruck, der entsteht, wenn man zum gegebenen Ausdruck ein skalares Vielfaches der linearen Relation {@ssubst(%__SELPROMPT, ""__SELPROMPT__"", ssubst(%__SELTYPE, ""__SELTYPE__"", sconcat(RelationEq)))@} addiert, ist gleich diesem Ausdruck."

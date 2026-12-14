@@ -1,0 +1,138 @@
+﻿"config","csv_schema","3"
+"config","title","GaussElimRowReducedCheck-A-rb-3x4rk2"
+"config","mode","rb"
+"config","num_options","7"
+"config","num_correct","1"
+"config","random_correct","false"
+"config","correct_counts","1, 2"
+"config","nocorrectopt","false"
+"config","legacy_question_inputs","{}"
+"config","radio_multiple_prompt","false"
+"config","noidea","false"
+"config","include_filename","GaussElimRowReducedCheck-A.txt"
+"config","include_libraries","{""ky_linear_algebra"":""https://yositomi-opu.github.io/stack_questions/ky_linear_algebra.mac""}"
+"config","xml_filename",""
+"config","castext_template","true"
+"config","scmethod","1"
+"config","require_pairs","false"
+"config","feedback_by_truth","true"
+"config","base_language","ja"
+"config","languages","en,ja,fr,it,de"
+"config","parameters","/***** See the Sample.txt file below for how to describe question variables here *********/
+/* c[1], w[4, 4, 4] */
+
+
+%_nr:3;
+%_nc:4;
+%_pv:rand([[1, 2], [1, 3]]);"
+"qtextL","cas","en","sconcat(""The "", tex2L([%_nr, ""\\times"", %_nc]), "" matrix \\(A=\\)"", tex2(matA), "" is transformed into "", tex2(matFQ), "" by elementary row operations. Choose the correct pair of values of \\(p, q\\)."")"
+"qtextL","cas","ja","sconcat(tex2L([%_nr, ""\\times"", %_nc]), ""行列\\(A=\\)"", tex2(matAp), "" を行に関して基本変形すると, "", tex2(matFq), "" になる. このとき, \\(p, q\\)の値の組として正しいものを選べ."")"
+"qtextL","cas","fr","sconcat(""La matrice "", tex2L([%_nr, ""\\times"", %_nc]), "" \\(A=\\)"", tex2(matA), "" est transformée en "", tex2(matFQ), "" par des opérations élémentaires sur les lignes. Choisissez le couple correct de valeurs de \\(p, q\\)."")"
+"qtextL","cas","it","sconcat(""La matrice "", tex2L([%_nr, ""\\times"", %_nc]), "" \\(A=\\)"", tex2(matA), "" viene trasformata in "", tex2(matFQ), "" mediante operazioni elementari di riga. Scegli la coppia corretta di valori di \\(p, q\\)."")"
+"qtextL","cas","de","sconcat(""Die "", tex2L([%_nr, ""\\times"", %_nc]), ""-Matrix \\(A=\\)"", tex2(matA), "" wird durch elementare Zeilenumformungen in "", tex2(matFQ), "" umgeformt. Wählen Sie das richtige Wertepaar für \\(p, q\\)."")"
+"qvar","cas","n/a","/************** GaussElimRowReducedCheck-A (rb) ***************/
+/* 001.MCB include file		                              */
+/* Objective: To learn/check how to check row reduced echelon */
+/*            rank:3                                          */
+/**************************************************************/
+/* c:[1], w:[4, 4, 4]; */
+if not numberp(%_MCQ_NUM_OPTS) or %_MCQ_NUM_OPTS>13 then %_MCQ_NUM_OPTS:7;
+%_MCQ_NUM_COPTS:1;
+/********************************************************************/
+%_rp(L):=random_permutation(L);
+tex2(s):=sconcat(""\\("", tex1(s), ""\\)"");
+tex2L(L):=block([s:""\\("", k], for k:1 thru length(L) do s:sconcat(s, if stringp(L[k]) then L[k] else tex1(L[k]), "" ""), s:sconcat(s, ""\\)""), return(s));
+aL:make_random_distribution_pm([[1, 4], [2, 3], [3, 2], [4, 1], [5, 1]]);
+%_mkmat(r, c):=genmatrix(lambda([i, j], rand(aL)), r, c);
+%_nmk_all:%_rp(listify(cartesian_product({1, 2, 3, 4, 5}, {1, 2, 3, 4, 5})));
+nmL:[1, 2, 3, 4, 5];
+%__lang(L):=%__mcq_lang(L, %_STACK_LANG);
+
+if not numberp(%_nr) then %_nr:4;
+if not numberp(%_nc) then %_nc:5;
+if not listp(%_pv) then %_pv:rand([[1, 2, 3], [1, 3, 4], [1, 2, 4]]);
+
+%_pvC:listify(setdifference(setify(makelist(k, k, %_nc)), setify(%_pv)));
+
+matF:randechelon(%_nr, %_nc, %_pv, [-3, -2, -1, 1, 2, 3]);
+pL:make_random_distribution_pm([[3, 1], [2, 3], [1, 10], [0, 3]]);
+matP:random_matrix_det_list(%_nr, pL, [-1, 1]);
+matA:matP.matF;
+pp:matA[2, %_pvC[2]];
+qq:matF[1, %_pvC[1]];
+
+matFq:genmatrix(lambda([i, j], if [i, j]=[1, %_pvC[1]] then q else matF[i, j]), %_nr, %_nc);
+matAp:genmatrix(lambda([i, j], if [i, j]=[2, %_pvC[2]] then p else matA[i, j]), %_nr, %_nc);
+
+%_mkop(p, q):=sconcat(""\\(p= "", p, "", q= "", q, ""\\)"");
+ListAL1:[%_mkop(pp, qq)];
+
+/* wrong multiplication */
+ListBL1:[%_mkop(pp+1, qq)];
+ListBL1:endcons(%_mkop(pp-1, qq), ListBL1);
+ListBL1:endcons(%_mkop(pp-2, qq), ListBL1);
+ListBL1:endcons(%_mkop(pp+2, qq), ListBL1);
+
+ListBL2:[%_mkop(pp, qq+1)];
+ListBL2:endcons(%_mkop(pp, qq-1), ListBL2);
+ListBL2:endcons(%_mkop(pp, qq+2), ListBL2);
+ListBL2:endcons(%_mkop(pp, qq-2), ListBL2);
+
+ListBL3:[%_mkop(pp+1, qq-1)];
+ListBL3:endcons(%_mkop(pp-1, qq+1), ListBL3);
+ListBL3:endcons(%_mkop(pp-2, qq+rand([1, 2])), ListBL3);
+ListBL3:endcons(%_mkop(pp+2, qq-rand([1, 2])), ListBL3);
+
+/********************************** Question text ****************************************/
+/* %__mcq_qtextL : question text language list                                           */
+/* NOTE: In the question text, string ""__SELTYPE__"" is replaced automatically.           */
+/*****************************************************************************************/
+/* if not depend on locale, define '%__mcq_qtext'(may include __SELTYPE__) or 'qtext' directly */
+/* MCQ_WEBAPP_SLOT:qtext */
+
+/******************************** List of patterns/feedbacks *****************************/
+/*  This template assumes the lists %__Copt?L, %__Wopt?L does not depend on the locale.  */
+/*  If it depends on the locale, please set up the list using %_STACK_LANG.              */
+/*****************************************************************************************/
+/* Correct pattern 1 */
+/* MCQ_WEBAPP_SLOT:Copt1 */
+/* MCQ_WEBAPP_SLOT:Cmsg1 */
+
+/* Wrong answer pattern 1 */
+/* MCQ_WEBAPP_SLOT:Wopt1 */
+/* MCQ_WEBAPP_SLOT:Wmsg1 */
+
+/* Wrong answer pattern 1 */
+/* MCQ_WEBAPP_SLOT:Wopt2 */
+/* MCQ_WEBAPP_SLOT:Wmsg2 */
+
+/* Wrong answer pattern 1 */
+/* MCQ_WEBAPP_SLOT:Wopt3 */
+/* MCQ_WEBAPP_SLOT:Wmsg3 */
+
+
+/********** EOF **********/"
+"option1C","list","n/a","ListAL1"
+"option1W","list","n/a","ListBL1"
+"feedback1C","string","en","Correct. You seem to understand the properties of reduced echelon matrices."
+"feedback1C","string","ja","正解です. 被約階段行列(行簡約行列)の性質を理解しているようです."
+"feedback1C","string","fr","Correct. Vous semblez comprendre les propriétés des matrices échelonnées réduites."
+"feedback1C","string","it","Corretto. Sembra che tu comprenda le proprietà delle matrici ridotte a scala."
+"feedback1C","string","de","Richtig. Sie scheinen die Eigenschaften reduzierter Stufenmatrizen zu verstehen."
+"feedback1W","string","en","One of the values is correct, but the other seems to be incorrect."
+"feedback1W","string","ja","一方の値は正しいのですが, もう一方が違うようです."
+"feedback1W","string","fr","L’une des valeurs est correcte, mais l’autre semble être incorrecte."
+"feedback1W","string","it","Uno dei valori è corretto, ma l’altro sembra essere sbagliato."
+"feedback1W","string","de","Einer der Werte ist korrekt, aber der andere scheint falsch zu sein."
+"option2W","list","n/a","ListBL2"
+"feedback2W","string","en","One of the values is correct, but the other seems to be incorrect."
+"feedback2W","string","ja","一方の値は正しいのですが, もう一方が違うようです."
+"feedback2W","string","fr","L’une des valeurs est correcte, mais l’autre semble être incorrecte."
+"feedback2W","string","it","Uno dei valori è corretto, ma l’altro sembra essere sbagliato."
+"feedback2W","string","de","Einer der Werte ist korrekt, aber der andere scheint falsch zu sein."
+"option3W","list","n/a","ListBL3"
+"feedback3W","string","en","Both values seem to be incorrect."
+"feedback3W","string","ja","どちらの値も違うようです."
+"feedback3W","string","fr","Les deux valeurs semblent être incorrectes."
+"feedback3W","string","it","Entrambi i valori sembrano essere sbagliati."
+"feedback3W","string","de","Beide Werte scheinen falsch zu sein."

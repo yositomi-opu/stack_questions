@@ -1,0 +1,106 @@
+﻿"config","csv_schema","3"
+"config","title","MatProdRecoverFromElematR-rb"
+"config","mode","rb"
+"config","num_options","5"
+"config","num_correct","1"
+"config","random_correct","false"
+"config","correct_counts","1, 2"
+"config","nocorrectopt","false"
+"config","legacy_question_inputs","{}"
+"config","radio_multiple_prompt","false"
+"config","noidea","false"
+"config","include_filename","MatProdRecoverFromElematR.txt"
+"config","include_libraries","{""ky_linear_algebra"":""https://yositomi-opu.github.io/stack_questions/ky_linear_algebra.mac""}"
+"config","xml_filename",""
+"config","castext_template","true"
+"config","scmethod","1"
+"config","require_pairs","false"
+"config","feedback_by_truth","true"
+"config","base_language","ja"
+"config","languages","en,ja,fr,it,de"
+"config","parameters","/***** See the Sample.txt file below for how to describe question variables here *********/"
+"qtextL","cas","en","sconcat(""__SELTYPE__ matrices \\(A\\) such that, for the matrix \\(X=\\)"", EmatQ, "", the product "", XAS, "" is equal to "", tex2(matAQ), ""."")"
+"qtextL","cas","ja","sconcat(""ある行列\\(A\\)と行列\\(X=\\)"", EmatQ, ""との積"", XAS, ""が, "", tex2(matAQ), ""のとき, \\(A\\)として正しいものを __SELTYPE__"")"
+"qtextL","cas","fr","sconcat(""__SELTYPE__ matrices \\(A\\) telles que, pour la matrice \\(X=\\)"", EmatQ, "", le produit "", XAS, "" soit égal à "", tex2(matAQ), ""."")"
+"qtextL","cas","it","sconcat(""__SELTYPE__ matrici \\(A\\) tali che, per la matrice \\(X=\\)"", EmatQ, "", il prodotto "", XAS, "" sia uguale a "", tex2(matAQ), ""."")"
+"qtextL","cas","de","sconcat(""__SELTYPE__ Matrizen \\(A\\), für die mit der Matrix \\(X=\\)"", EmatQ, "" das Produkt "", XAS, "" gleich "", tex2(matAQ), "" ist."")"
+"qvar","cas","n/a","/**************** MatProdRecoverFromPQR (rb) **************/
+/* 001.MCB include file		                             */
+/* Objective: To recognize product with elementary matrices  */
+/*************************************************************/
+/* c:[1], w:[5]; */
+if not numberp(%_MCQ_NUM_OPTS) then %_MCQ_NUM_OPTS:5;
+if not numberp(%_MCQ_NUM_COPTS) then %_MCQ_NUM_COPTS:1;
+/********************************************************************/
+%_rp(L):=random_permutation(L);
+tex2(s):=sconcat(""\\("", tex1(s), ""\\)"");
+aL:make_random_distribution_pm([[1, 4], [2, 3], [3, 2], [4, 1], [5, 1]]);
+%_mkmat(r, c):=genmatrix(lambda([i, j], rand(aL)), r, c);
+%_nr:rand([3, 4, 5]);
+%_nc:rand_with_prohib(3, 5, [%_nr]); 
+matA:genmatrix(lambda([i, j], rand(aL)), %_nr, %_nc);
+matX1:elementary_matrix_swap(%_nr, 1, 2);
+matX2:elementary_matrix_swap(%_nr, 1, 3);
+matX3:elementary_matrix_swap(%_nr, 2, 3);
+matY1:elementary_matrix_swap(%_nc, 1, 2);
+matY2:elementary_matrix_swap(%_nc, 1, 3);
+matY3:elementary_matrix_swap(%_nc, 2, 3);
+
+%_cmod(a, p):=if mod(a, p)=0 then p else mod(a, p);
+
+flagXY:rand([1, 2]);
+flagN:rand([1, 2, 3]);
+matQ:[[matX1, matX2, matX3], [matY1, matY2, matY3]][flagXY][flagN];
+matQ1:[[matX1, matX2, matX3], [matY1, matY2, matY3]][flagXY][%_cmod(flagN+1, 3)];
+matQ2:[[matX1, matX2, matX3], [matY1, matY2, matY3]][flagXY][%_cmod(flagN+2, 3)];
+matQ3:[[matX1, matX2, matX3], [matY1, matY2, matY3]][3-flagXY][1];
+matQ4:[[matX1, matX2, matX3], [matY1, matY2, matY3]][3-flagXY][2];
+matQ5:[[matX1, matX2, matX3], [matY1, matY2, matY3]][3-flagXY][3];
+EmatQ:tex2(matQ);
+
+XAS:if flagXY=1 then ""\\(XA\\)"" else ""\\(AX\\)"";
+matAQ:if flagXY=1 then matQ.matA else matA.matQ;
+
+
+CL1:[matA];
+
+if flagXY=1 then %_allS:{matQ.matAQ, matQ1.matAQ, matQ2.matAQ, matAQ.matQ3, matAQ.matQ4, matAQ.matQ5}
+            else %_allS:{matAQ.matQ, matAQ.matQ1, matAQ.matQ2, matQ3.matAQ, matQ4.matAQ, matQ5.matAQ};
+WL1:listify(setdifference(%_allS, {matA}));
+
+
+
+
+/********************************** Question text ****************************************/
+/* %__mcq_qtextL : question text language list                                           */
+/* NOTE: In the question text, string ""__SELTYPE__"" is replaced automatically.           */
+/*****************************************************************************************/
+/* if not depend on locale, define '%__mcq_qtext'(may include __SELTYPE__) or 'qtext' directly */
+/* MCQ_WEBAPP_SLOT:qtext */
+
+/******************************** List of patterns/feedbacks *****************************/
+/*  This template assumes the lists %__Copt?L, %__Wopt?L does not depend on the locale.  */
+/*  If it depends on the locale, please set up the list using %_STACK_LANG.              */
+/*****************************************************************************************/
+/* Correct pattern 1 */
+/* MCQ_WEBAPP_SLOT:Copt1 */
+/* MCQ_WEBAPP_SLOT:Cmsg1 */
+
+/* Wrong answer pattern 1 */
+/* MCQ_WEBAPP_SLOT:Wopt1 */
+/* MCQ_WEBAPP_SLOT:Wmsg1 */
+
+
+/********** EOF **********/"
+"option1C","list","n/a","map(tex2, CL1)"
+"option1W","list","n/a","map(tex2, WL1)"
+"feedback1C","string","en","Correct. You seem to understand what happens when multiplying by a matrix obtained by swapping rows or columns of the identity matrix (a permutation matrix)."
+"feedback1C","string","ja","正解です. このような単位行列の行もしくは列をいれかえた行列(置換行列という)をかけると何がおきるか, を理解できているようです."
+"feedback1C","string","fr","Correct. Vous semblez comprendre ce qui se passe lorsqu’on multiplie par une matrice obtenue en échangeant des lignes ou des colonnes de la matrice identité (une matrice de permutation)."
+"feedback1C","string","it","Corretto. Sembra che tu comprenda cosa accade quando si moltiplica per una matrice ottenuta scambiando righe o colonne della matrice identità (una matrice di permutazione)."
+"feedback1C","string","de","Richtig. Sie scheinen zu verstehen, was geschieht, wenn man mit einer Matrix multipliziert, die durch Vertauschen von Zeilen oder Spalten der Einheitsmatrix entsteht (eine Permutationsmatrix)."
+"feedback1W","string","en","Incorrect. Let us think about what happens when we multiply by a matrix obtained by swapping rows or columns of the identity matrix (called a permutation matrix)."
+"feedback1W","string","ja","違います. このような単位行列の行もしくは列をいれかえた行列(置換行列という)をかけると何がおこるか考察してみましょう."
+"feedback1W","string","fr","Incorrect. Réfléchissons à ce qui se passe lorsqu’on multiplie par une matrice obtenue en échangeant des lignes ou des colonnes de la matrice identité (appelée matrice de permutation)."
+"feedback1W","string","it","Non è corretto. Consideriamo che cosa accade quando si moltiplica per una matrice ottenuta scambiando righe o colonne della matrice identità (detta matrice di permutazione)."
+"feedback1W","string","de","Falsch. Überlegen wir, was geschieht, wenn man mit einer Matrix multipliziert, die durch Vertauschen von Zeilen oder Spalten der Einheitsmatrix entsteht (eine sogenannte Permutationsmatrix)."

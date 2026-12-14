@@ -1,0 +1,91 @@
+﻿"config","csv_schema","3"
+"config","title","SpaceLineParaPt-rb"
+"config","mode","rb"
+"config","num_options","4"
+"config","num_correct","1"
+"config","random_correct","false"
+"config","correct_counts","1, 2"
+"config","nocorrectopt","false"
+"config","legacy_question_inputs","{}"
+"config","radio_multiple_prompt","false"
+"config","noidea","false"
+"config","include_filename","SpaceLineParaPt.txt"
+"config","include_libraries","{""ky_linear_algebra"":""https://stack.mathedu.jp/sc/ky_linear_algebra.mac""}"
+"config","xml_filename",""
+"config","castext_template","true"
+"config","scmethod","1"
+"config","require_pairs","false"
+"config","feedback_by_truth","true"
+"config","base_language","ja"
+"config","languages","en,ja,fr,de"
+"qtextL","cas","en","sconcat(__SELTYPE__, "" parametric representations of the line passing through the two points A"", PtA, "" and B"", PtB)"
+"qtextL","cas","ja","sconcat(""2点 A"", PtA, "", B"", PtB, ""を通る直線のパラメータ表示として正しいものを__SELTYPE__"")"
+"qtextL","cas","fr","sconcat(__SELTYPE__, "" représentations paramétriques correctes de la droite passant par les deux points A"", PtA, "" et B"", PtB)"
+"qtextL","cas","de","sconcat(__SELTYPE__, "" korrekte Parameterdarstellungen der Geraden durch die beiden Punkte A"", PtA, "" und B"", PtB)"
+"qvar","cas","n/a","/*********************** SpaceLineParaPt (rb)  **********************/
+/* 001.MCB include file		                                    */
+/* Objective: To learn paratrization of line given 2 points         */
+/********************************************************************/
+/* c:[2], w:[1, 1, 1]; */
+%_MCQ_NUM_OPTS:4;
+%_MCQ_NUM_COPTS:1;
+/*******************************************/
+tex2(m):=sconcat(""\\("", tex1(m), ""\\)"");
+tex2L(L):=block([s:""\\("", k], for k:1 thru length(L) do s:sconcat(s, if stringp(L[k]) then L[k] else tex1(L[k]), "" ""), s:sconcat(s, ""\\)""), return(s));
+matP:random_invertible_matrix(3, [-2,-1,-1,-1,0,0,1,1,1,2]);
+pp:col(matP, 1);
+vv:col(matP, 2);
+ww:col(matP, 3);
+
+PtA:tex2L([""("", sequenceify(list_matrix_entries(pp)), "")""]);
+PtB:tex2L([""("", sequenceify(list_matrix_entries(pp+vv)), "")""]);
+Ceq1a:tex2L([pp+2*vv, ""+p"", rand([-2, -1, 2])*vv]);
+Ceq1b:tex2L([pp-rand([1, 2])*vv, ""+p"", rand([-2, -1, 2])*vv]);
+Weq1:tex2L([pp-vv, ""+p"", pp+vv]);
+Weq2:tex2L([vv, ""+p"", vv]);
+Weq3:tex2L([-vv, ""+p"", pp+vv]);
+
+/********************************** Question text ****************************************/
+/* %__mcq_qtextL : question text language list                                           */
+/* NOTE: In the question text, string ""__SELTYPE__"" is replaced automatically.           */
+/*****************************************************************************************/
+/* if not depend on locale, define '%__mcq_qtext'(may include __SELTYPE__) or 'qtext' directly */
+/* MCQ_WEBAPP_SLOT:qtext */
+/******************************** List of patterns/feedbacks *****************************/
+/*  This template assumes the lists %__Copt?L, %__Wopt?L does not depend on the locale.  */
+/*  If it depends on the locale, please set up the list using %_STACK_LANG.              */
+/*****************************************************************************************/
+/* Correct pattern 1 */
+/* MCQ_WEBAPP_SLOT:Copt1 */
+/* MCQ_WEBAPP_SLOT:Cmsg1 */
+/* Wrong pattern 1 */
+/* MCQ_WEBAPP_SLOT:Wopt1 */
+/* MCQ_WEBAPP_SLOT:Wmsg1 */
+/* Wrong pattern 2 */
+/* MCQ_WEBAPP_SLOT:Wopt2 */
+/* MCQ_WEBAPP_SLOT:Wmsg2 */
+/* Wrong pattern 3 */
+/* MCQ_WEBAPP_SLOT:Wopt3 */
+/* MCQ_WEBAPP_SLOT:Wmsg3 */
+
+/********** EOF **********/"
+"option1C","list","n/a","[""{@Ceq1a@}"", ""{@Ceq1b@}""]"
+"option1W","list","n/a","[""{@Weq1@}""]"
+"feedback1C","string","en","Correct. You can clearly distinguish between the point on the line and the direction vector."
+"feedback1C","string","ja","正解です。通る点と方向ベクトルがきちんと区別できています."
+"feedback1C","string","fr","Correct. Vous distinguez bien le point de passage et le vecteur directeur."
+"feedback1C","string","de","Richtig. Sie können den Punkt auf der Geraden und den Richtungsvektor klar unterscheiden."
+"feedback1W","string","en","Is the direction vector correct? The position vector of a point on the line serves as a direction vector only when the line passes through the origin."
+"feedback1W","string","ja","方向ベクトルはあってるでしょうか？ 通る点の位置ベクトルが方向ベクトルになるのは原点を通るときだけです."
+"feedback1W","string","fr","Le vecteur directeur est-il correct ? Le vecteur de position d’un point de la droite ne sert de vecteur directeur que lorsque la droite passe par l’origine."
+"feedback1W","string","de","Ist der Richtungsvektor korrekt? Der Ortsvektor eines Punktes auf der Geraden ist nur dann ein Richtungsvektor, wenn die Gerade durch den Ursprung verläuft."
+"option2W","list","n/a","[""{@Weq2@}""]"
+"feedback2W","string","en","Is the point on the line correct? The direction vector seems to be correct."
+"feedback2W","string","ja","通る点はあっていますか？ 方向ベクトルはあっているようです."
+"feedback2W","string","fr","Le point de passage est-il correct ? Le vecteur directeur semble correct."
+"feedback2W","string","de","Ist der Punkt auf der Geraden korrekt? Der Richtungsvektor scheint korrekt zu sein."
+"option3W","list","n/a","[""{@Weq3@}""]"
+"feedback3W","string","en","Both the point on the line and the direction vector seem to be incorrect. The position vector of a point serves as a direction vector only when the line passes through the origin (which is not the case here)."
+"feedback3W","string","ja","通る点, 方向ベクトルともに違うようです. 通る点の位置ベクトルが方向ベクトルになるのは原点を通るときだけです(今の場合通りません)."
+"feedback3W","string","fr","Le point de passage et le vecteur directeur semblent tous deux incorrects. Le vecteur de position d’un point ne sert de vecteur directeur que lorsque la droite passe par l’origine (ce qui n’est pas le cas ici)."
+"feedback3W","string","de","Sowohl der Punkt auf der Geraden als auch der Richtungsvektor scheinen falsch zu sein. Der Ortsvektor eines Punktes ist nur dann ein Richtungsvektor, wenn die Gerade durch den Ursprung verläuft (was hier nicht der Fall ist)."

@@ -1,0 +1,108 @@
+﻿"config","csv_schema","3"
+"config","title","VecEquationA-rb"
+"config","mode","rb"
+"config","num_options","5"
+"config","num_correct","1"
+"config","random_correct","false"
+"config","correct_counts","1, 2"
+"config","nocorrectopt","false"
+"config","legacy_question_inputs","{}"
+"config","radio_multiple_prompt","false"
+"config","noidea","false"
+"config","include_filename","VecEquationA.txt"
+"config","include_libraries","{""ky_linear_algebra"":""https://yositomi-opu.github.io/stack_questions/ky_linear_algebra.mac""}"
+"config","xml_filename",""
+"config","castext_template","true"
+"config","scmethod","1"
+"config","require_pairs","false"
+"config","feedback_by_truth","true"
+"config","base_language","ja"
+"config","languages","en,ja,fr,it,de"
+"config","parameters","/***** See the Sample.txt file below for how to describe question variables here *********/
+num_rows:3;
+num_cols:4;"
+"qtextL","cas","en","sconcat(qtext1, "" satisfies the relation "", RelationEq, "". Choose the correct set of values of \\(p, q, r\\)."")"
+"qtextL","cas","ja","sconcat(qtext1, "" は関係式:"", RelationEq, ""を満たしている. \\(p, q, r\\)の値の組で正しいものを選べ."")"
+"qtextL","cas","fr","sconcat(qtext1, "" satisfait la relation "", RelationEq, "". Choisissez l’ensemble correct des valeurs de \\(p, q, r\\)."")"
+"qtextL","cas","it","sconcat(qtext1, "" soddisfa la relazione "", RelationEq, "". Scegli il corretto insieme di valori di \\(p, q, r\\)."")"
+"qtextL","cas","de","sconcat(qtext1, "" erfüllt die Relation "", RelationEq, "". Wählen Sie das richtige Wertepaar von \\(p, q, r\\)."")"
+"qvar","cas","n/a","/*************************** VecEquationA (cb/rb) **************/
+/* 001-MCB include file		                               */
+/* Objective: To learn linear equation as lin comb=0           */
+/***************************************************************/
+/***** NOTE: c:[1], w:[7] *****/
+if not numberp(%_MCQ_NUM_OPTS) then %_MCQ_NUM_OPTS:5;
+if not numberp(%_MCQ_NUM_COPTS) then %_MCQ_NUM_COPTS:1;
+/********************************************************************/
+%_rp(L):=random_permutation(L);
+/* au+bv=w が成り立つように, 成分を決める */
+/* 成分は non0 */
+sz:rand([3, 4]);
+matP:random_invertible_matrix(sz, [-3, -2, -1, -1, 1, 1, 2, 3]);
+vu:col(matP, 1);
+vv:col(matP, 2);
+
+aa:rand([-2, -1, -1, 1, 1, 1, 1, 2, 2, 3]);
+bb:rand([-2, -1, -1, 1, 1, 1, 1, 2, 2, 3]);
+vw:aa*vu+bb*vv;
+
+ijL:%_rp([1, 2, 3]);
+if sz=4 then ijL:%_rp([1, 2, 3, 4]);
+i1:ijL[1];i2:ijL[2];i3:ijL[3];
+vQu:genmatrix(lambda([i, j], if i=i1 then p else vu[i, 1]), sz, 1);
+vQv:genmatrix(lambda([i, j], if i=i2 then q else vv[i, 1]), sz, 1);
+vQw:genmatrix(lambda([i, j], if i=i3 then r else vw[i, 1]), sz, 1);
+pp:vu[i1, 1];
+qq:vv[i2, 1];
+rr:vw[i3, 1];
+
+%_dpv(eq):=sconcat(""\\("", display_polynomial_varlist_tex1(eq, [Wu, Wv, Ww]), ""\\)"");
+RelationEq:sconcat(%_dpv(aa*Wu+bb*Wv), ""\\(=\\)"", tex2(Ww));
+
+C1:tex2L([p, ""="", pp, "", q="", qq, "", r="", rr]);
+W1a:tex2L([p, ""="", pp+1, "", q="", qq, "", r="", rr+1]);
+W1b:tex2L([p, ""="", pp-1, "", q="", qq+1, "", r="", rr+1]);
+W1c:tex2L([p, ""="", pp+1, "", q="", qq, "", r="", rr+1]);
+W1d:tex2L([p, ""="", -pp, "", q="", qq+1, "", r="", rr+1]);
+W1e:tex2L([p, ""="", 2*pp, "", q="", qq, "", r="", -rr]);
+W1f:tex2L([p, ""="", pp, "", q="", qq, "", r="", rr+1]);
+W1g:tex2L([p, ""="", qq, "", q="", pp, "", r="", rr-1]);
+W1h:tex2L([p, ""="", -pp, "", q="", -qq, "", r="", rr]);
+
+WL:unique([W1a, W1b, W1c, W1d, W1e, W1f, W1g, W1h]);
+
+
+qtext1:tex2L([Wu, ""="", vQu, "", "", Wv, ""="", vQv, "", "", Ww, ""="", vQw]);
+
+
+/********************************** Question text ****************************************/
+/* %__mcq_qtextL : question text language list                                           */
+/* NOTE: In the question text, string ""__SELTYPE__"" is replaced automatically.           */
+/*****************************************************************************************/
+/* if not depend on locale, define '%__mcq_qtext'(may include __SELTYPE__) or 'qtext' directly */
+/* MCQ_WEBAPP_SLOT:qtext */
+/******************************** List of patterns/feedbacks *****************************/
+/*  This template assumes the lists %__Copt?L, %__Wopt?L does not depend on the locale.  */
+/*  If it depends on the locale, please set up the list using %_STACK_LANG.              */
+/*****************************************************************************************/
+/* Correct pattern 1 */
+/* MCQ_WEBAPP_SLOT:Copt1 */
+/* MCQ_WEBAPP_SLOT:Cmsg1 */
+
+/* Wrong answer pattern 1 */
+/* MCQ_WEBAPP_SLOT:Wopt1 */
+/* MCQ_WEBAPP_SLOT:Wmsg1 */
+
+/********** EOF ***********/"
+"option1C","list","n/a","[""{@C1@}""]"
+"option1W","list","n/a","WL"
+"feedback1C","string","en","Correct."
+"feedback1C","string","ja","正解です."
+"feedback1C","string","fr","Correct."
+"feedback1C","string","it","Corretto."
+"feedback1C","string","de","Richtig."
+"feedback1W","string","en","You have selected an incorrect one."
+"feedback1W","string","ja","正しくないのを選びました."
+"feedback1W","string","fr","Vous avez sélectionné une réponse incorrecte."
+"feedback1W","string","it","Hai selezionato una risposta non corretta."
+"feedback1W","string","de","Sie haben eine falsche Auswahl getroffen."

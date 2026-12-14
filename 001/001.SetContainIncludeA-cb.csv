@@ -1,0 +1,115 @@
+﻿"config","csv_schema","3"
+"config","title","SetContainIncludeA-cb"
+"config","mode","cb"
+"config","num_options","5"
+"config","num_correct","2"
+"config","random_correct","false"
+"config","correct_counts","1, 2"
+"config","nocorrectopt","false"
+"config","legacy_question_inputs","{}"
+"config","radio_multiple_prompt","false"
+"config","noidea","false"
+"config","include_filename","SetContainIncludeA.txt"
+"config","include_libraries","{""ky_linear_algebra"":""https://stack.mathedu.jp/sc/ky_linear_algebra.mac""}"
+"config","xml_filename",""
+"config","castext_template","true"
+"config","scmethod","1"
+"config","require_pairs","false"
+"config","feedback_by_truth","true"
+"config","base_language","ja"
+"config","languages","en,ja,fr,de"
+"config","parameters","/******************************** MAIN QUESTION VARIABLES ********************************/l"
+"qtextL","cas","en","sconcat(__SELTYPE__, "" statements for which both the notation and the claim are correct (true)"")"
+"qtextL","cas","ja","sconcat(""次の記述のうち, 記号の用法, 主張いずれも正しい(真である)ものを__SELTYPE__"")"
+"qtextL","cas","fr","sconcat(__SELTYPE__, "" énoncés pour lesquels la notation et l’affirmation sont toutes deux correctes (vraies)"")"
+"qtextL","cas","de","sconcat(__SELTYPE__, "" Aussagen, bei denen sowohl die Notation als auch die Aussage korrekt (wahr) sind"")"
+"qvar","cas","n/a","/******************** SetContainInclude1 (cb/rb) ********************/
+/* 001-MCB include file		                                    */
+/* Objective: To learn, together with the corresponding notation,   */
+/*            the concepts of a set containing elements and         */
+/*            a set containing another set as a subset.             */
+/********************************************************************/
+/***** NOTE: c:[4,4,4], w:[4,4]                                     */
+%_MCQ_NUM_OPTS:5;
+%_MCQ_NUM_COPTS:2;
+/********************************************************************/
+%_rp(L):=random_permutation(L);
+num_S:rand([4, 5, 6]);
+whole_list0:%_rp(makelist(k, k, -6, 6));
+whole_list:makelist(whole_list0[k], k, 1, num_S);
+wholeSet:setify(whole_list);
+sublistA:makelist(whole_list0[k], k, 2, num_S);
+sublistB:makelist(whole_list0[k], k, 1, num_S-2);
+subsetA:setify(sublistA);
+subsetB:setify(sublistB);
+aux_list:%_rp(makelist(k, k, num_S));
+elementA:whole_list[aux_list[1]];
+elementB:whole_list[aux_list[2]];
+elementAS:{elementA};
+elementBS:{elementB};
+subsetQ:rand([subsetA, subsetB, elementAS, elementBS]);
+elementQ:rand([elementA, elementB]);
+elementSQ:rand([{elementA}, {elementB}]);
+
+non_elementA:whole_list0[num_S+rand([1,2,3])];
+non_elementB:whole_list0[num_S+rand([4,5])];
+non_elementQ:rand([non_elementA, non_elementB]);
+non_subsetA:setify(append(sublistA, [non_elementA]));
+non_subsetB:setify(append(sublistA, [non_elementA, non_elementB]));
+non_subsetQ:rand([non_subsetA, non_subsetB]);
+
+/********************************** Question text ****************************************/
+/* %__mcq_qtextL : question text language list                                           */
+/* NOTE: In the question text, string ""__SELTYPE__"" is replaced automatically.           */
+/*****************************************************************************************/
+/* if not depend on locale, define '%__mcq_qtext'(may include __SELTYPE__) or 'qtext' directly */
+/* MCQ_WEBAPP_SLOT:qtext */
+/******************************** List of patterns/feedbacks *****************************/
+/*  This template assumes the lists %__Copt?L, %__Wopt?L does not depend on the locale.  */
+/*  If it depends on the locale, please set up the list using %_STACK_LANG.              */
+/*****************************************************************************************/
+
+/* MCQ_WEBAPP_SLOT:Copt1 */
+/* MCQ_WEBAPP_SLOT:Cmsg1 */
+
+/* MCQ_WEBAPP_SLOT:Copt2 */
+/* MCQ_WEBAPP_SLOT:Cmsg2 */
+
+/* mistake in notation */
+/* MCQ_WEBAPP_SLOT:Wopt1 */
+/* MCQ_WEBAPP_SLOT:Wmsg1 */
+
+/* MCQ_WEBAPP_SLOT:Wopt2 */
+/* MCQ_WEBAPP_SLOT:Wmsg2 */
+
+/* mistake in conception */
+/* MCQ_WEBAPP_SLOT:Wopt3 */
+/* MCQ_WEBAPP_SLOT:Wmsg3 */
+ 
+
+/********** EOF **********/"
+"option1C","list","n/a","[""\\({@elementQ@} \\in {@wholeSet@}\\)"", ""\\({@wholeSet@} \\ni {@elementQ@}\\)"", ""\\({@non_elementQ@} \\not\\in {@wholeSet@}\\)"", ""\\({@wholeSet@} \\not\\ni {@non_elementQ@}\\)""]"
+"option1W","list","n/a","[""\\({@elementQ@} \\subset {@wholeSet@}\\)"", ""\\({@wholeSet@} \\supset {@elementQ@}\\)"", ""\\({@non_elementQ@} \\not\\subset {@wholeSet@}\\)"", ""\\({@wholeSet@} \\not\\supset {@non_elementQ@}\\)""]"
+"feedback1C","string","en","You have selected the correct expression for the relationship between an element and a set."
+"feedback1C","string","ja","要素と集合の関係の正しい式を選択しています."
+"feedback1C","string","fr","Vous avez sélectionné l’expression correcte pour la relation entre un élément et un ensemble."
+"feedback1C","string","de","Sie haben den richtigen Ausdruck für die Beziehung zwischen einem Element und einer Menge ausgewählt."
+"feedback1W","string","en","You are using the symbols incorrectly. For element membership and non-membership, use \(\in, \ni, \not\in, \not\ni\)."
+"feedback1W","string","ja","記号の用法を間違えています。要素として含む, 含まない, は, \(\in, \ni, \not\in, \not\ni\)を使います."
+"feedback1W","string","fr","Vous utilisez les symboles de manière incorrecte. Pour l’appartenance et la non-appartenance d’un élément, utilisez \(\in, \ni, \not\in, \not\ni\)."
+"feedback1W","string","de","Sie verwenden die Symbole falsch. Für die Zugehörigkeit und Nichtzugehörigkeit von Elementen verwenden Sie \(\in, \ni, \not\in, \not\ni\)."
+"option2C","list","n/a","[""\\({@subsetQ@} \\subset {@wholeSet@}\\)"", ""\\({@wholeSet@} \\supset {@subsetQ@}\\)"", ""\\({@non_subsetQ@} \\not\\subset {@wholeSet@}\\)"", ""\\({@wholeSet@} \\not\\supset {@non_subsetQ@}\\)""]"
+"option2W","list","n/a","[""\\({@subsetQ@} \\in {@wholeSet@}\\)"", ""\\({@wholeSet@} \\ni {@subsetQ@}\\)"", ""\\({@non_subsetQ@} \\not\\in {@wholeSet@}\\)"", ""\\({@wholeSet@} \\not\\ni {@non_subsetQ@}\\)""]"
+"feedback2C","string","en","You have selected the correct expression for the relationship between a set and its subset."
+"feedback2C","string","ja","集合とその部分集合の関係の正しい式を選択しています."
+"feedback2C","string","fr","Vous avez sélectionné l’expression correcte pour la relation entre un ensemble et son sous-ensemble."
+"feedback2C","string","de","Sie haben den richtigen Ausdruck für die Beziehung zwischen einer Menge und ihrer Teilmenge ausgewählt."
+"feedback2W","string","en","You are using the symbols incorrectly. For subset inclusion and non-inclusion, use \(\subset, \supset, \not\subset, \not\supset\)."
+"feedback2W","string","ja","記号の用法を間違えています. 部分集合として含む, 含まない, は\(\subset, \supset, \not\subset, \not\supset\)を使います."
+"feedback2W","string","fr","Vous utilisez les symboles de manière incorrecte. Pour l’inclusion et la non-inclusion en tant que sous-ensemble, utilisez \(\subset, \supset, \not\subset, \not\supset\)."
+"feedback2W","string","de","Sie verwenden die Symbole falsch. Für das Enthaltensein als Teilmenge und dessen Negation verwenden Sie \(\subset, \supset, \not\subset, \not\supset\)."
+"option3W","list","n/a","[""\\({@non_elementQ@} \\in  {@wholeSet@}\\)"", ""\\({@wholeSet@} \\ni {@non_elementQ@}\\)"", ""\\({@elementQ@} \\not\\in  {@wholeSet@}\\)"", ""\\({@wholeSet@} \\not\\ni {@elementQ@}\\)""]"
+"feedback3W","string","en","It seems you do not understand element membership and non-membership. Each individual object that makes up a set is called an element."
+"feedback3W","string","ja","要素を含む, 含まないが理解できていないです. その集合を構成するもの1つ1つを要素と言います."
+"feedback3W","string","fr","Il semble que vous ne compreniez pas l’appartenance et la non-appartenance des éléments. Chaque objet individuel qui constitue un ensemble est appelé un élément."
+"feedback3W","string","de","Es scheint, dass Sie die Zugehörigkeit und Nichtzugehörigkeit von Elementen nicht verstehen. Jedes einzelne Objekt, das eine Menge bildet, wird ein Element genannt."
