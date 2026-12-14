@@ -1,0 +1,110 @@
+﻿"config","csv_schema","3"
+"config","title","MapSurInjA"
+"config","mode","rb"
+"config","num_options","4"
+"config","num_correct","1"
+"config","random_correct","false"
+"config","correct_counts","1, 2"
+"config","nocorrectopt","true"
+"config","legacy_question_inputs","{}"
+"config","radio_multiple_prompt","false"
+"config","noidea","false"
+"config","include_filename","MapSurInjA.txt"
+"config","include_libraries","{""genmatrix_lib"":""https://yositomi-opu.github.io/stack_questions/genmatrix_lib.mac"",""trans_mat"":""https://yositomi-opu.github.io/stack_questions/trans_mat.mac"",""rref_lib"":""https://yositomi-opu.github.io/stack_questions/rref_lib.mac"",""linalg_misc"":""https://yositomi-opu.github.io/stack_questions/linalg_misc.mac"",""texput_W"":""https://yositomi-opu.github.io/stack_questions/texput_W.mac""}"
+"config","library_base_url","https://yositomi-opu.github.io/stack_questions/"
+"config","xml_filename",""
+"config","castext_template","true"
+"config","scmethod","1"
+"config","require_pairs","false"
+"config","feedback_by_truth","true"
+"config","base_language","ja"
+"config","languages","en,ja,fr,de,pt"
+"config","parameters","l"
+"qtextL","string","en","Among the following mappings, __SELTYPE__ those that are {@[""全単射である"", ""全射であって単射でない"", ""単射であって全射でない"", ""全射でも単射でもない""][Flag]@}."
+"qtextL","string","ja","次の各写像のうち, {@[""全単射である"", ""全射であって単射でない"", ""単射であって全射でない"", ""全射でも単射でもない""][Flag]@}ものを __SELTYPE__．"
+"qtextL","string","fr","Parmi les applications suivantes, __SELTYPE__ celles qui sont {@[""全単射である"", ""全射であって単射でない"", ""単射であって全射でない"", ""全射でも単射でもない""][Flag]@}."
+"qtextL","string","de","Unter den folgenden Abbildungen __SELTYPE__ diejenigen, die {@[""全単射である"", ""全射であって単射でない"", ""単射であって全射でない"", ""全射でも単射でもない""][Flag]@} sind."
+"qtextL","string","pt","Entre as seguintes aplicações, __SELTYPE__ aquelas que são {@[""全単射である"", ""全射であって単射でない"", ""単射であって全射でない"", ""全射でも単射でもない""][Flag]@}."
+"qvar","cas","n/a","if not numberp(Flag) then Flag:rand([1, 2, 3, 4]);
+nm1:rand([[3, 3], [4, 4]]);
+nm2:rand([[3, 2], [4, 3]]);
+nm3:rand([[2, 3], [3, 4]]);
+nm4:[rand([3, 4]), rand([3, 4])];
+
+Abase:rand([[1, 2, 3, 4, 5], [2, 3, 5, 7, 11], [3, 4, 5, 6, 7]]);
+Bbase:rand([[a, b, c, d, e], [x, y, z, w, v], [p, q, r, s, t]]);
+ListA1:makelist(Abase[i], i, nm1[1]);
+ListB1:makelist(Bbase[i], i, nm1[2]);
+ListA2:makelist(Abase[i], i, nm2[1]);
+ListB2:makelist(Bbase[i], i, nm2[2]);
+ListA3:makelist(Abase[i], i, nm3[1]);
+ListB3:makelist(Bbase[i], i, nm3[2]);
+ListA4:makelist(Abase[i], i, nm4[1]);
+ListB4:makelist(Bbase[i], i, nm4[2]);
+
+/* B から A の個数個選ぶ重複順列全体 */
+permutations_with_repetition(L, m) := block([sub, x, r, ans:[]],
+    if m < 0 then return(""m must be nonnegative"")
+    elseif m = 0 then return([[]])
+    else (sub:permutations_with_repetition(L, m-1), for x in L do for r in sub do ans:endcons(cons(x, r), ans),
+    return(ans)));
+AllImageList1:random_permutation(permutations_with_repetition(ListB1, length(ListA1)));
+AllImageList2:random_permutation(permutations_with_repetition(ListB2, length(ListA2)));
+AllImageList3:random_permutation(permutations_with_repetition(ListB3, length(ListA3)));
+AllImageList4:random_permutation(permutations_with_repetition(ListB4, length(ListA4)));
+%_is_surj(L, B):=is(sort(unique(L))=sort(B));
+%_is_inj(L):=is(length(unique(L))=length(L));
+
+BijL:[];k:1;
+while (length(BijL)<2) do (
+  if %_is_surj(AllImageList1[k], ListB1) and %_is_inj(AllImageList1[k]) then BijL:endcons(AllImageList1[k], BijL),
+  k:k+1);
+SurjL:[];k:1;
+while (length(SurjL)<2) do (
+  if %_is_surj(AllImageList2[k], ListB2) and not (%_is_inj(AllImageList2[k])) then SurjL:endcons(AllImageList2[k], SurjL),
+  k:k+1);
+InjL:[];k:1;
+while (length(InjL)<2) do (
+  if not %_is_surj(AllImageList3[k], ListB3) and %_is_inj(AllImageList3[k]) then InjL:endcons(AllImageList3[k], InjL),
+  k:k+1);
+NoneL:[];k:1;
+while (length(NoneL)<2) do (
+  if not %_is_surj(AllImageList4[k], ListB4) and not %_is_inj(AllImageList4[k]) then NoneL:endcons(AllImageList4[k], NoneL),
+  k:k+1);
+%_format_question(A, B, L):=block([s, k, ln:length(A)],
+ s:sconcat(""\\(f:"", tex1(setify(A)), ""\\rightarrow"", tex1(setify(B)), "",\\quad ""),
+ for k:1 thru ln do s:sconcat(s, ""f("", A[k], "")="", L[k], if k<ln then "", "" else """"), s:sconcat(s, ""\\)""), return(s));
+
+List1:makelist(%_format_question(ListA1, ListB1, BijL[k]), k, 1, length(BijL));
+List2:makelist(%_format_question(ListA2, ListB2, SurjL[k]), k, 1, length(SurjL));
+List3:makelist(%_format_question(ListA3, ListB3, InjL[k]), k, 1, length(InjL));
+List4:makelist(%_format_question(ListA4, ListB4, NoneL[k]), k, 1, length(NoneL));
+
+if Flag=1 then (CL1:List1, WL1:List2, WL2:List3, WL3:List4)
+else if Flag=2 then (CL1:List2, WL1:List1, WL2:List3, WL3:List4)
+else if Flag=3 then (CL1:List3, WL1:List1, WL2:List2, WL3:List4)
+else (CL1:List4, WL1:List1, WL2:List2, WL3:List3);"
+"option1C","list","n/a","CL1"
+"option1W","list","n/a","WL1"
+"feedback1C","string","en","Correct."
+"feedback1C","string","ja","正解です."
+"feedback1C","string","fr","Correct."
+"feedback1C","string","de","Richtig."
+"feedback1C","string","pt","Correto."
+"feedback1W","string","en","Incorrect. Beware of misconceptions such as 'a mapping that is not surjective is injective'. There are mappings that are both surjective and injective, as well as mappings that are neither surjective nor injective."
+"feedback1W","string","ja","間違っています. 「全射でないものが単射」などの誤概念に注意しましょう. 全射かつ単射のものや全射でも単射でもないもがあります."
+"feedback1W","string","fr","Incorrect. Faites attention aux idées fausses telles que « une application qui n'est pas surjective est injective ». Il existe des applications qui sont à la fois surjectives et injectives, ainsi que des applications qui ne sont ni surjectives ni injectives."
+"feedback1W","string","de","Falsch. Achten Sie auf Fehlvorstellungen wie „eine Abbildung, die nicht surjektiv ist, ist injektiv“. Es gibt Abbildungen, die sowohl surjektiv als auch injektiv sind, sowie Abbildungen, die weder surjektiv noch injektiv sind."
+"feedback1W","string","pt","Incorreto. Tenha cuidado com conceções erradas como «uma aplicação que não é sobrejetiva é injetiva». Existem aplicações que são simultaneamente sobrejetivas e injetivas, bem como aplicações que não são nem sobrejetivas nem injetivas."
+"option2W","list","n/a","WL2"
+"feedback2W","string","en","Incorrect. Beware of misconceptions such as 'a mapping that is not surjective is injective'. There are mappings that are both surjective and injective, as well as mappings that are neither surjective nor injective."
+"feedback2W","string","ja","間違っています. 「全射でないものが単射」などの誤概念に注意しましょう. 全射かつ単射のものや全射でも単射でもないもがあります."
+"feedback2W","string","fr","Incorrect. Faites attention aux idées fausses telles que « une application qui n'est pas surjective est injective ». Il existe des applications qui sont à la fois surjectives et injectives, ainsi que des applications qui ne sont ni surjectives ni injectives."
+"feedback2W","string","de","Falsch. Achten Sie auf Fehlvorstellungen wie „eine Abbildung, die nicht surjektiv ist, ist injektiv“. Es gibt Abbildungen, die sowohl surjektiv als auch injektiv sind, sowie Abbildungen, die weder surjektiv noch injektiv sind."
+"feedback2W","string","pt","Incorreto. Tenha cuidado com conceções erradas como «uma aplicação que não é sobrejetiva é injetiva». Existem aplicações que são simultaneamente sobrejetivas e injetivas, bem como aplicações que não são nem sobrejetivas nem injetivas."
+"option3W","list","n/a","WL3"
+"feedback3W","string","en","Incorrect. Beware of misconceptions such as 'a mapping that is not surjective is injective'. There are mappings that are both surjective and injective, as well as mappings that are neither surjective nor injective."
+"feedback3W","string","ja","間違っています. 「全射でないものが単射」などの誤概念に注意しましょう. 全射かつ単射のものや全射でも単射でもないもがあります."
+"feedback3W","string","fr","Incorrect. Faites attention aux idées fausses telles que « une application qui n'est pas surjective est injective ». Il existe des applications qui sont à la fois surjectives et injectives, ainsi que des applications qui ne sont ni surjectives ni injectives."
+"feedback3W","string","de","Falsch. Achten Sie auf Fehlvorstellungen wie „eine Abbildung, die nicht surjektiv ist, ist injektiv“. Es gibt Abbildungen, die sowohl surjektiv als auch injektiv sind, sowie Abbildungen, die weder surjektiv noch injektiv sind."
+"feedback3W","string","pt","Incorreto. Tenha cuidado com conceções erradas como «uma aplicação que não é sobrejetiva é injetiva». Existem aplicações que são simultaneamente sobrejetivas e injetivas, bem como aplicações que não são nem sobrejetivas nem injetivas."
