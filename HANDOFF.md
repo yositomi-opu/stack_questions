@@ -1,8 +1,14 @@
 # 開発引き継ぎ
 
-更新日: 2026-12-14
+更新日: 2026-12-15
 
 この文書は、別のMac・別の開発者・新しいCodexタスクでも開発を再開するための現在地です。作業開始時に読み、作業終了時に更新してください。継続的な開発ルールは [AGENTS.md](AGENTS.md)、利用方法は [WebApp README](app/mcq-webapp/README.md) を参照してください。
+
+## MCQの翻訳対象文字列配列（2026-12-15）
+
+- 問題文の下に初期状態で閉じた「翻訳対象文字列配列」を配置。日英のヘルプ、変数名と長さ、最大5項目の横並び、確認付き削除を実装。長さを縮めると確認後に末尾の項目を全言語から削除する。新規登録はリスト。既存CSV/XMLの単一文字列型は長さ1で編集でき、出力時も元の型を保持する。
+- 検証成功: `node --check`（MCQの app.js・i18n.js）、`node scripts/tests/test_<対象>.cjs`（translation_files、translation_cas、ai_translation、csv_schema_v3、csv_cli、legacy_xml_import、startup_languages）、`git diff --check`。一時HTTPサーバーとヘッドレスChromiumで添付CSVの取込・再読込、MapTypeのXML出力、初期折りたたみ、ヘルプ、6項目の折り返し、長さ変更と削除の確認、日英切り替えを確認。
+- 作問用の server.py はMac上で起動する。この環境では静的HTTP配信で画面を検証した。Mac上の server.py とMoodle実機での確認は未実施。
 
 ## MCQ問題文用変数と001教材の統合（2026-12-14）
 

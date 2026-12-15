@@ -3,16 +3,15 @@
 
   const STORAGE_KEY = "mcq-webapp.ui-language";
   const translations = new Map(Object.entries({
-    "＋ 問題文用変数": "＋ Question text variable",
+    "翻訳対象文字列配列": "Translatable string arrays",
+    "翻訳対象文字列配列について": "About translatable string arrays",
+    "Flag などの値に応じて問題文に表示する文言を切り替えるときに使います。基本言語で各項目を入力し、問題文に {@MapType[Flag]@} のように書きます。添字は1から始まり、項目ごとに翻訳できます。": "Use a string array when a value such as Flag selects which text to show in the question. Enter the items in the base language and reference them in the question with an expression such as {@MapType[Flag]@}. Indices start at 1, and each item can be translated separately.",
+    "変数を追加": "Add variable",
     "変数名": "Variable name",
-    "変数の型": "Variable type",
-    "文字列リスト": "String list",
-    "問題文に挿入": "Insert into question",
+    "長さ": "Length",
     "変数を削除": "Remove variable",
-    "項目を削除": "Remove item",
-    "＋ 項目": "＋ Item",
     "全言語からこの変数を削除しますか？": "Remove this variable in all languages?",
-    "全言語からこの項目を削除して添字を詰めますか？": "Remove this item in all languages and renumber subsequent items?",
+    "末尾の項目を全言語から削除しますか？": "Remove the trailing items in all languages?",
     "問題文用変数の形式が不正です": "Invalid question text variable format",
     "問題文用変数名が不正または重複しています": "Invalid or duplicate question text variable name",
     "var_ で始まる行は問題文用変数です。choiceを項目ごとに翻訳し、idと添字を保持してください。feedbackはnullです。": "Rows starting with var_ contain question text variables. Translate each choice separately. Preserve the id and index. Keep feedback null.",

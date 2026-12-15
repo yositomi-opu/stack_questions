@@ -155,7 +155,7 @@ function updateCorrectCountControls() {
 
 function bindEvents() {
   document.querySelector("#addTextVariable").addEventListener("click", () => {
-    state.textVariables.push({name: "", type: "string", items: [{}]});
+    state.textVariables.push({name: "", type: "list", items: [{}]});
     renderTextVariables();
     el.textVariables.lastElementChild.querySelector("input").focus();
     updateOutput();
@@ -855,55 +855,70 @@ function renderTextVariables() {
   if (!panel || window.MCQ_HEADLESS) return;
   panel.replaceChildren();
   const lang = baseLang();
-  const button = (label, action) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.textContent = uiText(label);
-    b.onclick = action;
-    return b;
-  };
   const refresh = () => { renderTextVariables(); updateOutput(); };
-  state.textVariables.forEach((v, index) => {
+  state.textVariables.forEach((variable, index) => {
     const box = document.createElement("div");
     box.className = "text-variable";
     const header = document.createElement("div");
-    header.className = "row-actions";
+    header.className = "text-variable-header";
     const name = document.createElement("input");
-    name.value = v.name;
-    name.placeholder = uiText("変数名");
-    name.setAttribute("aria-label", name.placeholder);
-    name.oninput = () => { v.name = name.value.trim(); updateOutput(); };
-    const type = document.createElement("select");
-    type.setAttribute("aria-label", uiText("変数の型"));
-    type.append(new Option(uiText("文字列"), "string"), new Option(uiText("文字列リスト"), "list"));
-    type.value = v.type;
-    type.disabled = v.items.length > 1;
-    type.onchange = () => { v.type = type.value; refresh(); };
-    header.append(name, type, button("問題文に挿入", () => {
-      try { checkTextVariables([]); } catch (error) { setStatus(error.message, true); return; }
-      insertQuestionPlaceholder("{@" + v.name + (v.type === "list" ? "[1]" : "") + "@}");
-    }), button("変数を削除", () => {
+    name.value = variable.name;
+    name.oninput = () => { variable.name = name.value.trim(); updateOutput(); };
+
+    const length = document.createElement("input");
+    length.type = "number";
+    length.min = "1";
+    length.max = String(Math.max(1000, variable.items.length));
+    length.value = String(variable.items.length);
+    // Imported scalar variables keep their original CASText reference and XML type.
+    length.disabled = variable.type === "string";
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "×";
+    remove.setAttribute("aria-label", "変数を削除");
+    remove.onclick = () => {
       if (!window.confirm(uiText("全言語からこの変数を削除しますか？"))) return;
       state.textVariables.splice(index, 1);
       refresh();
-    }));
-    box.append(header);
-    v.items.forEach((item, i) => {
-      const row = document.createElement("label");
-      row.textContent = lang + (v.type === "list" ? " [" + (i+1) + "]" : "");
-      const text = document.createElement("textarea");
-      text.rows = 2;
-      text.value = item[lang] || "";
-      text.oninput = () => { item[lang] = text.value; updateOutput(); };
-      row.append(text);
-      if (v.items.length > 1) row.append(button("項目を削除", () => {
-        if (!window.confirm(uiText("全言語からこの項目を削除して添字を詰めますか？"))) return;
-        v.items.splice(i, 1);
-        refresh();
+      (panel.children[index]?.querySelector("input") || document.querySelector("#addTextVariable")).focus();
+    };
+
+    const field = (label, control) => {
+      const wrapper = document.createElement("label");
+      const caption = document.createElement("span");
+      caption.textContent = label;
+      wrapper.append(caption, control);
+      return wrapper;
+    };
+    header.append(field("変数名", name), field("長さ", length), remove);
+    const items = document.createElement("div");
+    items.className = "text-variable-items";
+    const renderItems = () => {
+      items.replaceChildren(...variable.items.map((item, i) => {
+        const text = document.createElement("textarea");
+        text.rows = 1;
+        text.value = item[lang] || "";
+        text.oninput = () => { item[lang] = text.value; updateOutput(); };
+        return field(String(i + 1), text);
       }));
-      box.append(row);
-    });
-    if (v.type === "list") box.append(button("＋ 項目", () => { v.items.push({}); refresh(); }));
+    };
+    length.onchange = () => {
+      const count = length.valueAsNumber;
+      const previousCount = variable.items.length;
+      if (!Number.isInteger(count) || !length.validity.valid
+          || (count < previousCount && !window.confirm(uiText("末尾の項目を全言語から削除しますか？")))) {
+        length.value = String(previousCount);
+        return;
+      }
+      if (count === previousCount) return;
+      if (count < previousCount) variable.items.length = count;
+      else variable.items.push(...Array.from({length: count - previousCount}, () => ({})));
+      renderItems();
+      updateOutput();
+    };
+    renderItems();
+    box.append(header, items);
     panel.append(box);
   });
 }

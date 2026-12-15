@@ -4,12 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>STACK問題作成（MCQ）</title>
-    <link rel="stylesheet" href="./styles.css?v=20261214-variables">
+    <link rel="stylesheet" href="./styles.css?v=20261215-string-arrays">
     <script defer src="./vendor/xlsx.full.min.js"></script>
     <script defer src="./config.js?v=20260904-config2"></script>
-    <script defer src="./i18n.js?v=20261214-variables"></script>
+    <script defer src="./i18n.js?v=20261215-string-arrays"></script>
     <script defer src="./authoring-settings.js"></script>
-    <script defer src="./app.js?v=20261214-variables"></script>
+    <script defer src="./app.js?v=20261215-string-arrays"></script>
     <script defer src="./ai-translation.js?v=20261214-variables"></script>
     <script defer src="./file-ui.js?v=20260928-candidates"></script>
     <script defer src="./preview.js?v=20261108-color"></script>
@@ -231,8 +231,14 @@
               <div id="questionTypeControls" hidden></div>
             </div>
             <div id="questionTextFields"></div>
-            <div id="textVariables"></div>
-            <div><button type="button" id="addTextVariable">＋ 問題文用変数</button></div>
+            <details class="text-variable-section">
+              <summary><span>翻訳対象文字列配列</span> <span class="question-text-help">
+                <button type="button" class="question-text-help-button" aria-label="翻訳対象文字列配列について" aria-describedby="textVariableHelp">?</button>
+                <span id="textVariableHelp" class="question-text-tooltip" role="tooltip">Flag などの値に応じて問題文に表示する文言を切り替えるときに使います。基本言語で各項目を入力し、問題文に {@MapType[Flag]@} のように書きます。添字は1から始まり、項目ごとに翻訳できます。</span>
+              </span></summary>
+              <div id="textVariables"></div>
+              <button type="button" id="addTextVariable">変数を追加</button>
+            </details>
           </section>
           <div class="section-divider"></div>
           <div class="panel-heading">
