@@ -24,6 +24,7 @@ const state = {
   mode: "rb",
   rows: structuredClone(SAMPLE_ROWS),
   textVariables: [],
+  referenceInfo: "",
   qvars: [],
   templates: { rb: "", cb: "" },
   translationsStale: false,
@@ -65,6 +66,8 @@ const el = {
   xmlFileButton: document.querySelector("#xmlFileButton"),
   dataFileInput: document.querySelector("#dataFileInput"),
   xmlFileInput: document.querySelector("#xmlFileInput"),
+  referenceInfo: document.querySelector("#referenceInfo"),
+  referenceInfoPanel: document.querySelector("#referenceInfoPanel"),
   textVariables: document.querySelector("#textVariables"),
   qvars: document.querySelector("#qvars"),
   parameters: document.querySelector("#parameters"),
@@ -153,7 +156,17 @@ function updateCorrectCountControls() {
   el.numCorrect.disabled = el.randomCorrect.checked;
 }
 
+function setReferenceInfo(value, open = Boolean(value)) {
+  state.referenceInfo = typeof value === "string" ? value : "";
+  if (el.referenceInfo) el.referenceInfo.value = state.referenceInfo;
+  if (el.referenceInfoPanel) el.referenceInfoPanel.open = open;
+}
+
 function bindEvents() {
+  el.referenceInfo.addEventListener("input", () => {
+    state.referenceInfo = el.referenceInfo.value;
+    updateOutput();
+  });
   document.querySelector("#addTextVariable").addEventListener("click", () => {
     state.textVariables.push({name: "", type: "list", items: [{}]});
     renderTextVariables();
@@ -2090,7 +2103,7 @@ function generateXml() {
     )
     .replace(
       /\n\s*(\/\*+\s*MAIN QUESTION VARIABLES\s*\*+\/)/,
-      `\n${metadataComment}\n\n$1`
+      (_match, heading) => `\n${metadataComment}\n\n${heading}`
     )
     .replace(/(\]\]><\/text>\s*<\/questionvariables>)/, (end) => el.castextTemplate?.checked
       ? `\n%__mcq_langcode:${casttextLiteral(languageBlocks())};\n${end}` : end);
@@ -2216,6 +2229,7 @@ function appStateSnapshot() {
     mode: state.mode,
     baseLanguage: baseLang(),
     activeLanguages: activeLangs(),
+    ...(state.referenceInfo ? {referenceInfo: state.referenceInfo} : {}),
     ...(state.textVariables?.length ? {textVariables: state.textVariables} : {}),
     questionLanguageIndependent: state.questionLanguageIndependent,
     questions: Object.fromEntries(LANGS.map((lang) => [lang, {
@@ -3487,6 +3501,7 @@ function importXmlText(xmlText, filename = "", includeSource = null) {
     }
   } else {
     state.textVariables = [];
+    setReferenceInfo("");
     importLegacyQuestionVariables(includeSource?.content || variables, documentNode, filename, variables);
     if (el.castextTemplate) el.castextTemplate.checked = /mcq_template_pre_cas\.(?:mac|txt)/.test(variables);
     state.includeSource = includeSource;
@@ -3537,6 +3552,7 @@ function applyAppStateSnapshot(snapshot) {
     el.questions[lang].closest(".question-language-field")?.classList.toggle("cas", state.questionTypes[lang] === "cas");
   });
   state.textVariables = readTextVariables(snapshot.textVariables || []);
+  setReferenceInfo(snapshot.referenceInfo);
   state.questionLanguageIndependent = Boolean(snapshot.questionLanguageIndependent);
   state.rows = structuredClone(snapshot.rows);
   el.parameters.value = cleanParameterStatements(snapshot.parameters);
@@ -4162,6 +4178,10 @@ function applyRecords(records) {
   const result = ["2", "3"].includes(schema) || hasV2Record
     ? applyCsvV2Records(meaningful, schema === "3" ? 3 : 2)
     : applyLegacyRecords(meaningful);
+  const reference = meaningful.findLast(record =>
+    csvRecordKind(record) === "config" && String(record[1] || "").trim().toLowerCase() === "reference_info"
+  );
+  if (reference) setReferenceInfo(reference.slice(2).join(","), true);
   for (const item of manualLibraryIncludes()) delete state.libraryIncludes[item.id];
   syncLibraryControls();
   return result;
@@ -4209,6 +4229,7 @@ function clearAllEntries() {
 }
 
 function resetCsvImportState() {
+  setReferenceInfo("");
   state.textVariables = [];
   state.libraryIncludes = {};
   syncLibraryControls();
@@ -4745,6 +4766,7 @@ function csvSettingsAndFeedbackRecords(title) {
   const records = [
     ["config", "csv_schema", "3"],
     ["config", "title", title],
+    ...(state.referenceInfo ? [["config", "reference_info", state.referenceInfo]] : []),
     ...(state.textVariables?.length ? [["config", "text_variables", JSON.stringify(state.textVariables)]] : []),
     ["config", "mode", state.mode],
     ["config", "num_options", el.numOptions.value],

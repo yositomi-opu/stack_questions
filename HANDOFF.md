@@ -1,8 +1,16 @@
 # 開発引き継ぎ
 
-更新日: 2026-12-15
+更新日: 2026-12-16
 
 この文書は、別のMac・別の開発者・新しいCodexタスクでも開発を再開するための現在地です。作業開始時に読み、作業終了時に更新してください。継続的な開発ルールは [AGENTS.md](AGENTS.md)、利用方法は [WebApp README](app/mcq-webapp/README.md) を参照してください。
+
+## MCQ 0.83の参考情報と高校数学50題（2026-12-16）
+
+- Titleの下に日英の折りたたみ式「参考情報」を追加。新規時は閉じ、CSVに `config,reference_info` がある場合は開く。複数行の原文をCSVとXMLの編集用メタデータで保持。旧ファイル・クリアでは欄を空にする。バージョン表示と利用案内を0.83へ更新。
+- `001_HSJP/README.md` と日本語の単一選択CSV50題を追加。数学Ⅰ・Ⅱ・Ⅲ・A・B・Cに配分し、全選択肢に解説を収録。文部科学省の高校学習指導要領解説を範囲の参考、MazurのConcepTestsを形式の参考とし、作問由来（GPT-6・2026-12-16）とともに全CSVに記載。
+- 検証成功: `node --check`（app.js、i18n.js）、`node scripts/tests/test_<対象>.cjs`（editor_metadata、csv_schema_v3、csv_cli、library_includes、legacy_xml_import、translation_files、ai_translation、startup_languages）、`git diff --check`。ヘッドレスChromiumで初期閉じ、CSV/XML読み込み、クリア、日英と、50題の問題文・選択肢・解説・参考情報のCSV→XML→CSV完全一致を確認。 `python3 -B scripts/mcq_csv2xml.py 001_HSJP/*.csv --output-dir <一時ディレクトリ>` の50出力をElementTreeで検証。
+- 教材XML移行後も `test_variant_parameters.cjs` が旧includeラッパーの読込処理を直接呼んでいたため、補助パラメータを取得できなかった。テストは現行XMLの通常読込と旧include用の独立データの両方を検証するよう修正。現行メタデータ・選択肢定義、「新規」の表示、共通ライブラリURLの設定にもテストを合わせた。
+- 修正後の検証成功: `node scripts/tests/test_<対象>.cjs`（variant_parameters、editor_metadata、csv_schema_v3、csv_cli、legacy_xml_import、library_includes）、`git diff --check`。Moodle実機とMac上のserver.pyは未確認。反映状況はGit履歴を参照。
 
 ## MCQの翻訳対象文字列配列（2026-12-15）
 

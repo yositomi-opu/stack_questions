@@ -3,6 +3,7 @@
 
   const STORAGE_KEY = "mcq-webapp.ui-language";
   const translations = new Map(Object.entries({
+    "参考情報": "Reference information",
     "翻訳対象文字列配列": "Translatable string arrays",
     "翻訳対象文字列配列について": "About translatable string arrays",
     "Flag などの値に応じて問題文に表示する文言を切り替えるときに使います。基本言語で各項目を入力し、問題文に {@MapType[Flag]@} のように書きます。添字は1から始まり、項目ごとに翻訳できます。": "Use a string array when a value such as Flag selects which text to show in the question. Enter the items in the base language and reference them in the question with an expression such as {@MapType[Flag]@}. Indices start at 1, and each item can be translated separately.",
@@ -124,7 +125,7 @@
     "補助パラメータの入力について": "About auxiliary parameters",
     "多言語対応": "Multilingual support",
     "多言語対応について": "About multilingual support",
-    "バージョン0.82（開発版）": "Version 0.82 (development release)",
+    "バージョン0.83（開発版）": "Version 0.83 (development release)",
     "1.0を正式リリースとする予定です。": "Version 1.0 is planned as the first official release.",
     "評価結果のウィンドウを開けませんでした。ポップアップを許可してください。": "Could not open the results window. Please allow pop-ups.",
     "STACKの問題文と同じCASText書式で入力してください。文章・HTML・LaTeX・{@a@}・ブロック構文が使えます。外側の引用符やcastext()は不要です。": "Use STACK question CASText syntax: text, HTML, LaTeX, {@a@}, and blocks. Do not add outer quotes or castext().",

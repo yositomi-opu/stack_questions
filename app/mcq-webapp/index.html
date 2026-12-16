@@ -4,12 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>STACK問題作成（MCQ）</title>
-    <link rel="stylesheet" href="./styles.css?v=20261215-string-arrays">
+    <link rel="stylesheet" href="./styles.css?v=20261216-reference-info">
     <script defer src="./vendor/xlsx.full.min.js"></script>
     <script defer src="./config.js?v=20260904-config2"></script>
-    <script defer src="./i18n.js?v=20261215-string-arrays"></script>
+    <script defer src="./i18n.js?v=20261216-reference-info"></script>
     <script defer src="./authoring-settings.js"></script>
-    <script defer src="./app.js?v=20261215-string-arrays"></script>
+    <script defer src="./app.js?v=20261216-reference-info"></script>
     <script defer src="./ai-translation.js?v=20261214-variables"></script>
     <script defer src="./file-ui.js?v=20260928-candidates"></script>
     <script defer src="./preview.js?v=20261108-color"></script>
@@ -23,9 +23,9 @@
 
           <div class="app-title-row">
             <h1 id="authoringTitle" data-ja="STACK問題作成（MCQ）" data-en="STACK Question Editor (MCQ)">STACK問題作成（MCQ）</h1>
-            <details class="version-info"><summary>v0.82</summary><div class="version-info-body">
-              <p>バージョン0.82（開発版）</p><p><a href="./CHANGELOG.md" target="_blank" rel="noopener">変更履歴</a></p><p>1.0を正式リリースとする予定です。</p>
-              <p><time datetime="2026-09-23T16:15:52+09:00">2026-09-23 16:15 JST</time></p>
+            <details class="version-info"><summary>v0.83</summary><div class="version-info-body">
+              <p>バージョン0.83（開発版）</p><p><a href="./CHANGELOG.md" target="_blank" rel="noopener">変更履歴</a></p><p>1.0を正式リリースとする予定です。</p>
+              <p><time datetime="2026-12-16">2026-12-16</time></p>
             </div></details>
           </div>
         </div>
@@ -53,8 +53,14 @@
       </header>
 
       <section class="title-toolbar" aria-label="問題ファイル設定">
-        <div class="title-field"><label for="questionId">Title:</label>
-          <input id="questionId" value="" placeholder="例: MCQ_sampleXYZ" spellcheck="false">
+        <div class="title-and-reference">
+          <div class="title-field"><label for="questionId">Title:</label>
+            <input id="questionId" value="" placeholder="例: MCQ_sampleXYZ" spellcheck="false">
+          </div>
+          <details id="referenceInfoPanel">
+            <summary>参考情報</summary>
+            <textarea id="referenceInfo" aria-label="参考情報" rows="3"></textarea>
+          </details>
         </div>
         <div class="xml-filename-field"><label for="xmlFilename">保存ファイル名</label>
           <input id="xmlFilename" type="text" spellcheck="false" aria-label="XML保存ファイル名">

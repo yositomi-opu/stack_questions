@@ -303,3 +303,26 @@ assert.equal(state.rows[0].choice_ja,'文章{@aa@}');assert.equal(state.rows[0].
 el.qvars.value='opt1C:42;';
 assert.throws(()=>context.generateXml(),/重複/);
 console.log('Passed: named options/messages, direct edits, legacy sourceL import and variable collision protection.');
+
+const reference = '  Source, "quoted"\r\n日本語の作問メモ\n/* note */ ]]> $& $1\n';
+el.referenceInfo = field();
+el.referenceInfoPanel = {open: false};
+const withReference = [...records, ['config', 'reference_info', reference]];
+context.applyRecords(context.parseDelimited(context.csvText(withReference), ','));
+assert.equal(el.referenceInfo.value, reference);
+assert.equal(el.referenceInfoPanel.open, true);
+const referenceXml = context.generateXml();
+assert.equal(context.readEditorMetadata(referenceXml).referenceInfo, reference);
+context.applyRecords(records);
+assert.equal(el.referenceInfo.value, '');
+assert.equal(el.referenceInfoPanel.open, false);
+assert.ok(!context.currentCsvRecords('legacy').some(record => record[1] === 'reference_info'));
+context.importXmlText(referenceXml);
+assert.equal(el.referenceInfoPanel.open, true);
+assert.equal(context.currentCsvRecords('roundtrip').find(record => record[1] === 'reference_info')[2], reference);
+context.importXmlText(referenceXml.replace(/\/\* MCQ_WEBAPP_EDITOR_V1[^]*?\*\//, ''));
+assert.equal(el.referenceInfo.value, '');
+assert.equal(el.referenceInfoPanel.open, false);
+context.applyRecords([...records, ['config', 'reference_info', '']]);
+assert.equal(el.referenceInfoPanel.open, true);
+console.log('Passed: multiline reference info, exact CSV/XML round trip, and panel reset.');

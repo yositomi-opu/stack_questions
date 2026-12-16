@@ -1442,3 +1442,10 @@ td:nth-child(5) {
 .text-variable-items label > span::after { content: ":"; }
 .text-variable-items textarea { min-width: 0; padding: 4px 6px; }
 #textVariables:empty { display: none; }
+
+
+.title-and-reference { min-width: 0; align-self: start; }
+.title-toolbar .xml-filename-field { align-self: start; }
+#referenceInfoPanel { border: 0; padding-top: 4px; }
+#referenceInfoPanel summary { cursor: pointer; width: fit-content; }
+#referenceInfo { margin-top: 4px; }

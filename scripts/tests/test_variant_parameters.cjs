@@ -22,18 +22,39 @@ function updateOutput(){} function updateQuestionLanguageVisibility(){} function
 function validateTranslationCoverage(){} function languageBlocks(){return '';}
 `,context);
 const includeText=fs.readFileSync(path.join(root,'001/GaussElimMatrixGivenRank-A.txt'),'utf8');
+const includeUrl='https://example.org/001/GaussElimMatrixGivenRank-A.txt';
+function legacyRankWrapper(rank, flags='') {
+ return [
+  '/* MAIN QUESTION VARIABLES */',
+  '%_MCQ_NUM_OPTS:8;',
+  '%_MCQ_NUM_COPTS:rand([2, 3, 4, 4]);',
+  '%_rk:'+rank+';',
+  flags,
+  'stack_include("'+includeUrl+'");',
+  '/* END OF MAIN QUESTION VARIABLES */',
+ ].join('\n');
+}
 function doc(xml){return {querySelector(selector){
+ if(selector==='questionvariables > text')return {textContent:xml.match(/<questionvariables>\s*<text><!\[CDATA\[([^]*?)\]\]>/)[1]};
  if(selector==='question > name > text')return {textContent:xml.match(/<name>\s*<text>([^]*?)<\/text>/)[1]};
  if(selector==='input > type')return {textContent:'checkbox'};
  return null;
 }};}
 function evaluateLists(){state.casEvaluation={stale:false,expressions:{}};state.rows.forEach((r,i)=>{for(const l of langs)state.casEvaluation.expressions[`choice:${i}:${l}`]={ok:true,type:'list',length:r.truth==='C'?4:13};});}
+context.DOMParser=class {parseFromString(xml){return doc(xml);}};
+vm.runInContext('function renderRows(){}', context);
 let shared;
 for(const rank of [0,1,2]){
  const xml=fs.readFileSync(path.join(root,`001/001.GaussElimMatrixGivenRank-A-rk${rank}-cb.xml`),'utf8');
- const variables=xml.match(/<questionvariables>\s*<text><!\[CDATA\[([^]*?)\]\]>/)[1];
- context.importLegacyQuestionVariables(includeText,doc(xml),'',variables);
- state.includeSource={url:'https://example.org/001/GaussElimMatrixGivenRank-A.txt',path:'001/GaussElimMatrixGivenRank-A.txt',generated:false};
+ // The checked-in questions are now inline XML with editor metadata.
+ context.importXmlText(xml);
+ assert.match(el.parameters.value,new RegExp("%_rk:"+rank+";"));
+ assert.equal(el.numOptions.value,'8');
+ assert.equal(el.correctCounts.value,'2, 3, 4, 4');
+ // Exercise the legacy wrapper independently of the checked-in question format.
+ context.importLegacyQuestionVariables(includeText,doc(xml),'',legacyRankWrapper(rank));
+ el.castextTemplate.checked=false;
+ state.includeSource={url:includeUrl,path:'001/GaussElimMatrixGivenRank-A.txt',generated:false};
  assert.match(el.parameters.value,new RegExp(`%_rk:${rank};`));
  assert.equal(el.numOptions.value,'8');
  assert.equal(el.correctCounts.value,'2, 3, 4, 4');
@@ -76,7 +97,7 @@ for(const rank of [0,1,2]){
 const changed=context.legacyIncludePreamble('%_MCQ_NUM_OPTS:10; %_MCQ_NUM_COPTS:0; /* flag */ %_rk:0; stack_include("x");');
 assert.equal(changed.settings['%_MCQ_NUM_OPTS'],'10');assert.equal(changed.settings['%_MCQ_NUM_COPTS'],'0');assert.match(changed.parameters,/%_rk:0;/);
 const snapshot=context.appStateSnapshot();delete snapshot.parameters;el.parameters.value='stale';context.applyAppStateSnapshot(snapshot);assert.equal(el.parameters.value,'');
-console.log('Passed: rank 0/1/2 XML preambles, weighted counts, metadata and CSV round trips, evaluation order, shared/generated include isolation, old metadata.');
+console.log('Passed: rank 0/1/2 inline XML and legacy include preambles, weighted counts, metadata and CSV round trips, evaluation order, shared/generated include isolation, old metadata.');
 
 // Extra options and scoring method persist through XML metadata and CSV.
 for (const method of ['1','2','3','4']) {
@@ -99,8 +120,8 @@ context.applyAppStateSnapshot(old);
 assert.equal(el.noCorrectOption.checked,false); assert.equal(el.noIdeaOption.checked,false); assert.equal(el.scoringMethod.value,'1');
 console.log('Passed: extra options and scoring method XML/CSV settings round trips and old defaults.');
 const originalXml=fs.readFileSync(path.join(root,'001/001.GaussElimMatrixGivenRank-A-rk2-cb.xml'),'utf8');
-const withFlags=originalXml.replace('%_rk:2;', '%_rk:2; %__mcq_noidea:true; %__mcq_nocorrectopt:true; %__mcq_scmethod:4;');
-context.importLegacyQuestionVariables(includeText,doc(withFlags),'',withFlags.match(/<questionvariables>\s*<text><!\[CDATA\[([^]*?)\]\]>/)[1]);
+const withFlags=legacyRankWrapper(2,'%__mcq_noidea:true; %__mcq_nocorrectopt:true; %__mcq_scmethod:4;');
+context.importLegacyQuestionVariables(includeText,doc(originalXml),'',withFlags);
 assert.equal(el.noIdeaOption.checked,true); assert.equal(el.noCorrectOption.checked,true); assert.equal(el.scoringMethod.value,'4');
 assert.ok(!el.parameters.value.includes('%__mcq_scmethod'));
 assert.match(el.parameters.value,/%_rk:2;/);
@@ -155,10 +176,6 @@ assert.equal(el.requirePairs.checked,true);
 context.setMode("cb");
 el.numOptions.value="1";
 const xml=context.generateXml();
-context.DOMParser=class {parseFromString(){return {querySelector(selector){
-  return selector==='questionvariables > text'?{textContent:xml.match(/<questionvariables>\s*<text><!\[CDATA\[([^]*?)\]\]>/)[1]}:null;
-}};}};
-vm.runInContext('function renderRows(){}',context);
 dirtyEditor();
 context.importXmlText(xml);
 assert.equal(el.parameters.value,'%_rk:2;');
@@ -195,7 +212,7 @@ pending.then(()=>{
 const resetHtml=fs.readFileSync(path.join(root,"app/mcq-webapp/index.html"),"utf8");
 assert.doesNotMatch(resetHtml,/id="clearRowsButton"/);
 assert.doesNotMatch(source,/el\.clearRowsButton/);
-assert.match(resetHtml,/id="clearAllButton"[^>]*>クリア/);
+assert.match(resetHtml,/id="clearAllButton"[^>]*>新規/);
 
 // Reset must not generate XML midway through clearing fields.
 vm.runInContext('function updateOutput(){throw new Error("Unexpected generation during reset");}',context);
@@ -440,7 +457,8 @@ console.log('Passed: shallow option-list concatenation preserves CASText and lis
 setImmediate(() => {
   const xml=fs.readFileSync(path.join(root,'001/001.GaussElimRowReducedCheck-B-3x4rk2-rb.xml'),'utf8');
   const variables=xml.match(/<questionvariables>\s*<text><!\[CDATA\[([^]*?)\]\]><\/text>/)[1];
-  const snapshot=context.decodeAppMetadata(variables.match(/MCQ_WEBAPP_DATA_BASE64:([A-Za-z0-9+/=]+)/)[1]);
+  context.importXmlText(xml);
+  const snapshot=context.appStateSnapshot();
   // Deliberately stale metadata, independent of future fixture repairs.
   for(const question of Object.values(snapshot.questions)) question.value=question.value.replace('{@%_nc@}','{%_nc}');
   context.applyAppStateSnapshot(snapshot);
@@ -451,7 +469,7 @@ setImmediate(() => {
   assert.equal(state.legacyQuestionInputs.ja,undefined);
   assert.equal(el.parameters.value,originalParams);
   assert.equal(context.reconcileXmlQuestionTexts(variables),false,'second reconciliation must preserve editor state');
-  const editedChoices=variables.replace('%__CoptL1:ListAL1;', '%__CoptL1:[castext("Edited {@p@}")];').replace('正解です. 被約階段行列(行簡約行列)の性質を理解しているようです.', 'Changed feedback');
+  const editedChoices=variables.replace('opt1C:ListAL1;', 'opt1C:[castext("Edited {@p@}")];').replace('正解です. 被約階段行列(行簡約行列)の性質を理解しているようです.', 'Changed feedback');
   context.reconcileXmlChoices(editedChoices);
   assert.ok(state.rows.some(row=>row.choice_ja.includes('Edited {@p@}')));
   assert.ok(state.rows.some(row=>row.feedback_ja?.includes('Changed feedback')));
@@ -469,6 +487,7 @@ el.includeBaseUrl.value='https://example.org/';
 assert.equal(context.publicIncludeUrl('long name.txt'),'https://example.org/long%20name.txt');
 el.includeBaseUrl.value='https://example.org/custom/';
 assert.equal(context.publicIncludeUrl('question.txt'),'https://example.org/custom/question.txt');
+state.libraryBaseUrl='https://example.org/';
 assert.equal(context.rewriteTemplateIncludeUrls('stack_include("https://yositomi-opu.github.io/stack_questions/mcq_template_pre.mac");'),'stack_include("https://example.org/mcq_template_pre.mac");');
 state.includeSource={url:'https://other.example/004/test.txt'};context.restoreIncludeDirectory();
 assert.equal(el.includeBaseUrl.value,'https://other.example/004/');
